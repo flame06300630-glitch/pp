@@ -1,7 +1,7 @@
 # 이미지 출처 (CREDITS)
 
-이 시안에 들어간 64장의 이미지는 모두 인터넷에 **공개된** 고죠 사토루(五条悟 / Jujutsu Kaisen) 이미지를
-수집해 카드용 4:3(1000×750)으로 크롭·리사이즈한 미리보기용 사본입니다.
+이 페이지에 들어간 128장의 이미지는 모두 인터넷에 **공개된** 고죠 사토루(五条悟 / Jujutsu Kaisen) 이미지를
+수집한 미리보기용 사본입니다. 01~64는 카드용 4:3(1000×750)으로 크롭했고, 65~128은 원본 비율을 유지한 채 긴 변 1100px로 줄였습니다.
 각 이미지의 권리는 원작자·권리자에게 있으며, 이 폴더는 **개인 확인용 시안**입니다.
 공개 배포(서비스 오픈) 시에는 사용 권한이 확인된 이미지로 교체해야 합니다.
 
@@ -71,3 +71,67 @@
 | `assets/62.jpg` | 자색 폭발 | Wallhaven | https://wallhaven.cc/w/pkm28p |
 | `assets/63.jpg` | 안대 | Wallhaven | https://wallhaven.cc/w/o39rq9 |
 | `assets/64.jpg` | 생각 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=4023513 |
+| `assets/65.jpg` | 붉은 손끝 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3962423 |
+| `assets/66.jpg` | 맑은 시선 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3416473 |
+| `assets/67.jpg` | 섬광의 손 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_Gojo_(Jump_GIGA).png |
+| `assets/68.jpg` | 네온 포털 | Wallhaven | https://wallhaven.cc/w/z8z6jv |
+| `assets/69.jpg` | 노을 턱짓 | Wallhaven | https://wallhaven.cc/w/6dwgx6 |
+| `assets/70.jpg` | 푸른 옆선 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=5491918 |
+| `assets/71.jpg` | 안대 사이 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3412466 |
+| `assets/72.jpg` | 보랏빛 휴식 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3531543 |
+| `assets/73.jpg` | 술식 전개 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_activating_Red_and_Blue_(Anime).png |
+| `assets/74.jpg` | 고양이 낮잠 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3441370 |
+| `assets/75.jpg` | 창가의 티셔츠 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_testing_his_improved_Infinity_(Anime).png |
+| `assets/76.jpg` | 별밤 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_wakes_up_(Anime).png |
+| `assets/77.jpg` | 서리꽃 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=5634169 |
+| `assets/78.jpg` | 생일 케이크 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3751259 |
+| `assets/79.jpg` | 영화 카드 | Wallhaven | https://wallhaven.cc/w/6oqdlq |
+| `assets/80.jpg` | 올블랙 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3276394 |
+| `assets/81.jpg` | 긴 밤 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3276396 |
+| `assets/82.jpg` | 손끝의 미소 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=5683063 |
+| `assets/83.jpg` | 빛과 그림자 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3382570 |
+| `assets/84.jpg` | 흑백 윤곽 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3446287 |
+| `assets/85.jpg` | 청홍 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3640064 |
+| `assets/86.jpg` | 분홍 발광 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=6476839 |
+| `assets/87.jpg` | 손등 틈 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3541986 |
+| `assets/88.jpg` | 푸른 오라 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3408984 |
+| `assets/89.jpg` | 흰눈썹 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3965157 |
+| `assets/90.jpg` | 촛불 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=6090440 |
+| `assets/91.jpg` | 정원의 인사 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_Gojo_threatens_Principal_Gakuganji_(Anime).png |
+| `assets/92.jpg` | 바람 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=5885803 |
+| `assets/93.jpg` | 눈부심 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3962290 |
+| `assets/94.jpg` | 손하트 | Wallhaven | https://wallhaven.cc/w/wedqrx |
+| `assets/95.jpg` | 만화 스프레드 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_Gojo_using_Purple_to_attack_Hanami.png |
+| `assets/96.jpg` | 아이스 아메리카노 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3693789 |
+| `assets/97.jpg` | 여름 셔츠 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=4532279 |
+| `assets/98.jpg` | 네온 스트리트 | Wallhaven | https://wallhaven.cc/w/7289o9 |
+| `assets/99.jpg` | 금빛 | Wallhaven | https://wallhaven.cc/w/d6wmoj |
+| `assets/100.jpg` | 흑백 손짓 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=5581361 |
+| `assets/101.jpg` | 검은 배경 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=5247577 |
+| `assets/102.jpg` | 적과 청 | Wallhaven | https://wallhaven.cc/w/vqmdwp |
+| `assets/103.jpg` | 네온 사인 | Wallhaven | https://wallhaven.cc/w/1pxk7g |
+| `assets/104.jpg` | 어둠의 눈 | Wallhaven | https://wallhaven.cc/w/v92mgp |
+| `assets/105.jpg` | 보랏빛 번개 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_(Vivid_Vice).png |
+| `assets/106.jpg` | 어깨 너머 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_Behind_Suguru_(Ao_no_Sumika).png |
+| `assets/107.jpg` | 가린 눈 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_Gojo_arrives_in_Shibuya_(Anime).png |
+| `assets/108.jpg` | 손짓 미소 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3393464 |
+| `assets/109.jpg` | 푸른 구체 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_Using_Blue_(Ao_no_Sumika).png |
+| `assets/110.jpg` | 푸른 표적 | Wallhaven | https://wallhaven.cc/w/9dglxd |
+| `assets/111.jpg` | 주먹 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=4532296 |
+| `assets/112.jpg` | 흰 티셔츠 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=4336965 |
+| `assets/113.jpg` | 노을 등 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_reassures_kid_Megumi_(Anime).png |
+| `assets/114.jpg` | 새벽 조명 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3276408 |
+| `assets/115.jpg` | 안대 미소 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3402525 |
+| `assets/116.jpg` | 유리 구슬 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=5239282 |
+| `assets/117.jpg` | 별빛 미소 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3509563 |
+| `assets/118.jpg` | 전투의 흔적 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=4506620 |
+| `assets/119.jpg` | 도시의 밤 | JJK Fandom Wiki | https://jujutsu-kaisen.fandom.com/wiki/File:Satoru_Using_Red_(Kaikai_Kitan).png |
+| `assets/120.jpg` | 청록 셀카 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3437685 |
+| `assets/121.jpg` | 구름 위 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3271983 |
+| `assets/122.jpg` | 민소매 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3577080 |
+| `assets/123.jpg` | 계단 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=3311275 |
+| `assets/124.jpg` | 흑백 대각 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=5707363 |
+| `assets/125.jpg` | 수상한 웃음 | Wallhaven | https://wallhaven.cc/w/rrjzzm |
+| `assets/126.jpg` | 쉿 | Wallhaven | https://wallhaven.cc/w/m3ykqk |
+| `assets/127.jpg` | 크리스마스 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=5666987 |
+| `assets/128.jpg` | 볼 괸 미소 | Safebooru | https://safebooru.org/index.php?page=post&s=view&id=5239317 |
