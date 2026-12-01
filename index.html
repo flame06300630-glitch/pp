@@ -100,6 +100,7 @@
   .hero{
     width:100%;max-width:min(900px,96vw);margin:0 auto;position:relative;
   }
+  .hero picture{display:block}
   .hero img{
     display:block;width:100%;height:auto;
     filter:drop-shadow(0 10px 24px rgba(87,184,247,.16));
@@ -511,7 +512,10 @@
 
     <div class="intro-inner">
     <div class="hero">
-      <img src="assets/title-banner.png" alt="고죠 사토루 이상형 월드컵 타이틀 배너" fetchpriority="high">
+      <picture>
+        <source srcset="assets/title-banner.webp" type="image/webp">
+        <img src="assets/title-banner.png" alt="고죠 사토루 이상형 월드컵 타이틀 배너" fetchpriority="high">
+      </picture>
     </div>
 
     <h1 class="sr-only">고죠 사토루 이상형 월드컵</h1>
