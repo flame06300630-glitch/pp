@@ -1056,3 +1056,40 @@ section { scroll-margin-top: calc(var(--hdr-h) + 12px); }
 .gal-item img,
 .access-photo img,
 .lightbox img { border-radius: 0; }
+
+/* ───────────── 화면·글자·사진 무단 복제 방지 (2026-12-02 대표님 지시) ─────────────
+   방문자·경쟁업체가 드래그로 글자를 긁거나, 사진을 끌어 저장하거나,
+   우클릭 메뉴로 이미지를 내려받는 것을 막습니다.
+   · HTML 본문·JSON-LD·메타태그·robots/llms 등 문서 구조는 건드리지 않으므로
+     검색엔진·AI 검색(AEO/GEO) 수집에는 영향이 없습니다. (CSS/JS 동작만 추가)
+   · 입력칸과 .allow-copy(전화번호·주소처럼 복사가 필요한 곳)는 정상 사용. */
+html,
+body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;   /* iOS 롱프레스 저장·복사 메뉴 차단 */
+}
+img,
+picture,
+video {
+  -webkit-user-drag: none;       /* 사진 끌어다 놓기(다른 이름으로 저장) 차단 */
+  user-drag: none;
+  -webkit-touch-callout: none;
+  pointer-events: auto;          /* 클릭·라이트박스는 그대로 동작 */
+}
+/* 예외: 입력칸 · 복사 허용 영역 */
+input,
+textarea,
+select,
+option,
+[contenteditable="true"],
+.allow-copy,
+.allow-copy * {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}

@@ -160,9 +160,51 @@
     }
   }, false);
 
+  /* ══════════════ 화면·글자·사진 무단 복제 방지 (2026-12-02 대표님 지시) ══════════════
+     우클릭 메뉴(이미지 다른 이름으로 저장) · 드래그 · 긁어서 복사 · 개발자도구/소스보기
+     단축키를 막습니다. 방문자에게 보이는 것과 검색엔진이 읽는 HTML·JSON-LD·메타태그는
+     전혀 바뀌지 않으므로 SEO·AEO/GEO 수집에는 영향이 없습니다.
+     입력칸(input·textarea·select)과 .allow-copy(전화·주소) 안에서는 그대로 동작합니다. */
+  var COPY_OK_SEL = "input, textarea, select, option, [contenteditable='true'], .allow-copy, .copy-form";
+  function copyAllowed(t) {
+    if (!t) return false;
+    if (t.nodeType === 3) t = t.parentNode;        /* 텍스트 노드 → 요소 */
+    if (!t || !t.closest) return false;
+    return !!t.closest(COPY_OK_SEL);
+  }
+  function isDevShortcut(e) {
+    var k = String(e.key || "").toLowerCase();
+    var cmd = e.ctrlKey || e.metaKey;
+    if (k === "f12") return true;                                  /* 개발자도구 */
+    if (cmd && e.shiftKey && (k === "i" || k === "j" || k === "c")) return true; /* Ctrl·Cmd+Shift+I/J/C */
+    if (cmd && e.altKey && (k === "i" || k === "j" || k === "u")) return true;   /* Cmd+Opt+I/J/U */
+    if (cmd && !e.shiftKey && !e.altKey && (k === "u" || k === "s")) return true; /* 소스보기·저장 */
+    return false;
+  }
+  function block(ev) {
+    if (copyAllowed(ev.target)) return;
+    ev.preventDefault();
+    if (ev.stopPropagation) ev.stopPropagation();
+  }
+  function initGuard() {
+    if (doc.documentElement.getAttribute("data-guard") === "1") return;
+    doc.documentElement.setAttribute("data-guard", "1");
+    doc.addEventListener("contextmenu", block, true);   /* 우클릭 메뉴 */
+    doc.addEventListener("selectstart", block, true);   /* 드래그로 긁기 시작 */
+    doc.addEventListener("dragstart", block, true);     /* 사진·글자 끌기 */
+    doc.addEventListener("copy", block, true);          /* Ctrl+C·복사 메뉴 */
+    doc.addEventListener("cut", block, true);
+    doc.addEventListener("keydown", function (e) {
+      if (e.defaultPrevented) return;
+      if (isDevShortcut(e)) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+  initGuard();
+
   /* ── 페이지 초기화(본문 교체 후 다시 호출됨) ── */
   var docBound = false;
   function init() {
+    initGuard();
     syncHeaderVar();
     /* 미리보기: 인라인 자산(data URI) 연결 */
     var assets = window.__ASSETS;
@@ -846,6 +888,7 @@
   }
 
   window.__cyazitInit = init;
+  window.__cyazitGuard = { allowed: copyAllowed, isDevShortcut: isDevShortcut };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init);
   else init();
 })();
