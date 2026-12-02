@@ -1093,3 +1093,102 @@ option,
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+/* ───────────── v8 (2026-12-02) — GEO 한 목소리 · 전환(카톡) · 객단가(업셀) ─────────────
+   윤익 분석 리포트 반영: ①같은 문장을 30초 요약·후기 요약에 그대로 ②계산기 결과에
+   시간대별 업셀 한 줄 ③계산기·예약 섹션에 카카오톡 채널(가진 손님) 동선.
+   기존 복제방지(user-select)·고정 헤더·사진 직각에는 손대지 않습니다. */
+
+/* 한 목소리 요약 — 30초 요약과 후기 섹션에 같은 문장 */
+.claim {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--emerald-050);
+  border: 1px solid #CFE5DA;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: -0.012em;
+}
+.claim-cap {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--emerald-700);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .06em;
+}
+.claim-quick { margin-bottom: 12px; }
+.claim-rev { margin-top: 14px; }
+
+/* 계산기 결과 — 업셀·가성비 한 줄 */
+.calc-tip {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--emerald-050);
+  border: 1px solid #CFE5DA;
+  color: var(--emerald-700);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+/* 계산기 결과 하단 — 카카오톡 채널(가진 손님) 한 줄 */
+.calc-kakao {
+  display: block;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #FEE500;
+  color: #3B1E1E;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  text-align: center;
+}
+.calc-kakao span { margin-right: 1px; }
+.calc-kakao:active { background: #F5DC00; }
+
+/* 예약 섹션 — 카톡 채널로 인원별 요금표(리드마그넷) */
+.book-kakao {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+.book-kakao-t { font-size: 15px; font-weight: 800; color: #fff; line-height: 1.4; }
+.book-kakao-t span { margin-right: 2px; }
+.book-kakao-d { margin-top: 4px; font-size: 12.5px; line-height: 1.6; color: #B9BFC9; }
+.book-kakao-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: #FEE500;
+  color: #3B1E1E;
+  font-size: 14.5px;
+  font-weight: 850;
+  letter-spacing: -0.012em;
+  text-align: center;
+}
+.book-kakao-btn:active { background: #F5DC00; }
+
+@media (min-width: 760px) {
+  .claim { font-size: 14.5px; padding: 13px 16px; }
+  .claim-cap { font-size: 11.5px; }
+  .calc-tip { font-size: 13px; padding: 9px 12px; }
+  .calc-kakao { font-size: 13.5px; }
+  .book-kakao { grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 16px 18px; }
+  .book-kakao-btn { min-width: 210px; }
+}

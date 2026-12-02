@@ -470,7 +470,7 @@
     var $ = function (id) { return doc.getElementById(id); };
     var dateInput = $("calcDate"), dateOut = $("calcDateOut");
     var peopleOut = $("calcPeople"), totalOut = $("calcTotal"), perOut = $("calcPer");
-    var detailOut = $("calcDetail"), rangeOut = $("calcRange");
+    var detailOut = $("calcDetail"), rangeOut = $("calcRange"), tipOut = $("calcTip");
     var slots = [].slice.call(card.querySelectorAll(".calc-slot"));
     var slotPrices = {};
     each(card.querySelectorAll("[data-slot-price]"), function (el) {
@@ -579,6 +579,22 @@
         detailOut.textContent = baseLine;
       }
       if (rangeOut) rangeOut.hidden = !(d.getFullYear() > holYear);
+
+      /* v8 — 시간대에 맞는 가성비·업셀 한 줄 (금액은 위 요금표에서 계산) */
+      if (tipOut) {
+        var extHour = Number(P.extraHour) || 25000;
+        var nightBase = baseOf("night", key);
+        if (st.slot === "night") {
+          tipOut.textContent = String(C.tipNight || "").replace("{add}", money(Number(extraRate.overnight) || 0));
+        } else {
+          var slotHours = st.slot === "day" ? 7 : 6;
+          tipOut.textContent = String(C.tipMore || "")
+            .replace("{diff}", money(nightBase - basePrice))
+            .replace("{extra}", String(13 - slotHours))
+            .replace("{overnight}", money(nightBase))
+            .replace("{ext}", money(extHour));
+        }
+      }
 
       /* 날짜 빠른 선택 버튼 상태 */
       var fri = addDays(today, (5 - today.getDay() + 7) % 7);

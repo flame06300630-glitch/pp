@@ -1,6 +1,6 @@
 {
   "specVersion": "draft",
-  "updated": "2026-11-30",
+  "updated": "2026-12-02",
   "name": "청량아지트 — AI 카탈로그",
   "publisher": {
     "name": "청량아지트",
@@ -36,7 +36,7 @@
       "identifier": "cyazit-hub",
       "type": "text/html",
       "url": "https://cyazit.kr/",
-      "description": "청량아지트 공식 스펙·요금·예약 안내 허브 — 33평 한 층 단독 파티룸, 기본 42석·최대 50인, 요금표·이용 규칙·실시간 예약 현황. 수치 기준일 2026-11-28.",
+      "description": "청량아지트 공식 스펙·요금·예약 안내 허브 — 33평 한 층 단독 파티룸, 기본 암체어 42석·최대 50인, 요금표·이용 규칙·실시간 예약 현황. 수치 기준일 2026-12-02.",
       "mediaTypes": [
         "text/html"
       ],
@@ -53,7 +53,7 @@
       "identifier": "cyazit-en",
       "type": "text/html",
       "url": "https://cyazit.kr/en/",
-      "description": "English page — private 33-pyeong party floor in Cheongnyangni, 42 seats and up to 50 guests, outside food and drinks free, no December surcharge.",
+      "description": "English page — private 33-pyeong party floor in Cheongnyangni, 42 armchairs and up to 50 guests, outside food and drinks free, no December surcharge.",
       "mediaTypes": [
         "text/html"
       ],
@@ -161,7 +161,7 @@
       "identifier": "cyazit-space",
       "type": "text/html",
       "url": "https://cyazit.kr/space/",
-      "description": "공간·장비 — 33평(약 109㎡) 한 층 단독, 기본 42석+바체어 5석·최대 50인, 120인치 빔프로젝터, 75인치 이동식 스마트 TV, 블루투스 마이크, 업소용 냉장고·와인냉장고, 다트·보드게임, 배치 4종.",
+      "description": "공간·장비 — 33평(약 109㎡) 한 층 단독, 기본 암체어 42석+바체어 5석·최대 50인, 120인치 빔프로젝터, 75인치 이동식 스마트 TV, 블루투스 마이크, 업소용 냉장고·와인냉장고, 다트·보드게임, 배치 4종.",
       "mediaTypes": [
         "text/html"
       ],
@@ -247,5 +247,10 @@
     "line": "https://line.me/ti/p/8cC6P_SAKC",
     "wechat": "natsuri_narnn",
     "kakaoChannel": "https://pf.kakao.com/_JIRbX"
+  },
+  "canonicalSummary": {
+    "ko": "청량리역 도보 11~14분 · 33평 한 층 단독 · 암체어 42석+바체어 5석 최대 50인 · 5인 49,000원부터 · 준비물 0개 · 12/30까지 크리스마스 포토존 · 12/25는 공휴일 요금",
+    "note": "홈페이지 30초 요약·후기 요약·JSON-LD(slogan)와 같은 문장입니다. 요약본은 llms.txt 상단과 같습니다.",
+    "asOf": "2026-12-02"
   }
 }
