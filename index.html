@@ -1253,10 +1253,21 @@ function band(c) {
 }
 function roundK(n) { return state.settings.round ? Math.round(n / 1000) * 1000 : Math.round(n); }
 
-function plan() {
+function plan(filter, mode) {
   const s = state.settings;
   const rows = state.creatives.map((c, i) => {
-    const b = band(c);
+    let b = band(c);
+    let keepLabel = '유지';
+    if (filter && !matchChannel(c.channel, filter)) keepLabel = '유지 · 다른 채널';
+    else if (mode === 'up' && b.key !== 'up') keepLabel = '유지 · 대상 아님';
+    else if (mode === 'off' && b.key !== 'off') keepLabel = '유지 · 대상 아님';
+    else if (mode === 'down' && b.key !== 'down' && b.key !== 'off') keepLabel = '유지 · 대상 아님';
+    else keepLabel = null;
+    if (keepLabel) {
+      b = { key: 'keep', label: keepLabel, cls: 'keep', delta: 0, r: ratioOf(c) };
+    } else if (mode === 'down' && b.key === 'off') {
+      b = { key: 'down', label: '감액 -' + s.down + '%', cls: 'down', delta: -s.down, r: ratioOf(c) };
+    }
     let next = c.budget;
     if (b.key === 'off' || b.key === 'offb') next = 0;
     else if (b.delta) next = c.budget * (1 + b.delta / 100);
@@ -1504,7 +1515,8 @@ function reportText(p, opts) {
   lines.push('[AD·SUITE] 예산 재배분 리포트');
   lines.push('기준 ' + todayISO() + ' ' + (o.at || nowHM()) + ' · ' + (o.source || '수동 실행'));
   lines.push('목표 CPA ' + won(s.target) + ' · 기준 ×' + s.t1.toFixed(2) + ' / ×' + s.t2.toFixed(2) + ' / ×' + s.t3.toFixed(2) + ' · 조정 +' + s.up + '% / -' + s.down + '%');
-  if (o.channel) lines.push('대상 채널 ' + o.channel);
+  if (o.channel) lines.push('대상 채널 ' + ({ naver: '네이버', daangn: '당근', kakao: '카카오', meta: '메타' }[o.channel] || o.channel));
+  if (o.mode && o.mode !== 'full') lines.push('적용 범위 ' + ({ up: '증액 대상만', down: '감액 대상만', off: '중지 대상만' }[o.mode] || o.mode));
   lines.push('');
   lines.push('1) 요약');
   lines.push('- 일 예산 ' + won(p.totalBefore) + ' → ' + won(p.totalAfter) + ' (' + (p.totalAfter - p.totalBefore >= 0 ? '+' : '') + fmt(p.totalAfter - p.totalBefore) + '원)');
@@ -1561,7 +1573,7 @@ function restoreReport() {
 
 function runOptimize(opts) {
   const o = opts || {};
-  const p = plan(o.channel);
+  const p = plan(o.channel, o.mode);
   const snapshot = state.creatives.map((c) => ({ budget: c.budget, on: c.on }));
   state.history.unshift({
     at: new Date().toISOString(), h: nowHM(), changed: p.changed,
@@ -1575,7 +1587,7 @@ function runOptimize(opts) {
     }
   });
   renderAll();
-  showReport(p, { at: nowHM(), source: o.source || '수동 실행', channel: o.channel });
+  showReport(p, { at: nowHM(), source: o.source || '수동 실행', channel: o.channel, mode: o.mode });
   toast('예산 재배분 ' + p.changed + '건 계산 완료');
 }
 
@@ -1608,7 +1620,11 @@ function parsePrompt(text) {
   else if (/네이버|플레이스|파워링크/.test(t)) out.channel = 'naver';
   else if (/카카오/.test(t)) out.channel = 'kakao';
   else if (/메타|인스타|페이스북/.test(t)) out.channel = 'meta';
-  if (/꺼|끄|중지|off/i.test(t) && out.t3 === null) out.offIntent = true;
+  if (/꺼|끄|중지|off/i.test(t)) out.offIntent = true;
+  if (out.offIntent) out.mode = 'off';
+  else if (out.up && !out.down) out.mode = 'up';
+  else if (out.down && !out.up) out.mode = 'down';
+  else out.mode = 'full';
   return out;
 }
 
@@ -1655,7 +1671,7 @@ async function runAgent() {
   put('<span class="ok">✓ 페이로드 준비</span>  ads_update ' + p0.changed + '건 · 전송하지 않음');
   await delay(200);
   put('<span class="ok">✓ 완료</span>  리포트를 아래에 생성했습니다');
-  runOptimize({ source: 'AI 에이전트', channel: parsed.channel });
+  runOptimize({ source: 'AI 에이전트', channel: parsed.channel, mode: parsed.mode });
   agentBusy = false;
 }
 
