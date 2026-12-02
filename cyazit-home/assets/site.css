@@ -593,7 +593,7 @@ section { scroll-margin-top: 84px; }
 }
 .mb-main { background: var(--wine); color: #fff; flex: 1.5 !important; }
 .mb-call { background: #fff; color: var(--ink); border: 1px solid var(--line-strong); }
-.mb-sub { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.mb-sub { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 13.5px; }
 
 .lightbox {
   position: fixed; inset: 0; z-index: 120; background: rgba(9, 12, 18, .94);
