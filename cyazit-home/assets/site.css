@@ -113,15 +113,23 @@ ul { margin: 0; padding: 0; }
   background: var(--wine); color: #fff; font-size: 13.5px; font-weight: 700;
 }
 .mobile-nav { border-top: 1px solid var(--line); }
+/* 390px에서 6개 칩(가격계산기·파티·강의·회의·방문 후기·요금·오시는 길)이
+   가로 스크롤·잘림 없이 한눈에 보이도록 3열 2행 그리드 */
 .mobile-nav-in {
-  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
-  padding: 8px var(--gutter) 9px; max-width: var(--wrap); margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px; padding: 8px var(--gutter) 9px;
+  max-width: var(--wrap); margin: 0 auto;
 }
-.mobile-nav-in::-webkit-scrollbar { display: none; }
 .mobile-nav-in a {
-  flex: none; font-size: 13px; font-weight: 650; color: var(--ink);
-  padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 0; min-height: 38px; padding: 6px 4px;
+  font-size: 13px; font-weight: 650; line-height: 1.2; color: var(--ink);
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border: 1px solid var(--line); border-radius: 999px;
   background: #fff;
+}
+@media (min-width: 560px) {
+  .mobile-nav-in { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 .mobile-nav-in a:active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
 
@@ -190,9 +198,13 @@ section { scroll-margin-top: 84px; }
 .hero-actions .btn { width: 100%; }
 .hero-call { text-align: center; font-size: 14px; color: var(--muted); margin-top: 4px; }
 .hero-call a { font-weight: 700; color: var(--ink); }
-.hero-media { margin-top: 26px; position: relative; }
-.hero-photo { position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-2); }
-.hero-photo img { width: 100%; aspect-ratio: 4 / 3.1; object-fit: cover; }
+/* 히어로 미디어 — 모바일은 화면 좌우 끝까지(풀블리드), 모서리 직각 */
+.hero-media {
+  margin-top: 26px; position: relative;
+  margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1);
+}
+.hero-photo { position: relative; margin: 0; border-radius: 0; overflow: hidden; background: var(--surface-2); }
+.hero-photo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .hero-photo figcaption {
   position: absolute; left: 12px; bottom: 12px;
   background: rgba(17, 24, 39, .62); backdrop-filter: blur(6px);
@@ -200,9 +212,9 @@ section { scroll-margin-top: 84px; }
   padding: 7px 11px; border-radius: 999px;
 }
 .hero-strip {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 3px;
 }
-.hero-strip img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; }
+.hero-strip img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 0; }
 
 /* stats */
 .stats {
@@ -704,10 +716,9 @@ section { scroll-margin-top: 84px; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .hero-actions .btn { width: auto; }
   .hero-call { text-align: left; margin-top: 14px; }
-  .hero-media { margin-top: 0; }
+  .hero-media { margin-top: 0; margin-left: 0; margin-right: 0; }
   .hero-photo img { aspect-ratio: 4 / 3.35; }
-  .hero-strip { gap: 8px; margin-top: 8px; }
-  .hero-strip img { border-radius: 12px; }
+  .hero-strip { gap: 3px; margin-top: 3px; }
   .stats { margin-top: 44px; }
   .stat { padding: 22px 22px; }
   .stat b { font-size: 25px; }
@@ -968,8 +979,8 @@ section { scroll-margin-top: 84px; }
   background: #FFF8E6; border: 1px solid #EFD49B; color: #5A4210;
   font-size: 11.5px; font-weight: 650; line-height: 1.45;
 }
-.calc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
-.calc-go, .calc-go2 { width: 100%; min-height: 48px; margin: 0; padding: 0 6px; font-size: 14px; line-height: 1.2; white-space: normal; }
+.calc-btns { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 9px; }
+.calc-go { width: 100%; min-height: 48px; margin: 0; padding: 0 10px; font-size: 14.5px; line-height: 1.2; white-space: normal; }
 .calc-range { margin-top: 6px; font-size: 12px; font-weight: 650; color: var(--wine-700); }
 
 /* 요금표 제목 아래 계산기 버튼 */
@@ -1019,7 +1030,7 @@ section { scroll-margin-top: 84px; }
   .calc-quick-people .cpu { display: inline; }
   .calc-people { justify-content: flex-start; }
   .calc-total { font-size: 38px; }
-  .calc-go, .calc-go2 { width: auto; min-width: 200px; font-size: 16px; }
+  .calc-go { font-size: 16px; }
 }
 
 @media (min-width: 760px) {
@@ -1031,3 +1042,23 @@ section { scroll-margin-top: 84px; }
   .calc-head h2 { font-size: 28px; }
   .calc-step-no { font-size: 18px; }
 }
+
+/* ───────────── 사진은 전부 직각 네모 (2026-12-02 지시) ─────────────
+   사진이 들어가는 요소·사진 카드는 모서리를 굴리지 않습니다.
+   버튼·배지·글자 카드(후기·안내·가격)는 그대로 둡니다. */
+.hero-photo,
+.hero-photo img,
+.hero-strip img,
+.xmas-grid figure,
+.xmas-grid figure img,
+.use-card,
+.use-card img,
+.space-card,
+.space-card img,
+.lect-card,
+.lect-photo,
+.lect-photo img,
+.gal-item,
+.gal-item img,
+.access-photo img,
+.lightbox img { border-radius: 0; }

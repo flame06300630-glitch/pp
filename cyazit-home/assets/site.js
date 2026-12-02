@@ -316,6 +316,7 @@
     }
 
     initCalc(cfg);
+    initCalcJumps();
     initLive(cfg);
   }
 
@@ -749,7 +750,43 @@
       });
     });
 
+    /* 다른 섹션의 '날짜 확인하기' 버튼 — 시간대·보여 줄 달을 지정하고 계산기 달력으로 이동 */
+    card.setCalcTarget = function (slot, month) {
+      if (slot === "day" || slot === "eve" || slot === "night") st.slot = slot;
+      var mp = String(month || "").split("-");
+      if (mp.length === 2) {
+        var y = parseInt(mp[0], 10), m = parseInt(mp[1], 10);
+        if (y && m >= 1 && m <= 12) { calMonth = { y: y, m: m }; calShownDate = st.date; }
+      }
+      update();
+    };
+
     update();
+  }
+
+  /* 강의·크리스마스 섹션의 '날짜 확인하기' → 계산기 달력(#calcCal)으로 부드럽게 스크롤 */
+  function initCalcJumps() {
+    each(doc.querySelectorAll("[data-calc-jump]"), function (el) {
+      if (el.__bound) return;
+      el.__bound = true;
+      el.addEventListener("click", function (ev) {
+        var card = doc.getElementById("calc");
+        if (!card || !card.setCalcTarget) return;      /* 스크립트가 없으면 기본 앵커(#calc) */
+        ev.preventDefault();
+        card.setCalcTarget(el.getAttribute("data-calc-jump") || "day", el.getAttribute("data-calc-month"));
+        var cal = doc.getElementById("calcCal") || card;
+        var off = 12, hdr = doc.getElementById("siteHeader");
+        if (hdr) {
+          var pos = "";
+          try { pos = window.getComputedStyle(hdr).position; } catch (e) {}
+          if (pos === "sticky" || pos === "fixed") off += hdr.getBoundingClientRect().height;
+        }
+        var top = Math.max(0, cal.getBoundingClientRect().top
+          + (window.pageYOffset || doc.documentElement.scrollTop || 0) - off);
+        try { window.scrollTo({ top: top, behavior: reduced ? "auto" : "smooth" }); }
+        catch (e) { window.scrollTo(0, top); }
+      });
+    });
   }
 
   /* ══════════════ 이번 주 예약 현황 표 (같은 네이버 실시간 데이터) ══════════════ */
