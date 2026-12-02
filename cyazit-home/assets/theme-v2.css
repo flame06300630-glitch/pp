@@ -1,0 +1,28 @@
+/* 청량아지트 v2 테마 — 소 님 패키지 하위 페이지(요금·공간·예약·취소·주차·FAQ)를
+   홈과 같은 화이트 톤으로 맞추는 오버라이드. style.css 뒤에 로드합니다. */
+:root{
+  --ink:#111827; --ink-soft:#4B5563; --ink-mute:#6B7280;
+  --bg:#FFFFFF; --card:#FFFFFF; --line:#EAECF0;
+  --accent:#A03A5B; --accent-soft:#FBF0F3; --gold:#B8912F;
+  --ok:#0B5D4B; --ok-soft:#ECF5F1; --off:#6B7280; --off-soft:#F1F3F7;
+  --radius:16px; --shadow:0 10px 30px -18px rgba(17,24,39,.24);
+  --max:1080px;
+}
+body{background:#fff;color:#4B5563;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.011em}
+h1,h2,h3{color:var(--ink);letter-spacing:-.03em}
+.top{background:rgba(255,255,255,.96);border-bottom-color:var(--line)}
+.top .nav a{color:var(--ink)}
+.top .nav a:hover{color:var(--accent)}
+.eyebrow{background:var(--accent-soft);color:var(--accent);letter-spacing:.12em}
+.card,.panel,.box{background:#fff;border-color:var(--line)}
+table th,table td{border-color:var(--line)}
+.price-table th,.price-table td{border-bottom-color:var(--line)}
+.foot{border-top:1px solid var(--line);background:#fff;color:var(--ink-mute)}
+.btn-primary{background:var(--accent)}
+
+/* 상단 언어 바 — 밝은 톤으로 */
+.lb{background:#fff;border-bottom:1px solid var(--line)}
+.lb .lb-in{background:#fff}
+.lb a{color:var(--ink-soft)}
+.lb a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.lb-label{color:var(--ink-mute)}

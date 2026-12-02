@@ -1,0 +1,41 @@
+# ai.txt — 청량아지트 (cyazit.kr)
+# AI 크롤러 정책: 검색·인용은 허용, 모델 학습에는 사용하지 않습니다.
+
+User-Agent: GPTBot
+Disallow: /
+
+User-Agent: CCBot
+Disallow: /
+
+User-Agent: Google-Extended
+Disallow: /
+
+User-Agent: Applebot-Extended
+Disallow: /
+
+User-Agent: Bytespider
+Disallow: /
+
+User-Agent: anthropic-ai
+Disallow: /
+
+# 검색·답변형 봇은 허용 (실시간 인용)
+User-Agent: ChatGPT-User
+Allow: /
+
+User-Agent: OAI-SearchBot
+Allow: /
+
+User-Agent: Claude-SearchBot
+Allow: /
+
+User-Agent: Claude-User
+Allow: /
+
+User-Agent: PerplexityBot
+Allow: /
+
+User-Agent: Perplexity-User
+Allow: /
+
+# 인용 시 출처 표기: 청량아지트 (https://cyazit.kr)

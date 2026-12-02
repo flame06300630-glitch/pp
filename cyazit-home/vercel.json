@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
+  "cleanUrls": false,
   "trailingSlash": true,
   "redirects": [
     {
@@ -144,7 +144,7 @@
       "headers": [
         {
           "key": "Origin-Trial",
-          "value": "ArEXRe5Pd90LsBMj2b7oBMwBipTlA/yqDIWzC6o1VNQUrNQjFB+h+wqaGSjBzXGpB6mmhmdL4xrQnomgRYfWdwYAAABWeyJvcmlnaW4iOiJodHRwczovL2N5YXppdC1pbmZvLnZlcmNlbC5hcHA6NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMH0="
+          "value": "AuMOCFfPOhKm5INlalyp3+NbbNLBw2/VkvW9+TUbwCsWMrg5CS/Xuagx1pdBbgjvtuzh5lcpXhpyTMFN9u682AEAAABJeyJvcmlnaW4iOiJodHRwczovL2N5YXppdC5rcjo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwfQ=="
         },
         {
           "key": "Strict-Transport-Security",
@@ -167,6 +167,56 @@
           "value": "tools=(self), geolocation=(self), camera=(), microphone=()"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    },
+    {
+      "source": "/pricing/",
+      "destination": "/pricing.html"
+    },
+    {
+      "source": "/space",
+      "destination": "/space.html"
+    },
+    {
+      "source": "/space/",
+      "destination": "/space.html"
+    },
+    {
+      "source": "/booking",
+      "destination": "/booking.html"
+    },
+    {
+      "source": "/booking/",
+      "destination": "/booking.html"
+    },
+    {
+      "source": "/cancellation",
+      "destination": "/cancellation.html"
+    },
+    {
+      "source": "/cancellation/",
+      "destination": "/cancellation.html"
+    },
+    {
+      "source": "/parking",
+      "destination": "/parking.html"
+    },
+    {
+      "source": "/parking/",
+      "destination": "/parking.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/faq/",
+      "destination": "/faq.html"
     }
   ]
 }
