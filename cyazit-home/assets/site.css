@@ -742,3 +742,6 @@ section { scroll-margin-top: 84px; }
   .foot-bottom { display: flex; justify-content: space-between; gap: 20px; }
   .mobile-bar { display: none; }
 }
+
+/* 한국어는 단위를 붙여 씁니다 (49,000원) */
+:lang(ko) .hero-meta strong small { margin-left: 0; }
