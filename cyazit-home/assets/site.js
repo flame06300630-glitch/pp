@@ -192,19 +192,47 @@
       });
     });
 
-    /* 사진 필터 */
+    /* 사진 필터 + '전체 공간사진 더 보기' (추천 38장 밖 55장은 처음엔 접어 둠) */
     var grid = doc.getElementById("galGrid");
     var items = grid ? [].slice.call(grid.querySelectorAll(".gal-item")) : [];
+    var moreBtn = doc.getElementById("galMore");
+    var moreN = doc.getElementById("galMoreN");
+    var moreWrap = moreBtn ? moreBtn.parentNode : null;
+    var galExpanded = false;
+    var galFilter = "all";
+    function gatedLeft(f) {
+      return items.filter(function (it) {
+        return it.hasAttribute("data-more") && (f === "all" || it.getAttribute("data-cat") === f);
+      }).length;
+    }
+    function applyGal(f) {
+      galFilter = f;
+      items.forEach(function (it) {
+        var okCat = (f === "all" || it.getAttribute("data-cat") === f);
+        var okGate = galExpanded || !it.hasAttribute("data-more");
+        it.hidden = !(okCat && okGate);
+      });
+      if (moreBtn) {
+        var left = galExpanded ? 0 : gatedLeft(f);
+        moreBtn.hidden = left === 0;
+        if (moreWrap) moreWrap.hidden = left === 0;
+        if (moreN) moreN.textContent = "+" + left;
+      }
+    }
     each(doc.querySelectorAll(".gal-btn"), function (btn) {
       btn.addEventListener("click", function () {
         each(doc.querySelectorAll(".gal-btn"), function (b) { b.setAttribute("aria-pressed", "false"); });
         btn.setAttribute("aria-pressed", "true");
-        var f = btn.getAttribute("data-filter");
-        items.forEach(function (it) {
-          it.hidden = !(f === "all" || it.getAttribute("data-cat") === f);
-        });
+        applyGal(btn.getAttribute("data-filter"));
       });
     });
+    if (moreBtn) {
+      moreBtn.addEventListener("click", function () {
+        galExpanded = true;
+        moreBtn.setAttribute("aria-expanded", "true");
+        applyGal(galFilter);
+      });
+    }
 
     /* 라이트박스 */
     var box = doc.getElementById("lightbox");
