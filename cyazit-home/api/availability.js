@@ -1,14 +1,21 @@
 /**
- * GET /api/availability?days=14
- * 청량아지트 네이버 예약(사업장 1658631)의 날짜별 잔여 재고를 읽어 JSON으로 돌려줍니다.
+ * GET /api/availability?days=62
+ * 청량아지트 네이버 예약(사업장 1658631)의 날짜별 잔여를 읽어 JSON으로 돌려줍니다.
  *  - 낮 패키지(10:00–17:00): bizItemId 7697156
- *  - 저녁·올나잇 패키지(19:00–): bizItemId 7700340
+ *  - 저녁 패키지(+올나잇 옵션): bizItemId 7700340  ※ 올나잇은 저녁 패키지의 옵션이라 재고를 함께 씁니다.
  * 예약자 이름·연락처·메모는 요청하지 않으며, 응답에도 담지 않습니다.
  * 외부 의존성 없는 Vercel Node 함수입니다.
+ *
+ * 응답(하위호환 유지):
+ *  { ok, generatedAt, source, businessId, timezone, range, days: [
+ *      { date, day, night, overnight, holiday, isHoliday } ], disclaimer }
+ *  각 슬롯: { saleDay, holiday, businessDay, available, remaining, price, prices: [{name, price}] }
  */
 
 const BUSINESS_ID = "1658631";
 const BUSINESS_TYPE_ID = 5;
+const MAX_DAYS = 120;      // 12월·1월(약 62일)까지 한 번에 조회
+const DEFAULT_DAYS = 14;   // 기존 호출부(첫 화면 표) 기본값 유지
 
 const ITEMS = [
   { key: "day", bizItemId: "7697156" },
@@ -77,27 +84,36 @@ async function fetchItem(bizItemId, startDate, endDate) {
   const json = await res.json();
   const daily = json?.data?.schedule?.bizItemSchedule?.daily?.date;
   if (!daily || typeof daily !== "object") throw new Error("no schedule");
-  return daily; // { "2026-12-05": { stock, bookingCount, isSaleDay, prices: [...] }, ... }
+  return daily; // { "2026-12-05": { stock, bookingCount, isSaleDay, isHoliday, prices: [...] }, ... }
 }
 
 function toSlot(entry) {
   if (!entry || typeof entry !== "object") return null;
-  if (entry.isSaleDay === false) return { saleDay: false, available: false };
+  const prices = Array.isArray(entry.prices)
+    ? entry.prices.map((p) => ({ name: p?.name ?? null, price: Number(p?.price) || null }))
+    : [];
+  if (entry.isSaleDay === false) {
+    return { saleDay: false, available: false, remaining: 0, price: null, prices };
+  }
   const remaining = Number(entry.stock ?? 0) - Number(entry.bookingCount ?? 0);
-  const price = Array.isArray(entry.prices) && entry.prices.length
-    ? Math.max(...entry.prices.map((p) => Number(p.price) || 0))
-    : null;
+  const amounts = prices.map((p) => p.price).filter((n) => Number.isFinite(n) && n > 0);
   return {
     saleDay: true,
+    holiday: Boolean(entry.isHoliday),
+    businessDay: Boolean(entry.isBusinessDay),
     available: remaining > 0,
     remaining: remaining > 0 ? remaining : 0,
-    price: price || null
+    price: amounts.length ? Math.max(...amounts) : null,
+    prices
   };
 }
 
 module.exports = async function handler(req, res) {
   const daysParam = Number(new URL(req.url, "http://localhost").searchParams.get("days"));
-  const days = Math.min(Math.max(Number.isFinite(daysParam) && daysParam > 0 ? Math.floor(daysParam) : 14), 30);
+  const days = Math.min(
+    Math.max(Number.isFinite(daysParam) && daysParam > 0 ? Math.floor(daysParam) : DEFAULT_DAYS, 1),
+    MAX_DAYS
+  );
 
   const start = kstDate(0);
   const end = kstDate(days - 1);
@@ -122,11 +138,16 @@ module.exports = async function handler(req, res) {
       const date = kstDate(i);
       const dayEntry = byItem.day?.[date];
       const nightEntry = byItem.night?.[date];
+      const day = toSlot(dayEntry);
+      const night = toSlot(nightEntry);
+      const holiday = Boolean(dayEntry?.isHoliday || nightEntry?.isHoliday);
       out.push({
         date,
-        day: toSlot(dayEntry),
-        night: toSlot(nightEntry),
-        holiday: Boolean(dayEntry?.isHoliday || nightEntry?.isHoliday)
+        day,
+        night,
+        overnight: night, // 올나잇은 저녁 패키지 옵션 — 같은 재고
+        holiday,
+        isHoliday: holiday
       });
     }
 
@@ -137,6 +158,7 @@ module.exports = async function handler(req, res) {
       source: "naver-booking-graphql",
       businessId: BUSINESS_ID,
       timezone: "Asia/Seoul",
+      range: { from: start, to: end, days },
       days: out,
       disclaimer: DISCLAIMERS.ko
     });

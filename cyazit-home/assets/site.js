@@ -275,6 +275,386 @@
     var L = cfg.links || {};
     each(doc.querySelectorAll('a[href^="tel:"]'), function (a) { a.href = cfg.contact.tel; });
     if (L.naverGlobal) each(doc.querySelectorAll('a[href*="booking.naver.com"]'), function (a) { a.href = L.naverGlobal; });
+
+    /* 가격 계산기 + 실시간 예약 가능 날짜 */
+    initCalc(cfg);
+    initLive(cfg);
+  }
+
+  /* ══════════════ 가격 계산기 + 실시간 예약 가능 날짜 ══════════════ */
+  var AVAIL_CACHE = null;      /* 페이지 안에서 한 번만 부름 (언어 전환에도 유지) */
+  var AVAIL_FAILED = false;
+  var AVAIL_LOADING = false;
+  var AVAIL_WAIT = [];
+
+  /* 네이버 예약 잔여 스케줄 — 미리보기는 내장 스냅샷, 배포본은 /api/availability */
+  function requestAvail(cb) {
+    if (window.__CYAZIT_AVAIL) { AVAIL_CACHE = window.__CYAZIT_AVAIL; AVAIL_FAILED = false; if (cb) cb(); return; }
+    if (AVAIL_CACHE) { if (cb) cb(); return; }
+    if (cb) AVAIL_WAIT.push(cb);
+    if (AVAIL_LOADING) return;
+    AVAIL_LOADING = true;
+    var finish = function (data) {
+      AVAIL_LOADING = false;
+      AVAIL_CACHE = data || null;
+      AVAIL_FAILED = !data;
+      var q = AVAIL_WAIT.slice();
+      AVAIL_WAIT.length = 0;
+      q.forEach(function (fn) { try { fn(); } catch (e) {} });
+    };
+    try {
+      if (!window.fetch) { finish(null); return; }
+      fetch("/api/availability?days=62", { headers: { accept: "application/json" } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { finish(j && j.ok && j.days ? j : null); })
+        .catch(function () { finish(null); });
+    } catch (e) { finish(null); }
+  }
+
+  function langCode() {
+    var l = String(doc.documentElement.lang || "ko").toLowerCase();
+    if (l.indexOf("zh-hant") === 0 || l.indexOf("zh-tw") === 0) return "zh-tw";
+    if (l.indexOf("zh") === 0) return "zh";
+    return l.split("-")[0] || "ko";
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function isoOf(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function parseISO(s) {
+    var p = String(s || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function fmtTokens(tpl, d, C) {
+    var w = (C.weekdays || [])[d.getDay()] || "";
+    var mon = (C.months && C.months[d.getMonth()]) || String(d.getMonth() + 1);
+    return String(tpl || "").replace(/\{y\}|\{m\}|\{d\}|\{w\}|\{mon\}/g, function (k) {
+      if (k === "{y}") return d.getFullYear();
+      if (k === "{m}") return d.getMonth() + 1;
+      if (k === "{d}") return d.getDate();
+      if (k === "{w}") return w;
+      return mon;
+    });
+  }
+  function dateTextIn(d, C) { return fmtTokens(C.dateFmt || "{y}-{m}-{d}", d, C); }
+  function chipTextIn(d, C) { return fmtTokens(C.chipFmt || "{m}/{d}", d, C); }
+
+  function kstTime(iso) {
+    /* 기준 시각을 '12/2 13:53' 처럼 날짜+시각으로 (미리보기 스냅샷이 언제 것인지 알 수 있게) */
+    try {
+      var f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", month: "numeric",
+        day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+      var o = {};
+      f.formatToParts(new Date(iso)).forEach(function (p) { o[p.type] = p.value; });
+      return (o.month || "") + "/" + (o.day || "") + " " + (o.hour || "") + ":" + (o.minute || "");
+    } catch (e) { return ""; }
+  }
+
+  function initCalc(cfg) {
+    var card = doc.getElementById("calc");
+    if (!card || card.__bound) return;
+    card.__bound = true;
+
+    var C = cfg.calc || {};
+    var P = cfg.pricing || {};
+    var rows = P.rows || {};
+    var extraRate = P.extraGuest || {};
+    var baseN = Number(P.baseGuests) || 5;
+    var hol = P.holidays || {};
+    var holYear = parseInt(String(P.holidayAsOf || "2027").slice(0, 4), 10) || 2027;
+    var code = langCode();
+    var MIN = 2, MAX = 50;
+
+    var $ = function (id) { return doc.getElementById(id); };
+    var dateInput = $("calcDate"), dateOut = $("calcDateOut");
+    var peopleOut = $("calcPeople"), totalOut = $("calcTotal"), perOut = $("calcPer");
+    var detailOut = $("calcDetail"), rangeOut = $("calcRange");
+    var slots = [].slice.call(card.querySelectorAll(".calc-slot"));
+    var slotPrices = {};
+    each(card.querySelectorAll("[data-slot-price]"), function (el) {
+      slotPrices[el.getAttribute("data-slot-price")] = el;
+    });
+    var availTitle = $("calcAvailTitle"), availMsg = $("calcAvailMsg");
+    var availBody = $("calcAvailBody"), availMore = $("calcAvailMore"), availStamp = $("calcAvailStamp");
+
+    var today = new Date();
+    today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    var todayIso = isoOf(today);
+
+    var saved = window.__cyazitCalcState || null;
+    var st = { date: todayIso, slot: "day", people: baseN };
+    if (saved) {
+      if (parseISO(saved.date)) st.date = saved.date;
+      if (saved.slot === "day" || saved.slot === "eve" || saved.slot === "night") st.slot = saved.slot;
+      if (Number(saved.people) >= MIN && Number(saved.people) <= MAX) st.people = Math.round(Number(saved.people));
+    }
+    if (st.date < todayIso) st.date = todayIso;
+
+    function remember() { window.__cyazitCalcState = { date: st.date, slot: st.slot, people: st.people }; }
+
+    /* ── 금액·요일 문자열 ── */
+    function group(n) {
+      var s = String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return code === "vi" ? s.replace(/,/g, ".") : s;
+    }
+    function money(n) { return String(C.money || "{n}").replace("{n}", group(n)); }
+    function dateText(d) { return dateTextIn(d, C); }
+    function chipText(d) { return chipTextIn(d, C); }
+
+    function rateOf(d) {
+      var iso = isoOf(d), dow = d.getDay();
+      if (dow === 0 || dow === 6 || hol[iso]) return "weekend";
+      if (P.holidayEveAsFri && hol[isoOf(addDays(d, 1))]) return "fri";
+      if (dow === 5) return "fri";
+      return "mon_thu";
+    }
+    function baseOf(slot, key) { return Number((rows[slot] || {})[key]) || 0; }
+    function extraOf(slot) {
+      if (slot === "night") return Number(extraRate.overnight) || 0;
+      if (slot === "eve") return Number(extraRate.evening) || 0;
+      return Number(extraRate.day) || 0;
+    }
+
+    /* ── 화면 갱신 ── */
+    function update(keepScroll) {
+      var d = parseISO(st.date) || today;
+      st.date = isoOf(d);
+      if (st.date < todayIso) { st.date = todayIso; d = today; }
+      remember();
+
+      var key = rateOf(d);
+      var hkey = hol[st.date];
+      var bits = [dateText(d)];
+      if (hkey && C.names && C.names[hkey]) bits.push(C.names[hkey]);
+      bits.push((C.rates || {})[key] || "");
+      if (st.date === todayIso) bits.push(C.todayTag || "");
+      dateOut.textContent = bits.filter(Boolean).join(C.dateSep || " · ");
+
+      if (dateInput.value !== st.date) dateInput.value = st.date;
+      dateInput.min = todayIso;
+
+      slots.forEach(function (btn) {
+        var s = btn.getAttribute("data-slot");
+        var on = s === st.slot;
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-checked", on ? "true" : "false");
+        if (slotPrices[s]) slotPrices[s].textContent = String(C.slotPrice || "{amt}").replace("{amt}", money(baseOf(s, key)));
+      });
+
+      peopleOut.textContent = st.people;
+      each(card.querySelectorAll(".calc-quick-people .calc-chip"), function (b) {
+        b.setAttribute("aria-pressed", Number(b.getAttribute("data-people")) === st.people ? "true" : "false");
+      });
+      each(card.querySelectorAll(".calc-pbtn"), function (b) {
+        var step = Number(b.getAttribute("data-step"));
+        b.disabled = (step < 0 && st.people <= MIN) || (step > 0 && st.people >= MAX);
+      });
+
+      var basePrice = baseOf(st.slot, key);
+      var extraN = Math.max(0, st.people - baseN);
+      var extraEach = extraOf(st.slot);
+      var total = basePrice + extraN * extraEach;
+      var per = st.people > 0 ? Math.round(total / st.people) : total;
+
+      totalOut.textContent = money(total);
+      perOut.textContent = String(C.per || "{amt}").replace("{amt}", money(per));
+      var baseLine = String(C.base || "{amt}").replace("{amt}", money(basePrice));
+      if (extraN > 0) {
+        detailOut.textContent = baseLine + " " + String(C.extra || "{amt}")
+          .replace("{n}", extraN).replace("{amt}", money(extraN * extraEach));
+      } else if (st.people < baseN) {
+        detailOut.textContent = baseLine + " · " + (C.small || "");
+      } else {
+        detailOut.textContent = baseLine;
+      }
+      if (rangeOut) rangeOut.hidden = !(d.getFullYear() > holYear);
+
+      /* 날짜 빠른 선택 버튼 상태 */
+      var fri = addDays(today, (5 - today.getDay() + 7) % 7);
+      var sat = addDays(today, (6 - today.getDay() + 7) % 7);
+      var xmas = new Date(today.getFullYear(), 11, 25);
+      if (isoOf(xmas) < todayIso) xmas = new Date(today.getFullYear() + 1, 11, 25);
+      var picks = { today: todayIso, fri: isoOf(fri), sat: isoOf(sat), xmas: isoOf(xmas) };
+      each(card.querySelectorAll("[data-pick]"), function (b) {
+        b.setAttribute("aria-pressed", picks[b.getAttribute("data-pick")] === st.date ? "true" : "false");
+      });
+
+      renderAvail();
+      if (keepScroll && card.getBoundingClientRect) { /* no-op: 위치 유지 */ }
+    }
+
+    function setMsg(txt) {
+      if (!availMsg) return;
+      availMsg.textContent = txt || "";
+      availMsg.hidden = !txt;
+    }
+
+    /* ── 실시간 예약 가능 날짜 (네이버 예약) ── */
+    function availSlot(row) {
+      if (!row) return null;
+      if (st.slot === "day") return row.day;
+      if (st.slot === "night") return row.overnight || row.night;
+      return row.night;
+    }
+
+    function renderAvail() {
+      if (!availBody || !availTitle) return;
+      var m1 = today.getMonth() + 1, m2 = m1 === 12 ? 1 : m1 + 1;
+      var mname = function (m) { return (C.months && C.months[m - 1]) || String(m); };
+      var months = String(C.monthRange || "{m1}·{m2}")
+        .replace("{mon1}", mname(m1)).replace("{mon2}", mname(m2))
+        .replace("{m1}", m1).replace("{m2}", m2);
+      availTitle.textContent = String(C.availTitle || "").replace("{rate}", (C.ratesShort || C.rates || {})[rateOf(parseISO(st.date) || today)] || "")
+        .replace("{slot}", (C.slotNames || {})[st.slot] || "").replace("{months}", months);
+
+      if (!AVAIL_CACHE) {
+        availBody.innerHTML = "";
+        if (availMore) availMore.textContent = "";
+        if (availStamp) availStamp.textContent = "";
+        if (AVAIL_FAILED) { setMsg(C.availError); return; }
+        setMsg(C.availLoading);
+        requestAvail(renderAvail);
+        return;
+      }
+
+      var key = rateOf(parseISO(st.date) || today);
+      var groups = {}, order = [];
+      (AVAIL_CACHE.days || []).forEach(function (row) {
+        if (!row || !row.date || row.date < todayIso) return;
+        var d = parseISO(row.date);
+        if (!d || rateOf(d) !== key) return;
+        var s = availSlot(row);
+        if (!s || !s.available) return;
+        var mk = row.date.slice(0, 7);
+        if (!groups[mk]) { groups[mk] = []; order.push(mk); }
+        groups[mk].push(d);
+      });
+
+      availBody.innerHTML = "";
+      if (!order.length) {
+        setMsg(C.availEmpty);
+        if (availMore) availMore.textContent = "";
+      } else {
+        setMsg("");
+        order.forEach(function (mk) {
+          var wrap = doc.createElement("div");
+          var lab = doc.createElement("p");
+          lab.className = "calc-avail-month";
+          lab.textContent = String(C.monthLabel || "{m}").replace("{m}", Number(mk.slice(5, 7)));
+          var days = doc.createElement("div");
+          days.className = "calc-avail-days";
+          groups[mk].forEach(function (d) {
+            var b = doc.createElement("button");
+            b.type = "button";
+            b.className = "calc-day" + (isoOf(d) === st.date ? " is-on" : "");
+            b.textContent = chipText(d);
+            b.setAttribute("data-date", isoOf(d));
+            b.setAttribute("aria-label", C.availLabel ? C.availLabel + " " + dateText(d) : dateText(d));
+            b.addEventListener("click", function () {
+              st.date = isoOf(d);
+              update();
+            });
+            days.appendChild(b);
+          });
+          wrap.appendChild(lab);
+          wrap.appendChild(days);
+          availBody.appendChild(wrap);
+        });
+        if (availMore) availMore.textContent = C.availMore || "";
+      }
+
+      if (availStamp) {
+        var when = AVAIL_CACHE.generatedAt ? kstTime(AVAIL_CACHE.generatedAt) : "";
+        availStamp.textContent = when ? String(C.availStamp || "{time}").replace("{time}", when) : "";
+      }
+    }
+
+    /* ── 입력 연결 ── */
+    slots.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        st.slot = btn.getAttribute("data-slot");
+        update();
+      });
+    });
+    each(card.querySelectorAll(".calc-pbtn"), function (btn) {
+      btn.addEventListener("click", function () {
+        var n = st.people + Number(btn.getAttribute("data-step"));
+        st.people = Math.min(MAX, Math.max(MIN, n));
+        update();
+      });
+    });
+    each(card.querySelectorAll(".calc-quick-people .calc-chip"), function (btn) {
+      btn.addEventListener("click", function () {
+        st.people = Math.min(MAX, Math.max(MIN, Number(btn.getAttribute("data-people")) || baseN));
+        update();
+      });
+    });
+    if (dateInput) {
+      dateInput.addEventListener("change", function () {
+        var d = parseISO(dateInput.value);
+        if (d) { st.date = isoOf(d); update(); }
+      });
+      dateInput.addEventListener("input", function () {
+        var d = parseISO(dateInput.value);
+        if (d) { st.date = isoOf(d); update(); }
+      });
+    }
+    each(card.querySelectorAll("[data-pick]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var which = btn.getAttribute("data-pick");
+        var fri = addDays(today, (5 - today.getDay() + 7) % 7);
+        var sat = addDays(today, (6 - today.getDay() + 7) % 7);
+        var xmas = new Date(today.getFullYear(), 11, 25);
+        if (isoOf(xmas) < todayIso) xmas = new Date(today.getFullYear() + 1, 11, 25);
+        var map = { today: today, fri: fri, sat: sat, xmas: xmas };
+        st.date = isoOf(map[which] || today);
+        update();
+      });
+    });
+
+    update();
+  }
+
+  /* ══════════════ 이번 주 예약 현황 표 (같은 네이버 실시간 데이터) ══════════════ */
+  function initLive(cfg) {
+    var body = doc.getElementById("live-body");
+    if (!body) return;
+    var C = cfg.calc || {}, LV = cfg.live || {};
+    var stamp = doc.getElementById("live-stamp");
+    function draw() {
+      if (!AVAIL_CACHE || !AVAIL_CACHE.days || !AVAIL_CACHE.days.length) return;
+      var now = new Date();
+      var startIso = isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+      var rows = AVAIL_CACHE.days.filter(function (r) { return r && r.date && r.date >= startIso; }).slice(0, 7);
+      if (!rows.length) return;
+      var names = C.slotNames || {};
+      var esc = function (v) {
+        return String(v).replace(/[&<>"]/g, function (c) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c];
+        });
+      };
+      var h = '<div class="tbl-scroll"><table><thead><tr><th>' + esc(LV.colDate || "") + '</th><th>'
+        + esc(names.day || "") + '</th><th>' + esc(names.eve || "") + '</th><th>' + esc(names.night || "")
+        + '</th></tr></thead><tbody>';
+      rows.forEach(function (r) {
+        var d = parseISO(r.date);
+        h += '<tr' + (r.date === startIso ? ' class="today"' : '') + '><td><b>' + esc(chipTextIn(d, C)) + '</b></td>';
+        [r.day, r.night, r.overnight || r.night].forEach(function (s) {
+          var open = !!(s && s.available);
+          h += '<td><span class="pill ' + (open ? "ok" : "off") + '">' + esc(open ? (LV.ok || "") : (LV.no || "")) + '</span></td>';
+        });
+        h += '</tr>';
+      });
+      h += '</tbody></table></div><p class="live-note">' + esc(LV.note || "") + '</p>';
+      body.innerHTML = h;
+      if (stamp) {
+        var when = AVAIL_CACHE.generatedAt ? kstTime(AVAIL_CACHE.generatedAt) : "";
+        stamp.textContent = when ? String(C.availStamp || "{time}").replace("{time}", when) : "";
+      }
+    }
+    if (AVAIL_CACHE) { draw(); return; }
+    requestAvail(draw);
   }
 
   window.__cyazitInit = init;
