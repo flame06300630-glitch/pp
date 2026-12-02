@@ -1438,7 +1438,7 @@ function renderMatrix() {
     const cls = b.key === 'up' ? 'cpa-good' : b.key === 'keep' ? 'cpa-mid' : b.key === 'down' ? 'cpa-warn' : 'cpa-bad';
     const cpaTxt = Number.isFinite(cpa) ? fmt(cpa) + '원' : '—';
     const ratioTxt = Number.isFinite(ratio) ? '×' + ratio.toFixed(2) : '—';
-    const arrow = r.after > r.before ? '▲' : r.after < r.before ? '▼' : '=';
+    const arrow = r.after > r.before ? '▲ 다음' : r.after < r.before ? '▼ 다음' : '= 유지';
     const arrowColor = r.after > r.before ? 'var(--mint)' : r.after < r.before ? 'var(--amber)' : 'var(--dim2)';
     return '<div class="mrow' + (c.on ? '' : ' off') + '" data-i="' + i + '">' +
       '<div class="c-name">' +
