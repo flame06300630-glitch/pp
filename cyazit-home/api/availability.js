@@ -151,7 +151,8 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    res.setHeader("cache-control", "public, s-maxage=600, stale-while-revalidate=300");
+    // 30초 캐시 — 스케줄을 등록·마감하면 홈페이지 달력에 30초 안에 반영
+    res.setHeader("cache-control", "public, s-maxage=30, stale-while-revalidate=30");
     res.status(200).json({
       ok: true,
       generatedAt: new Date().toISOString(),
@@ -163,7 +164,7 @@ module.exports = async function handler(req, res) {
       disclaimer: DISCLAIMERS.ko
     });
   } catch (err) {
-    res.setHeader("cache-control", "public, s-maxage=60, stale-while-revalidate=60");
+    res.setHeader("cache-control", "public, s-maxage=30, stale-while-revalidate=30");
     res.status(200).json({
       ok: false,
       generatedAt: new Date().toISOString(),

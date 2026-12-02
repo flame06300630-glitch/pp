@@ -305,6 +305,16 @@
     if (L.naverGlobal) each(doc.querySelectorAll('a[href*="booking.naver.com"]'), function (a) { a.href = L.naverGlobal; });
 
     /* 가격 계산기 + 실시간 예약 가능 날짜 */
+    /* 최상단으로 — 모바일은 하단 고정 바 위, PC는 우측 아래 */
+    var topBtn = doc.getElementById("scrollTop");
+    if (topBtn && !topBtn.__bound) {
+      topBtn.__bound = true;
+      topBtn.addEventListener("click", function () {
+        try { window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); }
+        catch (e) { window.scrollTo(0, 0); }
+      });
+    }
+
     initCalc(cfg);
     initLive(cfg);
   }
@@ -394,6 +404,11 @@
     var code = langCode();
     var MIN = 2, MAX = 50;
 
+    /* 달력 상태 — 요일 필터(전체/평일/금요일/주말·공휴일), 보고 있는 달, 실시간 조회 맵 */
+    var calWd = "all";
+    var calMonth = null, calShownDate = null;
+    var availMap = null, availMapSrc = null;
+
     var $ = function (id) { return doc.getElementById(id); };
     var dateInput = $("calcDate"), dateOut = $("calcDateOut");
     var peopleOut = $("calcPeople"), totalOut = $("calcTotal"), perOut = $("calcPer");
@@ -403,8 +418,10 @@
     each(card.querySelectorAll("[data-slot-price]"), function (el) {
       slotPrices[el.getAttribute("data-slot-price")] = el;
     });
-    var availTitle = $("calcAvailTitle"), availMsg = $("calcAvailMsg");
-    var availBody = $("calcAvailBody"), availMore = $("calcAvailMore"), availStamp = $("calcAvailStamp");
+    var calGrid = $("calcCalGrid"), calMonthEl = $("calcCalMonth"), calMsg = $("calcCalMsg");
+    var calNote = $("calcCalNote"), calPrev = $("calcCalPrev"), calNext = $("calcCalNext");
+    var wdChips = [].slice.call(card.querySelectorAll(".calc-wd-chip"));
+    var calSlotBtns = [].slice.call(card.querySelectorAll(".calc-cal-slot"));
 
     var today = new Date();
     today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -415,11 +432,12 @@
     if (saved) {
       if (parseISO(saved.date)) st.date = saved.date;
       if (saved.slot === "day" || saved.slot === "eve" || saved.slot === "night") st.slot = saved.slot;
+      if (saved.wd === "all" || saved.wd === "mon_thu" || saved.wd === "fri" || saved.wd === "weekend") calWd = saved.wd;
       if (Number(saved.people) >= MIN && Number(saved.people) <= MAX) st.people = Math.round(Number(saved.people));
     }
     if (st.date < todayIso) st.date = todayIso;
 
-    function remember() { window.__cyazitCalcState = { date: st.date, slot: st.slot, people: st.people }; }
+    function remember() { window.__cyazitCalcState = { date: st.date, slot: st.slot, people: st.people, wd: calWd }; }
 
     /* ── 금액·요일 문자열 ── */
     function group(n) {
@@ -469,6 +487,12 @@
         btn.setAttribute("aria-checked", on ? "true" : "false");
         if (slotPrices[s]) slotPrices[s].textContent = String(C.slotPrice || "{amt}").replace("{amt}", money(baseOf(s, key)));
       });
+      /* 달력 위 시간대 탭도 같은 상태를 공유 — 시간대를 먼저 눌러도 달력이 즉시 바뀐다 */
+      calSlotBtns.forEach(function (btn) {
+        var on = btn.getAttribute("data-cal-slot") === st.slot;
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
 
       peopleOut.textContent = st.people;
       each(card.querySelectorAll(".calc-quick-people .calc-chip"), function (b) {
@@ -508,14 +532,8 @@
         b.setAttribute("aria-pressed", picks[b.getAttribute("data-pick")] === st.date ? "true" : "false");
       });
 
-      renderAvail();
+      renderCal();
       if (keepScroll && card.getBoundingClientRect) { /* no-op: 위치 유지 */ }
-    }
-
-    function setMsg(txt) {
-      if (!availMsg) return;
-      availMsg.textContent = txt || "";
-      availMsg.hidden = !txt;
     }
 
     /* ── 실시간 예약 가능 날짜 (네이버 예약) ── */
@@ -526,80 +544,150 @@
       return row.night;
     }
 
-    function renderAvail() {
-      if (!availBody || !availTitle) return;
-      var m1 = today.getMonth() + 1, m2 = m1 === 12 ? 1 : m1 + 1;
-      if (AVAIL_CACHE && AVAIL_CACHE.range && AVAIL_CACHE.range.from && AVAIL_CACHE.range.to) {
-        var rf = parseISO(AVAIL_CACHE.range.from), rt = parseISO(AVAIL_CACHE.range.to);
-        if (rf && rt) { m1 = rf.getMonth() + 1; m2 = rt.getMonth() + 1; }
-      }
-      var mname = function (m) { return (C.months && C.months[m - 1]) || String(m); };
-      var months = String(C.monthRange || "{m1}·{m2}")
-        .replace("{mon1}", mname(m1)).replace("{mon2}", mname(m2))
-        .replace("{m1}", m1).replace("{m2}", m2);
-      availTitle.textContent = String(C.availTitle || "").replace("{rate}", (C.ratesShort || C.rates || {})[rateOf(parseISO(st.date) || today)] || "")
-        .replace("{slot}", (C.slotNames || {})[st.slot] || "").replace("{months}", months);
+    /* ── 월별 달력 (요일 필터 × 시간대 × 실시간 마감) ── */
+    function escHtml(v) {
+      return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c];
+      });
+    }
 
-      if (!AVAIL_CACHE) {
-        availBody.innerHTML = "";
-        if (availMore) availMore.textContent = "";
-        if (availStamp) availStamp.textContent = "";
-        if (AVAIL_FAILED) { setMsg(C.availError); return; }
-        setMsg(C.availLoading);
-        requestAvail(renderAvail);
-        return;
+    function rowFor(iso) {
+      if (!availMap || AVAIL_CACHE !== availMapSrc) {
+        availMap = {};
+        availMapSrc = AVAIL_CACHE;
+        ((AVAIL_CACHE && AVAIL_CACHE.days) || []).forEach(function (r) {
+          if (r && r.date) availMap[r.date] = r;
+        });
       }
+      return availMap[iso] || null;
+    }
 
-      var key = rateOf(parseISO(st.date) || today);
-      var groups = {}, order = [];
-      (AVAIL_CACHE.days || []).forEach(function (row) {
-        if (!row || !row.date || row.date < todayIso) return;
-        var d = parseISO(row.date);
-        if (!d || rateOf(d) !== key) return;
-        var s = availSlot(row);
-        if (!s || !s.available) return;
-        var mk = row.date.slice(0, 7);
-        if (!groups[mk]) { groups[mk] = []; order.push(mk); }
-        groups[mk].push(d);
+    /* 달력에 보여 줄 달 — 실시간 조회 범위 중 7일 이상 들어 있는 달만 (12월·1월) */
+    function calMonthList() {
+      var counts = {}, keys = [];
+      ((AVAIL_CACHE && AVAIL_CACHE.days) || []).forEach(function (r) {
+        if (!r || !r.date) return;
+        var k = r.date.slice(0, 7);
+        if (!counts[k]) { counts[k] = 0; keys.push(k); }
+        counts[k] += 1;
+      });
+      keys.sort();
+      var out = keys.filter(function (k) { return counts[k] >= 7; }).map(function (k) {
+        return { y: Number(k.slice(0, 4)), m: Number(k.slice(5, 7)) };
+      });
+      if (!out.length) {
+        var a = new Date(today.getFullYear(), today.getMonth(), 1);
+        var b = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+        out = [{ y: a.getFullYear(), m: a.getMonth() + 1 },
+               { y: b.getFullYear(), m: b.getMonth() + 1 }];
+      }
+      return out;
+    }
+
+    function monthIndexIn(list, d) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].y === d.getFullYear() && list[i].m === d.getMonth() + 1) return i;
+      }
+      return -1;
+    }
+
+    function syncWdChips() {
+      wdChips.forEach(function (b) {
+        var on = b.getAttribute("data-wd") === calWd;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    function renderCal() {
+      if (!calGrid || !calMonthEl) return;
+      var list = calMonthList();
+      var sel = parseISO(st.date) || today;
+
+      if (st.date !== calShownDate || !calMonth) {
+        var si = monthIndexIn(list, sel);
+        calMonth = si >= 0 ? list[si] : list[0];
+        calShownDate = st.date;
+      }
+      var mi = 0;
+      for (var i = 0; i < list.length; i++) {
+        if (calMonth && list[i].y === calMonth.y && list[i].m === calMonth.m) { mi = i; break; }
+      }
+      calMonth = list[mi];
+      if (calPrev) calPrev.disabled = mi <= 0;
+      if (calNext) calNext.disabled = mi >= list.length - 1;
+
+      var mname = (C.months && C.months[calMonth.m - 1]) || "";
+      calMonthEl.textContent = String(C.calMonthFmt || "{y}-{m}")
+        .replace("{y}", calMonth.y).replace("{m}", calMonth.m).replace("{mon}", mname);
+
+      var dows = C.weekdays || ["S", "M", "T", "W", "T", "F", "S"];
+      var h = "";
+      for (var w = 0; w < 7; w++) {
+        h += '<div class="calc-cal-dow' + (w === 0 ? " is-sun" : (w === 6 ? " is-sat" : "")) + '">' +
+          escHtml(dows[w] || "") + "</div>";
+      }
+      var first = new Date(calMonth.y, calMonth.m - 1, 1);
+      var daysIn = new Date(calMonth.y, calMonth.m, 0).getDate();
+      for (var bl = 0; bl < first.getDay(); bl++) h += '<div class="calc-cal-blank" aria-hidden="true"></div>';
+
+      for (var n = 1; n <= daysIn; n++) {
+        var d = new Date(calMonth.y, calMonth.m - 1, n);
+        var iso = isoOf(d);
+        var row = rowFor(iso);
+        var s = row ? availSlot(row) : null;
+        var past = iso < todayIso;
+        var off = past || !!(s && s.available === false);   /* 예약 마감 → disabled */
+        var dim = calWd !== "all" && !past && rateOf(d) !== calWd;
+        var cls = "calc-daycell";
+        if (past) cls += " is-past";
+        else if (off) cls += " is-off";
+        if (iso === st.date) cls += " is-on";
+        if (dim) cls += " is-dim";
+        if (hol[iso] && !past && !off) cls += " is-hol";
+        var tag = (!past && off) ? '<span class="dc-t">' + escHtml(C.calFull || "") + "</span>" : "";
+        var label = past ? (C.calAriaPast || "{date}")
+          : (off ? (C.calAriaOff || "{date}") : (C.calAriaOk || "{date}"));
+        label = String(label).replace("{date}", dateText(d));
+        h += '<button type="button" class="' + cls + '" data-cell="' + iso + '" role="gridcell"' +
+          (iso === st.date ? ' aria-current="date"' : "") +
+          (off ? ' disabled aria-disabled="true"' : "") +
+          ' aria-label="' + escHtml(label) + '">' +
+          '<span class="dc-n">' + n + "</span>" + tag + "</button>";
+      }
+      calGrid.innerHTML = h;
+      each(calGrid.querySelectorAll("[data-cell]"), function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.disabled) return;
+          st.date = btn.getAttribute("data-cell");
+          update();
+        });
       });
 
-      availBody.innerHTML = "";
-      if (!order.length) {
-        setMsg(C.availEmpty);
-        if (availMore) availMore.textContent = "";
+      if (!AVAIL_CACHE) {
+        if (calMsg) calMsg.textContent = AVAIL_FAILED ? (C.calError || C.availError || "") : (C.calLoading || C.availLoading || "");
+        if (calNote) calNote.textContent = "";
+        if (!AVAIL_FAILED && !AVAIL_LOADING) requestAvail(renderCal);
       } else {
-        setMsg("");
-        order.forEach(function (mk) {
-          var wrap = doc.createElement("div");
-          var lab = doc.createElement("p");
-          lab.className = "calc-avail-month";
-          lab.textContent = String(C.monthLabel || "{m}").replace("{m}", Number(mk.slice(5, 7)));
-          var days = doc.createElement("div");
-          days.className = "calc-avail-days";
-          groups[mk].forEach(function (d) {
-            var b = doc.createElement("button");
-            b.type = "button";
-            b.className = "calc-day" + (isoOf(d) === st.date ? " is-on" : "");
-            b.textContent = chipText(d);
-            b.setAttribute("data-date", isoOf(d));
-            b.setAttribute("aria-label", C.availLabel ? C.availLabel + " " + dateText(d) : dateText(d));
-            b.addEventListener("click", function () {
-              st.date = isoOf(d);
-              update();
-            });
-            days.appendChild(b);
-          });
-          wrap.appendChild(lab);
-          wrap.appendChild(days);
-          availBody.appendChild(wrap);
-        });
-        if (availMore) availMore.textContent = C.availMore || "";
-      }
-
-      if (availStamp) {
+        if (calMsg) calMsg.textContent = "";
         var when = AVAIL_CACHE.generatedAt ? kstTime(AVAIL_CACHE.generatedAt) : "";
-        availStamp.textContent = when ? String(C.availStamp || "{time}").replace("{time}", when) : "";
+        var nd = (AVAIL_CACHE.range && AVAIL_CACHE.range.days) || (AVAIL_CACHE.days || []).length || 0;
+        if (calNote) calNote.textContent = when ? String(C.calNote || "").replace("{n}", nd).replace("{time}", when) : "";
       }
+      syncWdChips();
+    }
+
+    function stepCalMonth(delta) {
+      var list = calMonthList();
+      var i = 0;
+      for (var j = 0; j < list.length; j++) {
+        if (calMonth && list[j].y === calMonth.y && list[j].m === calMonth.m) { i = j; break; }
+      }
+      var t = i + delta;
+      if (t < 0 || t >= list.length) return;
+      calMonth = list[t];
+      calShownDate = st.date;   /* 사용자가 직접 넘긴 달은 다음 갱신에도 유지 */
+      renderCal();
     }
 
     /* ── 입력 연결 ── */
@@ -609,6 +697,22 @@
         update();
       });
     });
+    calSlotBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        st.slot = btn.getAttribute("data-cal-slot");
+        update();
+      });
+    });
+    wdChips.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        calWd = btn.getAttribute("data-wd") || "all";
+        remember();
+        syncWdChips();
+        renderCal();
+      });
+    });
+    if (calPrev) calPrev.addEventListener("click", function () { stepCalMonth(-1); });
+    if (calNext) calNext.addEventListener("click", function () { stepCalMonth(1); });
     each(card.querySelectorAll(".calc-pbtn"), function (btn) {
       btn.addEventListener("click", function () {
         var n = st.people + Number(btn.getAttribute("data-step"));
