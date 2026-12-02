@@ -401,6 +401,7 @@
     var extraRate = P.extraGuest || {};
     var baseN = Number(P.baseGuests) || 5;
     var hol = P.holidays || {};
+    var holLabels = P.holidayLabels || hol;   /* 표시용 이름표(12/25 크리스마스=금요일 요금) */
     var holYear = parseInt(String(P.holidayAsOf || "2027").slice(0, 4), 10) || 2027;
     var code = langCode();
     var MIN = 2, MAX = 50;
@@ -471,7 +472,7 @@
       remember();
 
       var key = rateOf(d);
-      var hkey = hol[st.date];
+      var hkey = holLabels[st.date];
       var bits = [dateText(d)];
       if (hkey && C.names && C.names[hkey]) bits.push(C.names[hkey]);
       bits.push((C.rates || {})[key] || "");
@@ -645,7 +646,7 @@
         else if (off) cls += " is-off";
         if (iso === st.date) cls += " is-on";
         if (dim) cls += " is-dim";
-        if (hol[iso] && !past && !off) cls += " is-hol";
+        if (holLabels[iso] && !past && !off) cls += " is-hol";
         var tag = (!past && off) ? '<span class="dc-t">' + escHtml(C.calFull || "") + "</span>" : "";
         var label = past ? (C.calAriaPast || "{date}")
           : (off ? (C.calAriaOff || "{date}") : (C.calAriaOk || "{date}"));
