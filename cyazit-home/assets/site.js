@@ -20,6 +20,19 @@
     if (cs.position !== "sticky" && cs.position !== "fixed") return 0;
     return Math.round(h.getBoundingClientRect().height);
   }
+  /* 상단 고정 헤더의 실제 높이를 --hdr-h 에 반영 — 섹션 scroll-margin-top·앵커 오프셋이 이 값을 쓴다 */
+  function syncHeaderVar() {
+    var h = doc.getElementById("siteHeader");
+    if (!h) return;
+    var hh = Math.round(h.getBoundingClientRect().height);
+    if (hh > 0) doc.documentElement.style.setProperty("--hdr-h", hh + "px");
+  }
+  syncHeaderVar();
+  window.addEventListener("resize", syncHeaderVar);
+  window.addEventListener("orientationchange", syncHeaderVar);
+  if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) {
+    doc.fonts.ready.then(syncHeaderVar).catch(function () {});
+  }
   var animId = null;
   function scrollInstantly(top) {
     top = Math.max(0, Math.round(top));
@@ -150,6 +163,7 @@
   /* ── 페이지 초기화(본문 교체 후 다시 호출됨) ── */
   var docBound = false;
   function init() {
+    syncHeaderVar();
     /* 미리보기: 인라인 자산(data URI) 연결 */
     var assets = window.__ASSETS;
     if (assets) {

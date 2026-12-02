@@ -31,7 +31,8 @@
   --shadow: 0 10px 30px -18px rgba(17, 24, 39, .28);
   --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
     "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
-  --header-h: 58px;
+  --header-h: 42px;        /* 모바일 상단 고정 줄 높이 */
+  --hdr-h: 84px;           /* 실제 고정 헤더 높이(JS가 실측해 덮어씀) — 앵커 오프셋용 */
   --wrap: 1140px;
   --gutter: 20px;
 }
@@ -73,13 +74,8 @@ ul { margin: 0; padding: 0; }
 }
 
 /* ───────────── header ───────────── */
-.site-header { position: static; }
-.nav-wrap {
-  position: sticky; top: 0; z-index: 60;
-  background: rgba(255, 255, 255, .96);
-  backdrop-filter: saturate(180%) blur(12px);
-  border-bottom: 1px solid var(--line);
-}
+/* 슬림 상단 고정: 초록 안내 배너는 스크롤과 함께 올라가고,
+   로고 · 언어선택 · 메뉴 칩 5개만 위에 붙는다 (2026-12-02 지시) */
 .banner {
   background: var(--emerald);
   color: #EAF4F0;
@@ -90,46 +86,52 @@ ul { margin: 0; padding: 0; }
   padding: 7px 14px;
 }
 .banner span { display: inline-flex; align-items: center; gap: 6px; }
+.site-header {
+  position: sticky; top: 0; z-index: 60;
+  background: rgba(255, 255, 255, .97);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
 .nav-wrap {
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: 8px;
   height: var(--header-h); padding: 0 var(--gutter);
 }
-.brand { display: flex; align-items: center; gap: 9px; flex: none; color: var(--ink); }
-.brand-mark { flex: none; width: 30px; height: 30px; }
-.brand-text { display: flex; flex-direction: column; line-height: 1.05; }
-.brand-text strong { font-size: 17.5px; font-weight: 800; letter-spacing: -0.045em; }
-.brand-text small { font-size: 8.5px; letter-spacing: .16em; color: var(--muted); font-weight: 650; margin-top: 4px; }
+.brand { display: flex; align-items: center; gap: 7px; flex: none; min-width: 0; color: var(--ink); }
+.brand-mark { flex: none; width: 24px; height: 24px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1; min-width: 0; }
+.brand-text strong { font-size: 15px; font-weight: 800; letter-spacing: -0.045em; white-space: nowrap; }
+.brand-text small { font-size: 7.5px; letter-spacing: .09em; color: var(--muted); font-weight: 650; margin-top: 3px; white-space: nowrap; }
 .nav { display: none; }
-.nav-side { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.nav-side { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .lang { display: none; }
 .lang-select {
-  font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink);
+  font-family: inherit; font-size: 11.5px; font-weight: 650; color: var(--ink);
   background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
-  padding: 8px 10px; max-height: 46px; min-height: 44px; max-width: 96px;
+  padding: 4px 7px; min-height: 30px; max-height: 30px; max-width: 88px;
 }
 .nav-book {
   display: none; align-items: center; justify-content: center;
   height: 40px; padding: 0 18px; border-radius: 999px;
   background: var(--wine); color: #fff; font-size: 13.5px; font-weight: 700;
 }
+/* 390px에서 칩 5개(파티·강의·회의·방문 후기·요금·오시는 길)를 1줄에 —
+   가로 스크롤·잘림 없이 한눈에 보이는 아주 슬림한 배치 */
 .mobile-nav { border-top: 1px solid var(--line); }
-/* 390px에서 6개 칩(가격계산기·파티·강의·회의·방문 후기·요금·오시는 길)이
-   가로 스크롤·잘림 없이 한눈에 보이도록 3열 2행 그리드 */
 .mobile-nav-in {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px; padding: 8px var(--gutter) 9px;
+  display: flex; gap: 5px; padding: 3px 10px 4px;
   max-width: var(--wrap); margin: 0 auto;
 }
 .mobile-nav-in a {
   display: flex; align-items: center; justify-content: center;
-  min-width: 0; min-height: 38px; padding: 6px 4px;
-  font-size: 13px; font-weight: 650; line-height: 1.2; color: var(--ink);
+  flex: 1 1 auto; min-width: 0; min-height: 32px; padding: 3px 5px;
+  font-size: 12.5px; font-weight: 650; line-height: 1.15; color: var(--ink);
   text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   border: 1px solid var(--line); border-radius: 999px;
   background: #fff;
 }
 @media (min-width: 560px) {
-  .mobile-nav-in { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mobile-nav-in { gap: 8px; padding: 5px 16px 6px; }
+  .mobile-nav-in a { min-height: 38px; font-size: 13.5px; }
 }
 .mobile-nav-in a:active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
 
@@ -157,7 +159,7 @@ ul { margin: 0; padding: 0; }
 .btn-sm { min-height: 44px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
 
 /* ───────────── shared section ───────────── */
-section { scroll-margin-top: 84px; }
+section { scroll-margin-top: calc(var(--hdr-h) + 12px); }
 .sec { padding: 56px 0; }
 .sec-tight { padding: 40px 0; }
 .sec-head { margin-bottom: 24px; }
@@ -684,8 +686,7 @@ section { scroll-margin-top: 84px; }
 }
 
 @media (min-width: 960px) {
-  :root { --header-h: 66px; --gutter: 32px; }
-  section { scroll-margin-top: 120px; }
+  :root { --header-h: 66px; --hdr-h: 67px; --gutter: 32px; }
   body { font-size: 16.5px; }
   .banner { font-size: 13px; padding: 8px 16px; }
   .nav { display: flex; gap: 2px; margin-left: 20px; }
@@ -695,8 +696,6 @@ section { scroll-margin-top: 84px; }
   .nav a:hover { background: var(--surface); }
   .nav-book { display: inline-flex; height: 44px; }
   .nav-wrap { max-width: var(--wrap); margin: 0 auto; width: 100%; }
-  .site-header { position: sticky; top: 0; z-index: 60; background: rgba(255,255,255,.96); backdrop-filter: saturate(180%) blur(12px); }
-  .mobile-nav { position: static; }
   .mobile-nav { display: none; }
   .brand-text strong { font-size: 19px; }
   .brand-mark { width: 32px; height: 32px; }
@@ -796,11 +795,6 @@ section { scroll-margin-top: 84px; }
 :lang(ko) .hero-meta strong small { margin-left: 0; }
 
 /* ───────────── 가격 계산기 (어르신·초보자도 바로 누를 수 있게) ───────────── */
-.nav a.nav-calc { color: var(--emerald-700); font-weight: 750; }
-.nav a.nav-calc::after { content: "🧮"; margin-left: 5px; font-size: 12px; }
-.mobile-nav-in a.mobile-nav-calc {
-  background: var(--emerald); border-color: var(--emerald); color: #fff;
-}
 .hero-calc {
   display: inline-flex; align-items: center; gap: 8px; margin-top: 12px;
   min-height: 50px; padding: 0 18px; border-radius: 999px;
@@ -816,7 +810,7 @@ section { scroll-margin-top: 84px; }
   margin: 4px 0 20px; padding: 16px 14px;
   border: 2px solid var(--emerald); border-radius: var(--radius-lg);
   background: #FFFFFF; box-shadow: 0 18px 40px -30px rgba(11, 93, 75, .55);
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--hdr-h) + 12px);
 }
 .calc-head .eyebrow { display: none; }
 .calc-head h2 { font-size: 21px; line-height: 1.25; letter-spacing: -0.035em; }
