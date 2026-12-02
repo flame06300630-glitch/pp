@@ -501,6 +501,10 @@
     function renderAvail() {
       if (!availBody || !availTitle) return;
       var m1 = today.getMonth() + 1, m2 = m1 === 12 ? 1 : m1 + 1;
+      if (AVAIL_CACHE && AVAIL_CACHE.range && AVAIL_CACHE.range.from && AVAIL_CACHE.range.to) {
+        var rf = parseISO(AVAIL_CACHE.range.from), rt = parseISO(AVAIL_CACHE.range.to);
+        if (rf && rt) { m1 = rf.getMonth() + 1; m2 = rt.getMonth() + 1; }
+      }
       var mname = function (m) { return (C.months && C.months[m - 1]) || String(m); };
       var months = String(C.monthRange || "{m1}·{m2}")
         .replace("{mon1}", mname(m1)).replace("{mon2}", mname(m2))
