@@ -937,7 +937,12 @@ section { scroll-margin-top: 84px; }
 .calc-quick-people { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .calc-quick-people .calc-chip {
   min-height: 40px; padding: 0; border-radius: 9px;
-  font-size: 13.5px; font-weight: 750;
+  border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink);
+  font-family: inherit; font-size: 13.5px; font-weight: 750; cursor: pointer;
+}
+.calc-quick-people .calc-chip:active,
+.calc-quick-people .calc-chip[aria-pressed="true"] {
+  background: var(--emerald-050); border-color: var(--emerald); color: var(--emerald-700);
 }
 .calc-quick-people .calc-chip b { font-weight: 800; }
 .calc-quick-people .cpu { display: none; margin-left: 1px; font-size: 11px; font-weight: 650; }
