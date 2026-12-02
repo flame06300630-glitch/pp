@@ -366,6 +366,30 @@ section { scroll-margin-top: 84px; }
 .quote cite { display: block; margin-top: 8px; font-style: normal; font-size: 12px; color: var(--muted); }
 .lect-ctas { display: grid; gap: 8px; margin-top: 18px; }
 
+/* ───────────── purpose chips / ready (준비물 0개) ───────────── */
+.purpose-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 18px; }
+.purpose-chips span {
+  font-size: 12.5px; font-weight: 650; color: var(--emerald);
+  border: 1px solid var(--line-strong); background: #fff; padding: 6px 11px; border-radius: 999px;
+}
+.ready { background: var(--surface); border-top: 1px solid var(--line); }
+.ready-grid { display: grid; gap: 10px; }
+.ready-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.ready-card h3 { font-size: 15.5px; display: flex; align-items: center; gap: 7px; }
+.ready-card h3::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--emerald); flex: none; }
+.ready-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 0; }
+.ready-list li {
+  list-style: none; font-size: 12.5px; line-height: 1.4; color: var(--body);
+  border: 1px solid var(--line); background: var(--surface-2, #F6F7F8); border-radius: 999px; padding: 5px 10px;
+}
+.ready-warn { margin-top: 12px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.access-campus { margin-top: 12px; font-size: 13.5px; line-height: 1.65; color: var(--body); }
+.nearby-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.nearby-chips span {
+  font-size: 12px; font-weight: 650; color: var(--ink);
+  border: 1px solid var(--line); background: #fff; padding: 5px 10px; border-radius: 999px;
+}
+
 /* ───────────── gallery ───────────── */
 .gallery-sec { background: #fff; }
 .gal-filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--gutter) * -1) 14px; padding: 0 var(--gutter); }
@@ -631,6 +655,10 @@ section { scroll-margin-top: 84px; }
   .price-grid { grid-template-columns: repeat(3, 1fr); }
   .guide-grid { grid-template-columns: 1fr 1fr; }
   .map-btns { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 700px) {
+  .ready-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
 }
 
 @media (min-width: 960px) {
