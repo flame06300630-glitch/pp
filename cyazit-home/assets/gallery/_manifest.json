@@ -1,0 +1,128 @@
+[
+ {
+  "file": "gal-01-purple-wide.webp",
+  "w": 1200,
+  "h": 675,
+  "bytes": 122680,
+  "src": "basic/naver-final/보라가로 (1).jpg"
+ },
+ {
+  "file": "gal-02-purple-table.webp",
+  "w": 1200,
+  "h": 675,
+  "bytes": 110382,
+  "src": "basic/naver-final/보라가로 (7).jpg"
+ },
+ {
+  "file": "gal-03-purple-neon.webp",
+  "w": 1200,
+  "h": 646,
+  "bytes": 91132,
+  "src": "basic/naver-final/보라가로 (18).jpg"
+ },
+ {
+  "file": "gal-04-purple-bar.webp",
+  "w": 1200,
+  "h": 675,
+  "bytes": 98564,
+  "src": "basic/naver-final/보라가로 (13).jpg"
+ },
+ {
+  "file": "gal-05-white-wide.webp",
+  "w": 1200,
+  "h": 675,
+  "bytes": 121750,
+  "src": "basic/naver-final/흰색가로 (10).jpg"
+ },
+ {
+  "file": "gal-06-white-table.webp",
+  "w": 1200,
+  "h": 675,
+  "bytes": 85708,
+  "src": "basic/naver-final/흰색가로 (11).jpg"
+ },
+ {
+  "file": "gal-07-white-tv.webp",
+  "w": 1200,
+  "h": 675,
+  "bytes": 70300,
+  "src": "basic/naver-final/흰색가로 (16).jpg"
+ },
+ {
+  "file": "gal-08-white-bar.webp",
+  "w": 1200,
+  "h": 675,
+  "bytes": 106954,
+  "src": "basic/naver-final/흰색가로 (26).jpg"
+ },
+ {
+  "file": "gal-09-white-lounge.webp",
+  "w": 1200,
+  "h": 675,
+  "bytes": 123126,
+  "src": "basic/naver-final/흰색가로 (30).jpg"
+ },
+ {
+  "file": "gal-10-white-arcade.webp",
+  "w": 1200,
+  "h": 675,
+  "bytes": 89832,
+  "src": "basic/naver-final/흰색가로 (9).jpg"
+ },
+ {
+  "file": "gal-11-purple-portrait.webp",
+  "w": 720,
+  "h": 1280,
+  "bytes": 116288,
+  "src": "basic/naver-final/보라세로 (19).jpg"
+ },
+ {
+  "file": "gal-12-white-portrait.webp",
+  "w": 720,
+  "h": 1280,
+  "bytes": 88268,
+  "src": "basic/naver-final/흰색세로 (14).jpg"
+ },
+ {
+  "file": "gal-13-xmas-wide.webp",
+  "w": 1200,
+  "h": 727,
+  "bytes": 206980,
+  "src": "christmas/포토존 전체샷 (1).jpg"
+ },
+ {
+  "file": "gal-14-xmas-lit.webp",
+  "w": 1200,
+  "h": 800,
+  "bytes": 240206,
+  "src": "christmas/포토존 불 켠 상태 (4).jpg"
+ },
+ {
+  "file": "gal-15-xmas-table.webp",
+  "w": 1200,
+  "h": 800,
+  "bytes": 250168,
+  "src": "christmas/포토존 만찬테이블 (2).jpg"
+ },
+ {
+  "file": "gal-16-xmas-wall.webp",
+  "w": 1200,
+  "h": 828,
+  "bytes": 257324,
+  "src": "christmas/포토존 전체샷 (7).jpg"
+ },
+ {
+  "file": "gal-17-xmas-ornament.webp",
+  "w": 853,
+  "h": 1280,
+  "bytes": 181798,
+  "src": "christmas/포토존 트리 디테일 (1).jpg"
+ },
+ {
+  "file": "gal-18-xmas-tree.webp",
+  "w": 853,
+  "h": 1280,
+  "bytes": 119662,
+  "src": "christmas/포토존 장식소품 (7).jpg"
+ }
+]

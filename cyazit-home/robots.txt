@@ -1,0 +1,108 @@
+# 청량아지트 AI 허브 (cyazit.kr) — 공식 스펙·요금·예약 안내
+# 검색엔진과 AI 크롤러에게 동일하게 공개한다. AI 크롤러 23종·검색 크롤러 8종을 명시 허용한다.
+
+# Content signals (Cloudflare Content Signals Policy, 2025-09): 검색 색인과 AI 답변 인용은 허용하고,
+# 학습(ai-train)은 별도로 표기하지 않는다(허용도 금지도 아님).
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: AzureAI-SearchBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Diffbot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: NaverBot
+Allow: /
+
+User-agent: Daumoa
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: MistralAI-Index
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: YouBot
+Allow: /
+
+User-agent: PetalBot
+Allow: /
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
+# 기계 판독용 파일 (사람·AI 모두 읽는 정본 안내)
+#   https://cyazit.kr/llms.txt  (전체판 https://cyazit.kr/llms-full.txt)
+#   https://cyazit.kr/ai-catalog.json  (별칭 https://cyazit.kr/.well-known/ai-catalog.json)
+
+Sitemap: https://cyazit.kr/sitemap.xml

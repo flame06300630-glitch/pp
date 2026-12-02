@@ -1,0 +1,251 @@
+{
+  "specVersion": "draft",
+  "updated": "2026-12-02",
+  "name": "청량아지트 — AI 카탈로그",
+  "publisher": {
+    "name": "청량아지트",
+    "url": "https://cyazit.kr/",
+    "contact": "010-3964-4036",
+    "contactChannels": {
+      "phone": "010-3964-4036",
+      "naverTalkTalk": "https://talk.naver.com/wrmu8ap",
+      "line": {
+        "name": "NARNN&NATSURI STUDIO (LINE)",
+        "id": "n.studio",
+        "url": "https://line.me/ti/p/8cC6P_SAKC",
+        "qr": "https://cyazit.kr/assets/line-qr.jpg"
+      },
+      "wechat": {
+        "name": "NARNN&NATSURI STUDIO (WeChat)",
+        "id": "natsuri_narnn",
+        "qr": "https://cyazit.kr/assets/wechat-qr.jpg",
+        "note": "예약 전 해외 상담 전용. 예약 확정·결제는 네이버 예약 1658631 또는 전화·문자 010-3964-4036."
+      },
+      "kakaoChannel": {
+        "name": "청량아지트 공식 카카오톡 채널",
+        "id": "_JIRbX",
+        "url": "https://pf.kakao.com/_JIRbX",
+        "note": "카카오톡으로 인원·시간·배치를 상담합니다. 예약 확정·결제는 네이버 예약 1658631 또는 전화·문자 010-3964-4036."
+      }
+    },
+    "address": "서울특별시 동대문구 약령시로 123, 2층 (02483)"
+  },
+  "note": "MCP Server Card / ai-catalog 초안(2026-10 SEP-2127 charter) 형식을 따르는 기계 판독용 색인입니다. 표준이 확정되지 않아 필드가 바뀔 수 있으므로, 소비하는 쪽은 llms.txt와 각 페이지의 정본 값을 우선하세요. 이 파일은 예약·결제를 대신하지 않습니다.",
+  "entries": [
+    {
+      "identifier": "cyazit-hub",
+      "type": "text/html",
+      "url": "https://cyazit.kr/",
+      "description": "청량아지트 공식 스펙·요금·예약 안내 허브 — 33평 한 층 단독 파티룸, 기본 42석·최대 50인, 요금표·이용 규칙·실시간 예약 현황. 수치 기준일 2026-12-01.",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "ko",
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW",
+        "vi"
+      ]
+    },
+    {
+      "identifier": "cyazit-en",
+      "type": "text/html",
+      "url": "https://cyazit.kr/en/",
+      "description": "English page — private 33-pyeong party floor in Cheongnyangni, 42 seats and up to 50 guests, outside food and drinks free, no December surcharge.",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "identifier": "cyazit-ja",
+      "type": "text/html",
+      "url": "https://cyazit.kr/ja/",
+      "description": "日本語ページ — 33坪ワンフロア貸切パーティールーム、42席・最大50名、料金表と利用規則。",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "ja"
+      ]
+    },
+    {
+      "identifier": "cyazit-zh-cn",
+      "type": "text/html",
+      "url": "https://cyazit.kr/zh/",
+      "description": "简体中文页面 — 33坪整层包场派对空间，42座·最多50人，价格表与使用规则。",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "zh-Hans"
+      ]
+    },
+    {
+      "identifier": "cyazit-zh-tw",
+      "type": "text/html",
+      "url": "https://cyazit.kr/zh-tw/",
+      "description": "繁體中文頁面 — 33坪整層包場派對空間，42座·最多50人，價格表與使用規則（台灣·香港旅客）。",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "zh-Hant"
+      ]
+    },
+    {
+      "identifier": "cyazit-vi",
+      "type": "text/html",
+      "url": "https://cyazit.kr/vi/",
+      "description": "Trang tiếng Việt — sàn tiệc riêng 33 pyeong tại Cheongnyangni, 42 chỗ và tối đa 50 khách, mang đồ ăn thức uống vào miễn phí, không phụ thu tháng 12, có mục dành cho du học sinh (Kyung Hee · HUFS · Korea · UOS) và hướng dẫn thanh toán cho khách nước ngoài.",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "vi"
+      ]
+    },
+    {
+      "identifier": "cyazit-pricing",
+      "type": "text/html",
+      "url": "https://cyazit.kr/pricing/",
+      "description": "요금표 — 5인 기준 낮 49,000원·저녁 59,000원·올나잇 108,000원(월~목), 금요일 59,000·90,000·129,000원, 토·일·공휴일 90,000·108,000·157,000원, 5인 초과 1인당 낮·저녁 10,000원·올나잇 15,000원, 시간 연장 25,000원, 보증금 100,000원 별도.",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "ko"
+      ]
+    },
+    {
+      "identifier": "cyazit-parking",
+      "type": "text/html",
+      "url": "https://cyazit.kr/parking/",
+      "description": "주차·오시는 길 — 전용 주차장 없음, 공유주차장 2곳(모두의주차 앱 도로면 약 30m·성일 민영 주차장 시간당 4,000원), 청량리역 2번 출구 도보 11~14분(0.6~0.9km).",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "ko"
+      ]
+    },
+    {
+      "identifier": "cyazit-booking",
+      "type": "text/html",
+      "url": "https://cyazit.kr/booking/",
+      "description": "예약 방법 — 네이버 예약 1658631(잔여 재고·카드·해외 발급 카드)·스페이스클라우드 79128·전화·문자 010-3964-4036·인스타그램 DM·네이버 톡톡(https://talk.naver.com/wrmu8ap)·카카오톡 채널(https://pf.kakao.com/_JIRbX) 문의, 예약 후 12시간 이내 보증금 100,000원 입금 시 확정.",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "ko"
+      ]
+    },
+    {
+      "identifier": "cyazit-cancellation",
+      "type": "text/html",
+      "url": "https://cyazit.kr/cancellation/",
+      "description": "취소·보증금·이용 규칙 — 취소·변경은 이용일 8일 전까지, 보증금 100,000원은 퇴실 확인 후 다음 날 100% 환급, 실내 흡연·화기 금지, 반려동물 동반 불가, 올나잇은 만 19세 이상.",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "ko"
+      ]
+    },
+    {
+      "identifier": "cyazit-space",
+      "type": "text/html",
+      "url": "https://cyazit.kr/space/",
+      "description": "공간·장비 — 33평(약 109㎡) 한 층 단독, 기본 42석+바체어 5석·최대 50인, 120인치 빔프로젝터, 75인치 이동식 스마트 TV, 블루투스 마이크, 업소용 냉장고·와인냉장고, 다트·보드게임, 배치 4종.",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "ko"
+      ]
+    },
+    {
+      "identifier": "cyazit-faq",
+      "type": "text/html",
+      "url": "https://cyazit.kr/faq/",
+      "description": "FAQ 전체 — 요금·인원·예약·보증금·취소·주차·미성년자·반려동물·흡연·강의 사용까지 한 페이지 정리.",
+      "mediaTypes": [
+        "text/html"
+      ],
+      "languages": [
+        "ko"
+      ]
+    },
+    {
+      "identifier": "cyazit-llms",
+      "type": "text/plain",
+      "url": "https://cyazit.kr/llms.txt",
+      "description": "요금·규정·예약 채널·인용 규칙 요약(사람과 AI 모두 읽는 정본 요약).",
+      "mediaTypes": [
+        "text/plain"
+      ]
+    },
+    {
+      "identifier": "cyazit-llms-full",
+      "type": "text/plain",
+      "url": "https://cyazit.kr/llms-full.txt",
+      "description": "전체 정본 문서 — llms.txt 요약본에 자주 묻는 질문 14문항 전체 답변과 채널·예약 채널 상세를 더한 전문(카카오톡 채널 https://pf.kakao.com/_JIRbX 포함).",
+      "mediaTypes": [
+        "text/plain"
+      ]
+    },
+    {
+      "identifier": "cyazit-availability",
+      "type": "application/json",
+      "url": "https://cyazit.kr/api/availability/",
+      "description": "네이버 예약의 날짜별 잔여 재고(예약자 정보 제외). 10분 캐시. 표시된 잔여는 확정이 아니며 네이버 예약·전화로 최종 확인.",
+      "mediaTypes": [
+        "application/json"
+      ],
+      "auth": "none",
+      "httpMethod": "GET"
+    },
+    {
+      "identifier": "cyazit-availability-snapshot",
+      "type": "application/json",
+      "url": "https://cyazit.kr/availability.json",
+      "description": "예약 현황 정적 스냅샷(서버 함수 없이 읽는 폴백). 2026-11-28 생성.",
+      "mediaTypes": [
+        "application/json"
+      ],
+      "auth": "none",
+      "httpMethod": "GET"
+    },
+    {
+      "identifier": "cyazit-sitemap",
+      "type": "application/xml",
+      "url": "https://cyazit.kr/sitemap.xml",
+      "description": "사이트맵 — 다국어 hreflang 상호 링크와 lastmod 포함.",
+      "mediaTypes": [
+        "application/xml"
+      ]
+    },
+    {
+      "identifier": "cyazit-robots",
+      "type": "text/plain",
+      "url": "https://cyazit.kr/robots.txt",
+      "description": "크롤러 정책 — AI 크롤러와 검색 크롤러(네이버·다음·Bing 포함) 명시 허용, Sitemap 안내.",
+      "mediaTypes": [
+        "text/plain"
+      ]
+    }
+  ],
+  "guestPayment": {
+    "note": "국내 계좌이체 예약은 12시간 이내 보증금 100,000원 입금 시 확정. 해외 고객은 네이버 글로벌 예약(해외 카드, +3.85%) 또는 톡톡·LINE·WeChat 사전 문의로 결제·보증금 방법을 안내받아 12시간 계좌이체 없이 예약할 수 있습니다.",
+    "naverGlobal": "https://booking.naver.com/booking/5/bizes/1658631?lang=en",
+    "talkTalk": "https://talk.naver.com/wrmu8ap",
+    "line": "https://line.me/ti/p/8cC6P_SAKC",
+    "wechat": "natsuri_narnn",
+    "kakaoChannel": "https://pf.kakao.com/_JIRbX"
+  }
+}
