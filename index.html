@@ -1877,7 +1877,7 @@ function generateScript(opts) {
   renderPlayer();
   $('#plTitle').textContent = st.name + ' · ' + sub.label;
   $('#genState').textContent = st.name + ' · ' + sub.label + ' · ' + HOOK_LABEL[hookType];
-  toast('15초 대본을 만들었습니다 · ' + HOOK_LABEL[hookType]);
+  if (!o.silent) toast('15초 대본을 만들었습니다 · ' + HOOK_LABEL[hookType]);
 }
 
 function renderScript() {
@@ -2104,7 +2104,7 @@ function init() {
   }
   renderPlayer();
   if (state.studio.analysis) showAnalysis(state.studio.analysis, '최근 분석');
-  setTimeout(() => $('#toast').classList.remove('on'), 400);
+  setTimeout(() => { $('#toast').classList.remove('on'); $('#toast').textContent = ''; }, 400);
 }
 
 /* ---------- 이벤트 ---------- */
