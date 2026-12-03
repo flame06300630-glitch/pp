@@ -2027,6 +2027,13 @@ select.calc-select.sel-native{
 /* 화면 폭과 무관한 공통 안전장치 */
 .pkg-card .pc-body,.pkg-card .pc-tiers,.pkg-card .pc-price,.pc-tiers span{min-width:0;}
 
+/* (H) 리뷰 페이백 목록 — 3줄 균형 (PC 3열 · 모바일 1열) */
+@media (min-width:761px){ .reward-line ul{grid-template-columns:repeat(3,auto);justify-content:start;column-gap:26px;} }
+@media (max-width:768px){
+  .reward-line ul{grid-template-columns:1fr;gap:6px 0;}
+  .reward-line li b{white-space:nowrap;}
+}
+
 </style>
 </head>
 <body>
