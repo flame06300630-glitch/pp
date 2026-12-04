@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>고죠 사토루 이상형 월드컵 🩵</title>
-<meta name="description" content="고죠 사토루 128장 중 더 마음에 드는 쪽을 골라 나만의 1·2·3위를 뽑는 이상형 월드컵. 128강 / 64강 / 32강 / 16강 선택, 전체·강별 순위 공개.">
+<meta name="description" content="고죠 사토루 106장 중 더 마음에 드는 쪽을 골라 나만의 1·2·3위를 뽑는 이상형 월드컵. 106강 / 64강 / 32강 / 16강 선택, 전체·강별 순위 공개.">
 <meta property="og:title" content="고죠 사토루 이상형 월드컵 🩵">
-<meta property="og:description" content="128장의 고죠 사토루, 당신의 취향은? 128강부터 16강까지 골라서 시작!">
+<meta property="og:description" content="106장의 고죠 사토루, 당신의 취향은? 106강부터 16강까지 골라서 시작!">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#EAF6FF">
 <style>
@@ -252,18 +252,17 @@
     position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;
   }
   .card .meta{
-    display:flex;align-items:center;gap:8px;padding:9px 12px 11px;background:#fff;
+    display:flex;align-items:center;justify-content:center;padding:10px 14px 12px;background:#fff;
   }
   .card .idx{
     font-weight:900;font-size:11px;font-variant-numeric:tabular-nums;color:#fff;
     background:linear-gradient(135deg,#7FD3FF,var(--sky-600));
     padding:4px 8px;border-radius:8px;flex:none;
   }
-  .card .nm{font-weight:900;font-size:clamp(12.5px,2vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .card .tag{
-    font-size:11px;color:var(--sky-700);font-weight:800;white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis;margin-left:auto;flex:none;max-width:48%;
-    background:#EAF7FF;padding:3px 8px;border-radius:8px;
+  .card .nm{
+    font-weight:900;font-size:clamp(13px,2vw,15.5px);min-width:0;text-align:center;
+    white-space:normal;word-break:break-all;line-height:1.3;color:var(--ink);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   }
   .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
   .card.picked{
@@ -347,7 +346,7 @@
     box-shadow:0 6px 16px rgba(87,184,247,.09);min-width:0;
   }
   .srow .k{color:var(--sky-700);font-weight:900;flex:none;font-size:10.5px;background:#EAF7FF;padding:2px 8px;border-radius:7px}
-  .srow .v{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft);font-size:12px}
+  .srow .v{font-weight:800;color:var(--ink-soft);font-size:12px;line-height:1.4;word-break:keep-all;min-width:0}
 
   .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 6px}
   .btn{
@@ -436,6 +435,25 @@
   #result .credit{margin:12px auto 2px}
 
   /* ================= toast / loader ================= */
+  /* ---------- 결과 이미지 미리보기 ---------- */
+  #imgModal{
+    position:fixed;inset:0;z-index:60;display:none;place-items:center;
+    background:rgba(20,54,76,.55);backdrop-filter:blur(5px);padding:16px;
+  }
+  #imgModal.on{display:grid}
+  .imgbox{
+    background:#fff;border-radius:22px;padding:12px 12px 10px;width:min(92vw,520px);
+    max-height:90dvh;display:flex;flex-direction:column;gap:9px;
+    box-shadow:0 26px 60px rgba(20,54,76,.35);
+  }
+  .imgbox img{
+    width:100%;height:auto;max-height:66dvh;object-fit:contain;
+    border-radius:14px;background:#EAF6FF;display:block;
+  }
+  .imgbox .imacts{display:flex;gap:8px}
+  .imgbox .imacts .btn{flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .imgbox .imhint{margin:0;text-align:center;font-size:11px;font-weight:800;color:var(--muted);line-height:1.6}
+
   #toast{
     position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,14px);
     background:rgba(20,54,76,.92);color:#fff;font-size:12.5px;font-weight:800;
@@ -521,17 +539,12 @@
     <h1 class="sr-only">고죠 사토루 이상형 월드컵</h1>
 
     <p class="sub">
-      <b>128장</b>의 고죠 사토루 중 더 마음에 드는 쪽을 콕콕 골라주세요.<br>
+      <b id="cnt">106장</b>의 고죠 사토루 중 더 마음에 드는 쪽을 콕콕 골라주세요.<br>
       4강이 끝나면 <b>3·4위전</b>, 마지막 <b>결승</b>까지 치르면<br>
       나만의 <b>1위·2위·3위</b>가 정해져요.
     </p>
 
-    <div class="pickers" role="group" aria-label="라운드 선택">
-      <button class="chip" data-size="128" aria-pressed="true">128강<small>127경기</small></button>
-      <button class="chip" data-size="64" aria-pressed="false">64강<small>63경기</small></button>
-      <button class="chip" data-size="32" aria-pressed="false">32강<small>31경기</small></button>
-      <button class="chip" data-size="16" aria-pressed="false">16강<small>15경기</small></button>
-    </div>
+    <div class="pickers" id="pickers" role="group" aria-label="라운드 선택"></div>
 
     <div class="nick-wrap">
       <label for="nickInput">닉네임</label>
@@ -555,11 +568,11 @@
   <section id="match" class="screen">
     <header class="mhead">
       <div class="mleft">
-        <div class="roundbadge" id="roundBadge">128강</div>
+        <div class="roundbadge" id="roundBadge">106강</div>
         <button id="homeBtn2" class="home-btn" type="button">← 첫 화면으로 돌아가기</button>
       </div>
       <div class="progress">
-        <div class="ptop"><span class="pnum" id="pnum">1 / 64</span><span class="pstage" id="pstage">128강</span></div>
+        <div class="ptop"><span class="pnum" id="pnum">1 / 53</span><span class="pstage" id="pstage">106강</span></div>
         <div class="bar"><i id="pbar"></i></div>
       </div>
       <button id="undoBtn" class="ghost" type="button" disabled>↩ 되돌리기</button>
@@ -571,7 +584,7 @@
           <img class="bg" id="bg0" alt="" aria-hidden="true" decoding="async">
           <img class="fg" id="img0" alt="" decoding="async" fetchpriority="high">
         </div>
-        <div class="meta"><span class="idx" id="idx0">#01</span><span class="nm" id="nm0">고죠 사토루</span><span class="tag" id="tag0"></span></div>
+        <div class="meta"><span class="nm" id="nm0">사진</span></div>
       </button>
 
       <div class="vs" aria-hidden="true"><span>VS</span></div>
@@ -581,7 +594,7 @@
           <img class="bg" id="bg1" alt="" aria-hidden="true" decoding="async">
           <img class="fg" id="img1" alt="" decoding="async">
         </div>
-        <div class="meta"><span class="idx" id="idx1">#02</span><span class="nm" id="nm1">고죠 사토루</span><span class="tag" id="tag1"></span></div>
+        <div class="meta"><span class="nm" id="nm1">사진</span></div>
       </button>
     </div>
   </section>
@@ -591,7 +604,7 @@
     <div class="win-head">
       <div class="crown">🩵</div>
       <div class="t" id="resTitle">최종 결과</div>
-      <div class="s" id="resSub">128강 · 128경기 완료</div>
+      <div class="s" id="resSub">106강 · 106경기 완료</div>
     </div>
 
     <div class="podium">
@@ -607,7 +620,8 @@
     </div>
 
     <div class="acts">
-      <button class="btn primary" id="shareBtn" type="button">📤 공유하기</button>
+      <button class="btn primary" id="imgShareBtn" type="button">🖼️ 결과 이미지 공유</button>
+      <button class="btn" id="shareBtn" type="button">📤 텍스트로 공유</button>
       <button class="btn" id="againBtn" type="button">🩵 다시 하기</button>
       <button class="btn" id="copyBtn" type="button">결과 텍스트 복사</button>
       <button class="btn" id="homeBtn" type="button">처음으로</button>
@@ -618,13 +632,7 @@
         <h2>전체 순위</h2>
         <p id="rankMeta">이 기기에서 완주한 기록이 쌓여요</p>
       </div>
-      <div class="tabs" id="rankTabs" role="tablist" aria-label="순위 범위 선택">
-        <button class="tab" data-scope="all" role="tab" aria-selected="true">전체</button>
-        <button class="tab" data-scope="128" role="tab" aria-selected="false">128강</button>
-        <button class="tab" data-scope="64" role="tab" aria-selected="false">64강</button>
-        <button class="tab" data-scope="32" role="tab" aria-selected="false">32강</button>
-        <button class="tab" data-scope="16" role="tab" aria-selected="false">16강</button>
-      </div>
+      <div class="tabs" id="rankTabs" role="tablist" aria-label="순위 범위 선택"></div>
       <div class="top3" id="rankTop3"></div>
       <ol class="rlist" id="rankList"></ol>
       <p class="empty" id="rankEmpty" hidden></p>
@@ -637,43 +645,43 @@
 </div>
 
 <div class="heart-layer" id="heartLayer" aria-hidden="true"></div>
+<div id="imgModal" role="dialog" aria-modal="true" aria-label="결과 이미지 미리보기">
+  <div class="imgbox">
+    <img id="imgPreview" alt="고죠 사토루 이상형 월드컵 결과 이미지">
+    <div class="imacts">
+      <a id="imgDownload" class="btn primary" download="gojo-worldcup-result.png">📥 이미지 저장</a>
+      <button id="imgClose" class="btn" type="button">닫기</button>
+    </div>
+    <p class="imhint">모바일에서는 이미지를 길게 눌러 ‘사진에 저장’을 골라도 돼요.</p>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="loader"><div class="loader-box"><div class="spinner"></div><p id="loaderTxt">사진 준비 중…</p></div></div>
 
+<script src="photos-data.js"></script>
 <script>
 /* =========================================================
-   1. 후보 데이터 — assets/01.jpg ~ assets/128.jpg
+   1. 후보 데이터 — assets/photos/*.jpg + photos-data.js
    ========================================================= */
-const TAGS = [
-  /* 001–064 */
-  "심야의 재킷","붉은 잔상","후드 티","블랙 코트","간식 타임","유성","맑은 눈","석양의 안경",
-  "푸른 잔광","안대와 손","네온 거리","흑청의 밤","새하얀 머리","손끝 너머","푸른 장미","도시의 밤",
-  "하늘 아래","무량공처","네온 핑크","브이 사인","선글라스 클로즈업","와인 한 잔","백룡 소환","붉은 광선",
-  "보랏빛","정장 차림","한숨","주술 폭주","푸른 밤","홍련","다정한 미소","여유",
-  "가린 얼굴","능글","무표정","둥근 안경","광기","거꾸로 선 하늘","혈광","GOJO",
-  "옆얼굴","그림자","흑백 제스처","육안","미소","노을","사탕","보라빛 눈",
-  "안대 위로","어둠 속","스케치","푸른 눈","만화 컷","오픈 셔츠","전투 태세","번개",
-  "환한 미소","불꽃 고리","둥근 선글라스","청량","술식","자색 폭발","안대","생각",
-  /* 065–128 */
-  "붉은 손끝","맑은 시선","섬광의 손","네온 포털","노을 턱짓","푸른 옆선","안대 사이","보랏빛 휴식",
-  "술식 전개","고양이 낮잠","창가의 티셔츠","별밤","서리꽃","생일 케이크","영화 카드","올블랙",
-  "긴 밤","손끝의 미소","빛과 그림자","흑백 윤곽","청홍","분홍 발광","손등 틈","푸른 오라",
-  "흰눈썹","촛불","정원의 인사","바람","눈부심","손하트","만화 스프레드","아이스 아메리카노",
-  "여름 셔츠","네온 스트리트","금빛","흑백 손짓","검은 배경","적과 청","네온 사인","어둠의 눈",
-  "보랏빛 번개","어깨 너머","가린 눈","손짓 미소","푸른 구체","푸른 표적","주먹","흰 티셔츠",
-  "노을 등","새벽 조명","안대 미소","유리 구슬","별빛 미소","전투의 흔적","도시의 밤","청록 셀카",
-  "구름 위","민소매","계단","흑백 대각","수상한 웃음","쉿","크리스마스","볼 괸 미소"
-];
-
-const PEOPLE = TAGS.map((tag, i) => ({
+/* =========================================================
+   1. 후보 데이터 — assets/photos/*.jpg + photos-data.js의 window.PHOTOS
+   -----------------------------------------------------------
+   PHOTOS: [{f:"p001.jpg", n:"원본 파일명(확장자 제외)"}]
+   n 은 사진 아래 설명으로 그대로 표시됩니다.
+   ========================================================= */
+const RAW_PHOTOS = Array.isArray(window.PHOTOS) ? window.PHOTOS : [];
+const PEOPLE = RAW_PHOTOS.map((o, i) => ({
   id: i + 1,
-  num: "#" + String(i + 1).padStart(2, "0"),
-  name: "고죠 사토루",
-  tag,
-  src: "assets/" + String(i + 1).padStart(2, "0") + ".jpg"
+  num: "#" + String(i + 1).padStart(3, "0"),
+  name: o.n,
+  src: "assets/photos/" + encodeURIComponent(o.f)
 }));
+const MAX_SIZE = PEOPLE.length;
+const PREFERRED_MAX = 106;
+const SIZES = [...new Set(
+  [Math.min(PREFERRED_MAX, MAX_SIZE), 64, 32, 16].filter(n => n >= 2 && n <= MAX_SIZE)
+)];
 
-const SIZES = [128, 64, 32, 16];
 const SITE_URL = /^https?:/.test(location.protocol)
   ? location.href.split("#")[0]
   : "https://htmlpreview.github.io/?https://raw.githubusercontent.com/flame06300630-glitch/pp/main/index.html";
@@ -689,8 +697,8 @@ const NICK_KEY = "gojo-wc-v2-nickname";
    서버·구글 시트로 옮길 때는 아래 한 줄만 교체하면 됩니다.
      let statsAdapter = createRemoteStatsAdapter({ endpoint: "https://.../api/stats" });
    ========================================================= */
-const STATS_KEY = "gojo-wc-v2-stats-v1";
-const SCOPES = ["all", "128", "64", "32", "16"];
+const STATS_KEY = "gojo-wc-v3-stats-v1";
+const SCOPES = ["all", ...SIZES.map(String)];
 const POINTS = { first: 3, second: 2, third: 1 };
 
 function emptyStats() {
@@ -811,7 +819,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 
 const state = {
-  size: 128,
+  size: 106,
   pool: [],
   stageIdx: 0,
   matchIdx: 0,
@@ -824,17 +832,27 @@ const state = {
   rankScope: "all"
 };
 
-const STAGE_NAME = n => ({ 128: "128강", 64: "64강", 32: "32강", 16: "16강", 8: "8강", 4: "4강" })[n] || n + "강";
+const STAGE_NAME = n => n + "강";
 
+/* 비-2의 거듭제곱(106강) 지원: 홀수 인원이면 1명 부전승으로 다음 라운드에 합류 */
 function buildStages(size) {
   const out = [];
   let n = size;
-  while (n > 2) { out.push({ kind: "round", size: n, name: STAGE_NAME(n), matches: n / 2 }); n /= 2; }
-  out.push({ kind: "third", size: 2, name: "3·4위전", matches: 1 });
-  out.push({ kind: "final", size: 2, name: "결승", matches: 1 });
+  while (n > 2) {
+    out.push({ kind: "round", size: n, players: n, name: STAGE_NAME(n), matches: Math.floor(n / 2), bye: n % 2 });
+    n = Math.ceil(n / 2);
+  }
+  out.push({ kind: "third", size: 2, players: 2, name: "3·4위전", matches: 1, bye: 0 });
+  out.push({ kind: "final", size: 2, players: 2, name: "결승", matches: 1, bye: 0 });
   return out;
 }
-const totalMatches = () => state.size;
+const totalMatches = () => state.stages.reduce((a, st) => a + st.matches, 0);
+function byeOf(stageIdx) {
+  const st = state.stages[stageIdx];
+  if (!st || st.kind !== "round" || !st.bye) return null;
+  const e = entrantsOf(stageIdx);
+  return e.length % 2 ? e[e.length - 1] : null;
+}
 const doneMatches = () => {
   let d = 0;
   for (let i = 0; i < state.stageIdx; i++) d += state.stages[i].matches;
@@ -905,7 +923,7 @@ function renderMatch() {
   badge.textContent = st.kind === "third" ? "🥉 3·4위전" : st.kind === "final" ? "🏆 결승" : "🩵 " + st.name;
 
   $("#pnum").textContent = (state.matchIdx + 1) + " / " + st.matches;
-  $("#pstage").textContent = stageLabel(st) + " · 전체 " + (doneMatches() + 1) + "/" + totalMatches();
+  $("#pstage").textContent = stageLabel(st) + (byeOf(state.stageIdx) ? " · 부전승 1명" : "") + " · 전체 " + (doneMatches() + 1) + "/" + totalMatches();
   $("#pbar").style.width = (doneMatches() / totalMatches() * 100).toFixed(2) + "%";
   $("#undoBtn").disabled = state.history.length === 0;
 
@@ -913,14 +931,12 @@ function renderMatch() {
     const p = PEOPLE[pair[side] - 1];
     const fg = $("#img" + side), bg = $("#bg" + side);
     if (fg.getAttribute("src") !== p.src) { fg.setAttribute("src", p.src); bg.setAttribute("src", p.src); }
-    fg.alt = p.num + " " + p.name + " " + p.tag;
+    fg.alt = p.name;
     bg.alt = "";
     $("#nm" + side).textContent = p.name;
-    $("#tag" + side).textContent = p.tag;
-    $("#idx" + side).textContent = p.num;
     const card = document.querySelector('.card[data-side="' + side + '"]');
     card.classList.remove("picked", "dim");
-    card.setAttribute("aria-label", p.num + " " + p.name + " " + p.tag);
+    card.setAttribute("aria-label", p.name);
   });
   state.locked = false;
 }
@@ -949,11 +965,19 @@ function pick(side) {
     r.winners[state.matchIdx] = winner;
     r.losers[state.matchIdx] = loser;
 
+    let byeName = null;
     state.matchIdx++;
     if (state.matchIdx >= st.matches) {
+      const bye = byeOf(state.stageIdx);
+      if (bye) {
+        const at = Math.floor(Math.random() * (r.winners.length + 1));
+        r.winners.splice(at, 0, bye);
+        byeName = PEOPLE[bye - 1].name;
+      }
       state.stageIdx++;
       state.matchIdx = 0;
       if (state.stageIdx >= state.stages.length) { finish(); return; }
+      if (byeName) toast("부전승 " + byeName + " 자동 진출");
     }
     renderMatch();
   }, 330);
@@ -966,11 +990,11 @@ function slotHTML(id, medal, label) {
   const p = PEOPLE[id - 1];
   return '<div class="frame">'
        +   '<img class="bg" src="' + p.src + '" alt="" aria-hidden="true">'
-       +   '<img class="fg" src="' + p.src + '" alt="' + p.name + ' ' + p.tag + '">'
+       +   '<img class="fg" src="' + p.src + '" alt="' + escapeHTML(p.name) + '">'
        +   '<span class="medal">' + medal + '</span>'
        + '</div>'
        + '<span class="rank-label">' + label + '</span>'
-       + '<div class="who">' + p.num + ' ' + p.name + '<small>🩵 ' + p.tag + '</small></div>';
+       + '<div class="who"><span class="fn">' + escapeHTML(p.name) + '</span></div>';
 }
 
 async function finish() {
@@ -989,9 +1013,9 @@ async function finish() {
   const p4 = PEOPLE[fourth - 1], pf1 = PEOPLE[first - 1], pf2 = PEOPLE[second - 1], pt1 = PEOPLE[third - 1];
   $("#resTitle").innerHTML = '<em>' + escapeHTML(nick) + '</em>님의 픽';
   $("#resSub").textContent = state.size + "강 · " + totalMatches() + "경기 완료 · 3·4위전 포함";
-  $("#sum4").textContent = p4.num + " 고죠 사토루 (" + p4.tag + ")";
-  $("#sumFinal").textContent = pf1.num + " vs " + pf2.num + " → " + pf1.num + " 우승";
-  $("#sumThird").textContent = pt1.num + " vs " + p4.num + " → " + pt1.num + " 3위";
+  $("#sum4").textContent = p4.name;
+  $("#sumFinal").textContent = pf1.name + " vs " + pf2.name + " → " + pf1.name + " 우승";
+  $("#sumThird").textContent = pt1.name + " vs " + p4.name + " → " + pt1.name + " 3위";
   $("#copyBtn").classList.remove("copied");
   $("#copyBtn").textContent = "결과 텍스트 복사";
   show("result");
@@ -1040,9 +1064,9 @@ async function renderRank(scope) {
     const p = PEOPLE[r.id - 1];
     return '<div class="tp" data-rank="' + (i + 1) + '">'
       + '<div class="frame"><img class="bg" src="' + p.src + '" alt="" aria-hidden="true">'
-      + '<img class="fg" src="' + p.src + '" alt="' + p.name + ' ' + p.tag + '">'
+      + '<img class="fg" src="' + p.src + '" alt="' + escapeHTML(p.name) + '">'
       + '<span class="medal">' + medals[i] + '</span></div>'
-      + '<div class="who">' + p.num + ' <small>' + p.tag + '</small></div>'
+      + '<div class="who"><span class="fn">' + escapeHTML(p.name) + '</span></div>'
       + '<div class="cnt">🥇' + r.first + ' · 🥈' + r.second + ' · 🥉' + r.third + '</div>'
       + '</div>';
   }).join("");
@@ -1053,7 +1077,7 @@ async function renderRank(scope) {
     return '<li class="rrow' + (isMine ? " mine" : "") + '">'
       + '<span class="rn">' + (i + 4) + '</span>'
       + '<img class="rt" src="' + p.src + '" alt="" loading="lazy">'
-      + '<span class="rtag"><b>' + p.num + '</b> ' + p.tag + (isMine ? '<span class="mine-badge">내 픽</span>' : '') + '</span>'
+      + '<span class="rtag">' + escapeHTML(p.name) + (isMine ? '<span class="mine-badge">내 픽</span>' : '') + '</span>'
       + '<span class="rc">🥇' + r.first + ' 🥈' + r.second + ' 🥉' + r.third + '</span>'
       + '<span class="rp">' + r.points + '점</span>'
       + '</li>';
@@ -1065,7 +1089,7 @@ async function renderRank(scope) {
    ========================================================= */
 function resultText() {
   const c = state.chosen;
-  const f = id => { const p = PEOPLE[id - 1]; return p.num + " " + p.name + " (" + p.tag + ")"; };
+  const f = id => PEOPLE[id - 1].name;
   const nick = state.nickname || "익명의 참가자";
   return [
     "🩵 고죠 사토루 " + state.size + "강 이상형 월드컵 🩵",
@@ -1100,13 +1124,291 @@ async function shareResult() {
 }
 
 async function shareIntro() {
-  const txt = "🩵 고죠 사토루 이상형 월드컵 🩵\n128장 중 내 최애를 골라보기!";
+  const txt = "🩵 고죠 사토루 이상형 월드컵 🩵\n" + PEOPLE.length + "장 중 내 최애를 골라보기!";
   if (navigator.share) {
     try { await navigator.share({ title: "고죠 사토루 이상형 월드컵 🩵", text: txt, url: SITE_URL }); return; }
     catch (e) { if (e && e.name === "AbortError") return; }
   }
   if (await copyText(txt + "\n" + SITE_URL)) toast("링크를 복사했어요. 카톡·DM에 붙여넣기!");
   else window.prompt("아래 링크를 복사해 공유하세요", SITE_URL);
+}
+
+/* =========================================================
+   6-1. 결과 이미지(캔버스) 생성 · 공유
+   ========================================================= */
+const IMG_W = 1080, IMG_H = 1350;
+
+function rr(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function heartPath(ctx, cx, cy, s) {
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.75);
+  ctx.bezierCurveTo(cx - s * 1.15, cy - s * 0.12, cx - s * 0.55, cy - s * 0.95, cx, cy - s * 0.32);
+  ctx.bezierCurveTo(cx + s * 0.55, cy - s * 0.95, cx + s * 1.15, cy - s * 0.12, cx, cy + s * 0.75);
+  ctx.closePath();
+}
+
+function loadImage(src) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error("이미지 로드 실패: " + src));
+    im.src = src;
+  });
+}
+
+function drawCover(ctx, im, x, y, w, h) {
+  const s = Math.max(w / im.width, h / im.height);
+  const dw = im.width * s, dh = im.height * s;
+  ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
+function fitFont(ctx, text, maxW, size, weight, color) {
+  let s = size;
+  do {
+    ctx.font = weight + " " + s + "px 'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif";
+    if (ctx.measureText(text).width <= maxW) break;
+    s -= 2;
+  } while (s > 16);
+  ctx.fillStyle = color;
+  ctx.fillText(text, 0, 0);
+  return s;
+}
+
+/* 파일명을 최대 2줄로 그린다 */
+function drawName(ctx, name, cx, y, maxW, size, color) {
+  let s = size;
+  let lines;
+  for (;;) {
+    ctx.font = "900 " + s + "px 'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif";
+    if (ctx.measureText(name).width <= maxW) { lines = [name]; break; }
+    const mid = Math.ceil(name.length / 2);
+    const l1 = name.slice(0, mid), l2 = name.slice(mid);
+    if (Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) <= maxW || s <= 20) { lines = [l1, l2]; break; }
+    s -= 2;
+  }
+  ctx.textAlign = "center";
+  ctx.fillStyle = color;
+  lines.forEach((ln, i) => ctx.fillText(ln, cx, y + i * (s + 6)));
+  return lines.length;
+}
+
+function drawPhotoFrame(ctx, im, x, y, w, h) {
+  ctx.save();
+  ctx.shadowColor = "rgba(46,159,230,.30)";
+  ctx.shadowBlur = 34;
+  ctx.shadowOffsetY = 12;
+  ctx.fillStyle = "#fff";
+  rr(ctx, x - 10, y - 10, w + 20, h + 20, 34);
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  rr(ctx, x, y, w, h, 24);
+  ctx.clip();
+  drawCover(ctx, im, x, y, w, h);
+  ctx.restore();
+}
+
+function drawMedal(ctx, cx, cy, n, medal) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff";
+  ctx.shadowColor = "rgba(46,159,230,.28)";
+  ctx.shadowBlur = 14;
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+  const g = ctx.createLinearGradient(cx - 28, cy - 28, cx + 28, cy + 28);
+  const cols = { 1: ["#FFE19A", "#F5B942"], 2: ["#E8F2FA", "#BFD3E2"], 3: ["#FFE3BE", "#E9A85E"] };
+  g.addColorStop(0, cols[n][0]); g.addColorStop(1, cols[n][1]);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.fillStyle = n === 2 ? "#4B6B80" : "#8A4B00";
+  ctx.font = "900 26px 'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(String(n), cx, cy + 1);
+  ctx.textBaseline = "alphabetic";
+}
+
+async function buildResultCanvas() {
+  const c = state.chosen;
+  const [im1, im2, im3] = await Promise.all([c.first, c.second, c.third].map(id => loadImage(PEOPLE[id - 1].src)));
+  const cv = document.createElement("canvas");
+  cv.width = IMG_W; cv.height = IMG_H;
+  const ctx = cv.getContext("2d");
+  const nick = state.nickname || "익명의 참가자";
+  const FONT = "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif";
+
+  /* 배경 */
+  const bg = ctx.createLinearGradient(0, 0, IMG_W, IMG_H);
+  bg.addColorStop(0, "#F2FBFF"); bg.addColorStop(.45, "#E4F5FF"); bg.addColorStop(1, "#DCF0FF");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, IMG_W, IMG_H);
+
+  /* 배경 장식 */
+  const blobs = [[90, 120, 260], [1000, 260, 300], [60, 1200, 240], [1020, 1180, 280]];
+  blobs.forEach(([x, y, r]) => {
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, "rgba(160,220,255,.55)"); rg.addColorStop(1, "rgba(160,220,255,0)");
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  });
+  for (let i = 0; i < 26; i++) {
+    const x = Math.random() * IMG_W, y = Math.random() * IMG_H;
+    ctx.save();
+    ctx.globalAlpha = 0.10 + Math.random() * 0.16;
+    ctx.fillStyle = "#57B8F7";
+    heartPath(ctx, x, y, 8 + Math.random() * 16);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* 헤더 */
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#1B7FBF";
+  ctx.font = "900 30px " + FONT;
+  ctx.fillText("🩵 GOJO SATORU IDEAL TYPE WORLDCUP 🩵", IMG_W / 2, 96);
+  ctx.fillStyle = "#14364C";
+  ctx.font = "900 58px " + FONT;
+  ctx.fillText(nick + "님의 픽", IMG_W / 2, 178);
+  ctx.fillStyle = "#2F5872";
+  ctx.font = "800 32px " + FONT;
+  ctx.fillText("고죠 사토루 " + state.size + "강 이상형 월드컵 · " + totalMatches() + "경기 완주", IMG_W / 2, 232);
+
+  /* 포디엄 */
+  const first = { x: 330, y: 300, w: 420, h: 460 };
+  const second = { x: 46, y: 385, w: 284, h: 340 };
+  const third = { x: 750, y: 385, w: 284, h: 340 };
+  drawPhotoFrame(ctx, im2, second.x, second.y, second.w, second.h);
+  drawPhotoFrame(ctx, im3, third.x, third.y, third.w, third.h);
+  drawPhotoFrame(ctx, im1, first.x, first.y, first.w, first.h);
+
+  drawMedal(ctx, second.x + 30, second.y + 6, 2);
+  drawMedal(ctx, third.x + 30, third.y + 6, 3);
+  drawMedal(ctx, first.x + 34, first.y + 8, 1);
+
+  /* 이름표 */
+  const p1 = PEOPLE[c.first - 1], p2 = PEOPLE[c.second - 1], p3 = PEOPLE[c.third - 1];
+
+  const pill = (cx, cy, text, big) => {
+    ctx.font = "900 " + (big ? 30 : 24) + "px " + FONT;
+    const w = ctx.measureText(text).width + (big ? 44 : 34);
+    const h = big ? 50 : 40;
+    ctx.fillStyle = big ? "#2E9FE6" : "#EAF7FF";
+    rr(ctx, cx - w / 2, cy - h / 2, w, h, h / 2);
+    ctx.fill();
+    ctx.fillStyle = big ? "#fff" : "#1B7FBF";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, cx, cy + 1);
+    ctx.textBaseline = "alphabetic";
+  };
+
+  pill(first.x + first.w / 2, first.y + first.h + 62, "🥇 1위", true);
+  drawName(ctx, p1.name, first.x + first.w / 2, first.y + first.h + 118, first.w, 36, "#14364C");
+
+  pill(second.x + second.w / 2, second.y + second.h + 48, "🥈 2위", false);
+  drawName(ctx, p2.name, second.x + second.w / 2, second.y + second.h + 96, second.w, 30, "#2F5872");
+
+  pill(third.x + third.w / 2, third.y + third.h + 48, "🥉 3위", false);
+  drawName(ctx, p3.name, third.x + third.w / 2, third.y + third.h + 96, third.w, 30, "#2F5872");
+
+  /* 결과 요약 패널 */
+  function fitLine(text, x, y, maxW, size, color) {
+    let fs = size;
+    do {
+      ctx.font = "900 " + fs + "px " + FONT;
+      if (ctx.measureText(text).width <= maxW) break;
+      fs -= 2;
+    } while (fs > 16);
+    ctx.fillStyle = color; ctx.textAlign = "left"; ctx.fillText(text, x, y);
+  }
+  const c4 = PEOPLE[c.fourth - 1];
+  ctx.save();
+  ctx.shadowColor = "rgba(46,159,230,.16)"; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  rr(ctx, 90, 930, 900, 190, 30); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = "#1B7FBF";
+  ctx.font = "900 26px " + FONT;
+  ctx.textAlign = "left";
+  ctx.fillText("🩵 결과 요약", 128, 978);
+  fitLine("🏆 결승 · " + p1.name + " vs " + p2.name, 128, 1026, 824, 28, "#14364C");
+  fitLine("🥉 3·4위전 · " + p3.name + " vs " + c4.name, 128, 1072, 824, 28, "#2F5872");
+  fitLine("4위 · " + c4.name, 128, 1110, 824, 24, "#7FA3BA");
+
+  /* 하단 */
+  ctx.textAlign = "center";
+  const footY = 1196;
+  const rg2 = ctx.createLinearGradient(0, footY - 70, 0, IMG_H);
+  rg2.addColorStop(0, "rgba(255,255,255,0)"); rg2.addColorStop(1, "rgba(255,255,255,.75)");
+  ctx.fillStyle = rg2; ctx.fillRect(0, footY - 70, IMG_W, IMG_H - footY + 70);
+
+  ctx.fillStyle = "#14364C";
+  ctx.font = "900 34px " + FONT;
+  ctx.fillText("고죠사토루생일파티", IMG_W / 2, footY + 78);
+  ctx.fillStyle = "#1B7FBF";
+  ctx.font = "900 30px " + FONT;
+  ctx.fillText("@gojosatoruparty", IMG_W / 2, footY + 124);
+
+  return cv;
+}
+
+function canvasToBlob(cv) {
+  return new Promise(res => cv.toBlob(b => res(b), "image/png"));
+}
+
+let lastImageBlob = null, lastImageUrl = null;
+
+function showImageModal(blob) {
+  lastImageBlob = blob;
+  if (lastImageUrl) URL.revokeObjectURL(lastImageUrl);
+  lastImageUrl = URL.createObjectURL(blob);
+  $("#imgPreview").src = lastImageUrl;
+  const a = $("#imgDownload");
+  a.href = lastImageUrl;
+  a.download = "고죠월드컵_결과_" + (state.nickname || "참가자") + ".png";
+  $("#imgModal").classList.add("on");
+}
+function closeImageModal() { $("#imgModal").classList.remove("on"); }
+
+async function shareResultImage() {
+  const btn = $("#imgShareBtn");
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "이미지 만드는 중…";
+  try {
+    const cv = await buildResultCanvas();
+    const blob = await canvasToBlob(cv);
+    if (!blob) throw new Error("PNG 변환 실패");
+    const nick = state.nickname || "익명의 참가자";
+    const fileName = "고죠월드컵_결과_" + nick + ".png";
+    const text = "🩵 고죠 사토루 " + state.size + "강 이상형 월드컵 · " + nick + "님의 픽";
+    const file = (typeof File === "function") ? new File([blob], fileName, { type: "image/png" }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: "고죠 사토루 이상형 월드컵 🩵", text });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        /* 공유 실패 시 미리보기로 폴백 */
+      }
+    }
+    showImageModal(blob);
+  } catch (e) {
+    toast("이미지를 만들지 못했어요: " + (e && e.message ? e.message : e));
+  } finally {
+    btn.disabled = false; btn.textContent = old;
+  }
 }
 
 /* =========================================================
@@ -1143,7 +1445,8 @@ function startGame(size) {
   state.nickname = ($("#nickInput").value || "").trim();
   if (state.nickname) { try { localStorage.setItem(NICK_KEY, state.nickname); } catch (e) {} }
   state.stages = buildStages(state.size);
-  state.pool = shuffle(Array.from({ length: state.size }, (_, i) => i + 1));
+  /* 106장 풀에서 64/32/16강은 무작위로 그 수만큼 뽑아 진행 */
+  state.pool = shuffle(PEOPLE.map(p => p.id)).slice(0, state.size);
   state.stageIdx = 0; state.matchIdx = 0; state.results = {}; state.history = []; state.locked = false;
   show("match");
   renderMatch();
@@ -1161,6 +1464,16 @@ function goHome() {
 /* =========================================================
    8. 이벤트
    ========================================================= */
+/* 라운드 칩 · 순위 탭 (실제 사진 수에 맞춰 생성) */
+$("#pickers").innerHTML = SIZES.map((n, i) =>
+  '<button class="chip" data-size="' + n + '" aria-pressed="' + (i === 0) + '">' + n + '강<small>' + (n - 1) + '경기</small></button>'
+).join("");
+$("#rankTabs").innerHTML = ["all", ...SIZES.map(String)].map((sc, i) =>
+  '<button class="tab" data-scope="' + sc + '" role="tab" aria-selected="' + (i === 0) + '">' + (sc === "all" ? "전체" : sc + "강") + '</button>'
+).join("");
+state.size = SIZES[0] || 2;
+$("#cnt").textContent = PEOPLE.length + "장";
+
 $$(".chip").forEach(c => c.addEventListener("click", () => {
   $$(".chip").forEach(x => x.setAttribute("aria-pressed", "false"));
   c.setAttribute("aria-pressed", "true");
@@ -1172,6 +1485,10 @@ $("#againBtn").addEventListener("click", () => startGame(state.size));
 $("#homeBtn").addEventListener("click", () => show("intro"));
 $("#homeBtn2").addEventListener("click", goHome);
 $("#shareBtn").addEventListener("click", shareResult);
+$("#imgShareBtn").addEventListener("click", shareResultImage);
+$("#imgClose").addEventListener("click", closeImageModal);
+$("#imgModal").addEventListener("click", e => { if (e.target.id === "imgModal") closeImageModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeImageModal(); });
 $("#shareBtnIntro").addEventListener("click", shareIntro);
 
 $$(".card").forEach(c => c.addEventListener("click", () => pick(parseInt(c.dataset.side, 10))));
