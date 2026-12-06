@@ -704,9 +704,9 @@ const NICK_KEY = "gojo-wc-v2-nickname";
    ========================================================= */
 /* 저장소 버전: 누적 결과를 초기화할 때 이 키를 새 버전으로 올립니다.
    키 이름이 바뀌면 이전에 쌓인 기록은 읽히지 않고, 아래 LEGACY 목록에서 지웁니다. */
-const STATS_KEY = "gojo-wc-v4-stats-v1";
-const LEGACY_STATS_KEYS = ["gojo-wc-v3-stats-v1", "gojo-wc-v2-stats-v1"];
-// 2026-12-06 누적 결과 초기화 — 이전 버전 키에 남아 있던 테스트 기록 제거
+const STATS_KEY = "gojo-wc-v5-stats-v1";
+const LEGACY_STATS_KEYS = ["gojo-wc-v4-stats-v1", "gojo-wc-v3-stats-v1", "gojo-wc-v2-stats-v1"];
+// 2026-12-06 누적 결과 초기화 — 이전 버전 키(v4·v3·v2)에 남아 있던 기록 제거
 LEGACY_STATS_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
 const SCOPES = ["all", ...SIZES.map(String)];
 const POINTS = { first: 3, second: 2, third: 1 };
