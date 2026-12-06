@@ -501,15 +501,14 @@
       background:transparent;border:0;border-radius:0;box-shadow:none;
     }
     .card .shot{
-      width:calc(var(--shot-h) * var(--ar, 1.3333));
-      height:var(--shot-h);max-width:100%;
+      width:min(calc(var(--shot-h) * var(--ar, 1.3333)), 620px, calc(50vw - 90px));
+      height:auto;aspect-ratio:var(--ar, 1.3333);max-width:100%;
       background:transparent;border-radius:0;overflow:hidden;
       box-shadow:0 10px 26px rgba(46,159,230,.2);
       transition:box-shadow .2s ease;
     }
     .card .shot.portrait{
-      height:calc(var(--shot-h) * 1.3);
-      width:calc(var(--shot-h) * 1.3 * var(--ar, 1.3333));
+      width:min(calc(var(--shot-h) * 1.3 * var(--ar, 1.3333)), 620px, calc(50vw - 90px));
     }
     .card .shot .bg{display:none}
     .card:hover{transform:translateY(-3px);box-shadow:none}
