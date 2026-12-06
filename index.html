@@ -1573,10 +1573,11 @@ document.addEventListener("keydown", e => {
   if (e.key === "Backspace") { e.preventDefault(); $("#undoBtn").click(); }
 });
 
-/* 저장된 닉네임 복원 */
+/* 2026-12-06 첫 화면 닉네임 칸은 항상 비어 있게 시작합니다.
+   예전에 저장된 닉네임은 복원하지 않고 지웁니다. (한 판에서 입력한 닉네임은 결과·공유 문구에 그대로 표시) */
 try {
-  const saved = localStorage.getItem(NICK_KEY);
-  if (saved) $("#nickInput").value = saved;
+  localStorage.removeItem(NICK_KEY);
+  $("#nickInput").value = "";
 } catch (e) {}
 </script>
 </body>
