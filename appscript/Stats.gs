@@ -9,6 +9,12 @@
  *  [timestamp, size, nickname, first, second, third]
  * 동시 접속은 LockService 로 직렬화하고, 집계는 매번 행 전체를 읽어 계산하므로
  * 덮어쓰기·유실이 없습니다.
+ *
+ * 배포 정보 (2026-12-06)
+ *  - 프로젝트 ID: 1dNuTuwJzHertdK0cNPgGU3cE9OVpv6F9eLJiZgu9ai6vDJ32N5aQqLdV
+ *  - 웹앱 URL: https://script.google.com/macros/s/AKfycby5O4OHhKXN3fVoQ3Dx1_L4Wg4gI0qbVMVk_66mO9JDb4WLGixyPjHeh9nt85GvR7-h/exec
+ *  - 시트: 고죠_월드컵_전체순위_DB (ID 1je5RSrNu6R-1shCAIj9KMvc4sRkg4st19_UK2fWEU0g) › plays
+ *  - 실행: 나(narnnstudio@gmail.com) / 액세스: 모든 사용자
  */
 
 var SHEET_ID = '1je5RSrNu6R-1shCAIj9KMvc4sRkg4st19_UK2fWEU0g';

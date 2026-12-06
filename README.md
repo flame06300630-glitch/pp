@@ -56,6 +56,7 @@ let statsAdapter = createHybridStatsAdapter({ endpoint: STATS_ENDPOINT, key: STA
 - **기록 시점**: 결승까지 끝내 우승자가 정해진 순간 **한 번만** 기록합니다. 도중에 나가거나 새로고침해 미완주한 판은 서버에도 이 기기에도 쌓이지 않습니다(`state.playSaved` 중복 차단 플래그).
 - **폴백**: 서버에 못 닿으면 이 기기에 캐시된 최신본을 보여 주고(`오프라인 기록 표시 중`), 서버 저장이 실패한 판만 이 기기에 남깁니다.
 - **코드 원본**: `appscript/Stats.gs` (Apps Script 프로젝트에 붙여 넣는 소스)
+- **웹앱 주소**: `https://script.google.com/macros/s/AKfycby5O4OHhKXN3fVoQ3Dx1_L4Wg4gI0qbVMVk_66mO9JDb4WLGixyPjHeh9nt85GvR7-h/exec`
 
 누적 데이터 모양:
 
