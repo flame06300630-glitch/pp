@@ -485,40 +485,50 @@
     .pstage{display:none}
     .rrow .rt{width:32px;height:32px}
   }
-  @media (min-width:1440px) and (min-aspect-ratio:16/9){
-    .card .shot{height:clamp(320px,52vh,540px)}
-  }
-
   /* ================= PC(데스크톱) 전용 =================
      모바일(기존 max-width:820px 이하) 규칙은 전혀 건드리지 않고,
      821px 이상에서만 아래가 적용된다.
      ① 사진을 감싸던 하얀 박스(흰 배경·흰 테두리·여백·모서리)를 걷어내고 사진이 곧 카드가 되게 함
-     ② 세로 사진은 기존 칸 높이(--shot-h)의 1.3배로 위아래 확대(가로·정사각은 그대로) */
+     ② VS를 화면 정중앙에 두고, 좌우 각 칸이 허용하는 최대 크기까지 사진을 키움(비율 그대로)
+     ③ 세로·정사각·거의 정사각형은 세로 여유 높이(--fit-h)까지 = 기존(1.3배)보다 20% 이상 확대 */
   @media (min-width:821px){
-    .arena{--shot-h:clamp(230px,52vh,470px)}
-    .card{
-      width:auto;max-width:620px;justify-self:center;margin:0 auto;align-items:center;
-      background:transparent;border:0;border-radius:0;box-shadow:none;
+    /* PC는 화면 폭을 최대한 사용(좌우 여백만 남김), 헤더·하단 여백은 컴팩트하게 */
+    .app{max-width:1920px;padding-top:10px;padding-bottom:10px}
+    .mhead{padding:0 2px 8px}
+    .arena{
+      --fit-h:calc(100dvh - 126px);  /* JS가 대결 영역의 실제 여유 높이로 갱신 */
+      grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      gap:0 clamp(14px,1.6vw,32px);
+      align-items:center;
     }
+    .card{
+      width:100%;max-width:none;justify-self:stretch;margin:0;align-items:center;
+      background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;
+    }
+    /* 사진 = 좌우 반 칸 너비와 세로 여유 높이 중 작은 쪽에 맞춘 '비율 유지' 최대 크기 */
     .card .shot{
-      width:min(calc(var(--shot-h) * var(--ar, 1.3333)), 620px, calc(50vw - 90px));
-      height:auto;aspect-ratio:var(--ar, 1.3333);max-width:100%;
+      width:min(100%, calc(var(--fit-h) * var(--ar, 1.3333)));
+      height:auto;aspect-ratio:var(--ar, 1.3333);
+      max-width:100%;max-height:var(--fit-h);
+      margin:0 auto;
       background:transparent;border-radius:0;overflow:hidden;
       box-shadow:0 10px 26px rgba(46,159,230,.2);
       transition:box-shadow .2s ease;
     }
-    .card .shot.portrait{
-      width:min(calc(var(--shot-h) * 1.3 * var(--ar, 1.3333)), 620px, calc(50vw - 90px));
-    }
     .card .shot .bg{display:none}
-    .card:hover{transform:translateY(-3px);box-shadow:none}
+    /* 사진이 세로 여유를 꽉 쓰므로 PC에서는 들뜸/확대 이동 없이 빛(그림자)으로만 반응 */
+    .card:hover{transform:none;box-shadow:none}
     .card:hover .shot{box-shadow:0 20px 44px rgba(46,159,230,.3)}
-    .card.picked{transform:scale(1.02);border:0;box-shadow:none}
+    .card.picked{transform:none;border:0;box-shadow:none}
     .card.picked .shot{box-shadow:0 0 0 4px rgba(87,184,247,.62), 0 24px 54px rgba(46,159,230,.42)}
+    /* 선택 하트는 카드가 아니라 사진 모서리에 붙게(칸이 넓어져도 사진 위치 그대로) */
+    .card.picked::after{display:none}
+    .card.picked .shot::after{
+      content:"🩵";position:absolute;top:9px;right:11px;font-size:25px;
+      animation:pop .35s cubic-bezier(.2,1.4,.4,1) both;z-index:3;
+      filter:drop-shadow(0 4px 10px rgba(46,159,230,.45));
+    }
     .card.dim{box-shadow:none}
-  }
-  @media (min-width:1440px) and (min-aspect-ratio:16/9){
-    .arena{--shot-h:clamp(320px,52vh,540px)}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
@@ -877,7 +887,29 @@ function show(id) {
   const r = document.getElementById("result");
   if (r) r.scrollTop = 0;
   window.scrollTo({ top: 0, behavior: "instant" });
+  if (id === "match") syncStageFit();
 }
+
+/* PC: 대결 영역의 실제 여유 높이를 --fit-h로 넘겨, VS를 가운데 두고 좌우 사진이
+   비율 그대로 그 높이까지 최대한 커지게 한다. (모바일 ≤820px은 이 값을 쓰지 않음) */
+function syncStageFit() {
+  const arena = document.querySelector("#match .arena");
+  if (!arena) return;
+  if (!window.matchMedia("(min-width:821px)").matches) {
+    arena.style.removeProperty("--fit-h");
+    return;
+  }
+  const h = arena.clientHeight;
+  if (h > 0) arena.style.setProperty("--fit-h", Math.max(160, h - 6) + "px");
+}
+(function watchStageFit() {
+  const arena = document.querySelector("#match .arena");
+  const run = () => requestAnimationFrame(syncStageFit);
+  window.addEventListener("resize", run, { passive: true });
+  window.addEventListener("orientationchange", run, { passive: true });
+  if (arena && window.ResizeObserver) new ResizeObserver(run).observe(arena);
+  syncStageFit();
+})();
 function shuffle(a) {
   const r = a.slice();
   for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
