@@ -635,7 +635,7 @@
     <section class="rankblock">
       <div class="rank-head">
         <h2>전체 순위</h2>
-        <p id="rankMeta">이 기기에서 완주한 기록이 쌓여요</p>
+        <p id="rankMeta">모두의 완주 기록이 이곳에 함께 합산돼요</p>
       </div>
       <div class="tabs" id="rankTabs" role="tablist" aria-label="순위 범위 선택"></div>
       <div class="top3" id="rankTop3"></div>
@@ -778,35 +778,82 @@ function createLocalStatsAdapter(key) {
   };
 }
 
-/* --- 서버/구글 시트 구현 예시(지금은 쓰지 않음) ---
+/* --- 공용 서버(Google Apps Script 웹앱) 구현 ---
    GET  {endpoint}            → { v, updatedAt, plays, entries } 형태의 JSON
    POST {endpoint}  body:     { size, nickname, ranking:[1위,2위,3위] }
    응답은 저장 후의 전체 stats.
+   * 본문을 text/plain 으로 보내 CORS 사전요청(preflight)을 피하고,
+     웹앱이 붙여 주는 Access-Control-Allow-Origin: * 로 결과를 그대로 읽습니다.
+   * 앱스크립트는 저장을 LockService 로 한 줄씩 직렬 추가하므로 동시 접속에도 덮어쓰기가 없습니다.
 */
+const STATS_ENDPOINT = "https://script.google.com/macros/s/AKfycby5O4OHhKXN3fVoQ3Dx1_L4Wg4gI0qbVMVk_66mO9JDb4WLGixyPjHeh9nt85GvR7-h/exec";
+
 function createRemoteStatsAdapter({ endpoint }) {
+  async function toStats(r) {
+    if (!r.ok) throw new Error("http " + r.status);
+    const data = await r.json();
+    if (data && data.error) throw new Error(String(data.error));
+    return normalizeStats(data);
+  }
   return {
     kind: "remote",
     async load() {
-      try {
-        const r = await fetch(endpoint, { headers: { Accept: "application/json" } });
-        if (!r.ok) throw new Error("load " + r.status);
-        return normalizeStats(await r.json());
-      } catch (e) { return emptyStats(); }
+      const r = await fetch(endpoint + (endpoint.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      return toStats(r);
     },
     async save(stats) { return stats; },
     async addPlay(play) {
       const r = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ size: play.size, nickname: play.nickname, ranking: play.ranking })
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ size: play.size, nickname: play.nickname || "", ranking: play.ranking })
       });
-      if (!r.ok) throw new Error("save " + r.status);
-      return normalizeStats(await r.json());
+      return toStats(r);
     }
   };
 }
 
-let statsAdapter = createLocalStatsAdapter(STATS_KEY);
+/* --- 공용 서버 + 로컬 폴백 ---
+   순위는 서버(모든 참가자 합산)가 정본이고, 서버에 못 닿으면 이 기기에 캐시된
+   최신본을 보여 줍니다. 기록은 결승까지 끝낸 한 판에서만 1회 addPlay 로 들어갑니다. */
+function createHybridStatsAdapter({ endpoint, key }) {
+  const local = createLocalStatsAdapter(key);
+  const remote = createRemoteStatsAdapter({ endpoint });
+  let lastSource = "remote";
+  return {
+    kind: "hybrid",
+    source() { return lastSource; },
+    async load() {
+      try {
+        const stats = await remote.load();
+        lastSource = "remote";
+        await local.save(stats); /* 오프라인 대비 최신본 캐시 */
+        return stats;
+      } catch (e) {
+        lastSource = "local";
+        return local.load();
+      }
+    },
+    async save(stats) { return local.save(stats); },
+    async addPlay(play) {
+      if (!play || !Array.isArray(play.ranking) || play.ranking.length !== 3) return this.load();
+      try {
+        const stats = await remote.addPlay(play);
+        lastSource = "remote";
+        await local.save(stats);
+        return stats;
+      } catch (e) {
+        lastSource = "local";
+        return local.addPlay(play); /* 서버에 못 넣었을 때만 이 기기에 남김 */
+      }
+    }
+  };
+}
+
+let statsAdapter = createHybridStatsAdapter({ endpoint: STATS_ENDPOINT, key: STATS_KEY });
 
 /* 누적 기록을 1·2·3위 횟수로 정렬해 TOP N 반환 */
 function rankEntries(stats, scope, limit) {
@@ -839,7 +886,8 @@ const state = {
   chosen: {},
   stages: [],
   nickname: "",
-  rankScope: "all"
+  rankScope: "all",
+  playSaved: false   /* 결승까지 끝낸 판을 서버에 한 번만 기록하기 위한 플래그 */
 };
 
 const STAGE_NAME = n => n + "강";
@@ -1058,11 +1106,14 @@ async function finish() {
   $("#copyBtn").textContent = "결과 텍스트 복사";
   show("result");
 
-  /* 플레이 1회 즉시 누적 → 최초 실행에도 빈 화면이 되지 않음 */
+  /* 결승까지 끝낸 한 판만 서버에 1회 기록 (미완주·중복 전송은 누적되지 않음) */
   state.rankScope = "all";
-  try {
-    await statsAdapter.addPlay({ size: state.size, nickname: nick, ranking: [first, second, third] });
-  } catch (e) { /* 저장 실패해도 결과 화면은 유지 */ }
+  if (!state.playSaved) {
+    state.playSaved = true;
+    try {
+      await statsAdapter.addPlay({ size: state.size, nickname: nick, ranking: [first, second, third] });
+    } catch (e) { /* 저장 실패해도 결과 화면은 유지 */ }
+  }
   await renderRank("all");
 }
 
@@ -1082,17 +1133,18 @@ async function renderRank(scope) {
   const top3El = $("#rankTop3"), listEl = $("#rankList"), emptyEl = $("#rankEmpty");
   const mine = state.chosen;
 
-  $("#rankMeta").textContent = plays
-    ? scopeLabel(scope) + " 완주 " + plays + "회 · 1·2·3위 횟수로 집계"
-    : scopeLabel(scope) + " 기록 없음";
+  const offline = typeof statsAdapter.source === "function" && statsAdapter.source() === "local";
+  $("#rankMeta").textContent = (plays
+    ? scopeLabel(scope) + " 누적 완주 " + plays + "회 · 1·2·3위 횟수로 합산"
+    : scopeLabel(scope) + " 기록 없음") + (offline ? " · 오프라인 기록 표시 중" : "");
 
   if (!rows.length) {
     top3El.innerHTML = "";
     listEl.innerHTML = "";
     emptyEl.hidden = false;
     emptyEl.innerHTML = scope === "all"
-      ? "아직 저장된 순위가 없어요.<br><b>한 판만 끝내면</b> 바로 여기에 쌓여요."
-      : "아직 <b>" + scopeLabel(scope) + "</b> 기록이 없어요.<br>" + scope + "강을 한 번 완주하면 이 기기에 바로 쌓입니다.";
+      ? "아직 완주한 기록이 없어요.<br><b>결승까지 끝낸 한 판</b>부터 모두의 순위에 쌓여요."
+      : "아직 <b>" + scopeLabel(scope) + "</b> 기록이 없어요.<br>" + scope + "강을 <b>결승까지</b> 완주하면 모두의 순위에 쌓입니다.";
     return;
   }
   emptyEl.hidden = true;
@@ -1436,6 +1488,7 @@ function startGame(size) {
   /* 108장 풀에서 64/32/16강은 무작위로 그 수만큼 뽑아 진행 */
   state.pool = shuffle(PEOPLE.map(p => p.id)).slice(0, state.size);
   state.stageIdx = 0; state.matchIdx = 0; state.results = {}; state.history = []; state.locked = false;
+  state.playSaved = false;
   show("match");
   renderMatch();
   const need = state.pool.map(id => PEOPLE[id - 1].src);
@@ -1446,6 +1499,7 @@ function goHome() {
   const played = state.stageIdx > 0 || state.matchIdx > 0;
   if (played && !window.confirm("지금까지 고른 결과가 사라져요. 첫 화면으로 돌아갈까요?")) return;
   state.results = {}; state.history = []; state.stageIdx = 0; state.matchIdx = 0;
+  state.playSaved = false;
   show("intro");
 }
 

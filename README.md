@@ -40,17 +40,22 @@
 - 모바일에서 `navigator.canShare({ files })` 지원 시 → 카톡·X 등 **파일 공유 시트**로 바로 공유
 - 미지원(PC 등) → **PNG 다운로드 + 미리보기 모달**(모바일에서는 길게 눌러 사진 저장)
 
-## 누적 순위 저장 구조 (서버 연동 대비)
+## 누적 순위 저장 구조 (공용 서버 연동 완료)
 
 `index.html`의 `statsAdapter`가 유일한 데이터 출입구입니다.
 
 ```js
-// 지금: 이 기기 localStorage
-let statsAdapter = createLocalStatsAdapter(STATS_KEY);
-
-// 나중: 서버·구글 시트로 교체할 때는 이 한 줄만 바꾸면 됩니다.
-// let statsAdapter = createRemoteStatsAdapter({ endpoint: "https://.../api/stats" });
+// 지금: 공용 서버(Google Apps Script 웹앱) + 로컬 폴백
+let statsAdapter = createHybridStatsAdapter({ endpoint: STATS_ENDPOINT, key: STATS_KEY });
 ```
+
+- **정본(모든 참가자 합산)**: Google Sheet `고죠_월드컵_전체순위_DB` › `plays` 탭 — 한 줄 = 한 판(`timestamp`, `size`, `first`, `second`, `third`)
+- **API**: Google Apps Script 웹앱 `/exec` (실행 계정: narnnstudio@gmail.com, 액세스: 모든 사용자)
+  - `GET /exec` → 전체 누적 집계 JSON (`{v, updatedAt, plays, entries}`)
+  - `POST /exec` — 본문 `{ size, nickname, ranking:[1위,2위,3위] }` → `LockService` 잠금 안에서 행 추가 후 전체 집계 JSON 반환(`text/plain` 전송으로 CORS 사전요청 없이 호출)
+- **기록 시점**: 결승까지 끝내 우승자가 정해진 순간 **한 번만** 기록합니다. 도중에 나가거나 새로고침해 미완주한 판은 서버에도 이 기기에도 쌓이지 않습니다(`state.playSaved` 중복 차단 플래그).
+- **폴백**: 서버에 못 닿으면 이 기기에 캐시된 최신본을 보여 주고(`오프라인 기록 표시 중`), 서버 저장이 실패한 판만 이 기기에 남깁니다.
+- **코드 원본**: `appscript/Stats.gs` (Apps Script 프로젝트에 붙여 넣는 소스)
 
 누적 데이터 모양:
 
