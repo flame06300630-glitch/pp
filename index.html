@@ -488,6 +488,39 @@
   @media (min-width:1440px) and (min-aspect-ratio:16/9){
     .card .shot{height:clamp(320px,52vh,540px)}
   }
+
+  /* ================= PC(데스크톱) 전용 =================
+     모바일(기존 max-width:820px 이하) 규칙은 전혀 건드리지 않고,
+     821px 이상에서만 아래가 적용된다.
+     ① 사진을 감싸던 하얀 박스(흰 배경·흰 테두리·여백·모서리)를 걷어내고 사진이 곧 카드가 되게 함
+     ② 세로 사진은 기존 칸 높이(--shot-h)의 1.3배로 위아래 확대(가로·정사각은 그대로) */
+  @media (min-width:821px){
+    .arena{--shot-h:clamp(230px,52vh,470px)}
+    .card{
+      width:auto;max-width:620px;justify-self:center;margin:0 auto;align-items:center;
+      background:transparent;border:0;border-radius:0;box-shadow:none;
+    }
+    .card .shot{
+      width:calc(var(--shot-h) * var(--ar, 1.3333));
+      height:var(--shot-h);max-width:100%;
+      background:transparent;border-radius:0;overflow:hidden;
+      box-shadow:0 10px 26px rgba(46,159,230,.2);
+      transition:box-shadow .2s ease;
+    }
+    .card .shot.portrait{
+      height:calc(var(--shot-h) * 1.3);
+      width:calc(var(--shot-h) * 1.3 * var(--ar, 1.3333));
+    }
+    .card .shot .bg{display:none}
+    .card:hover{transform:translateY(-3px);box-shadow:none}
+    .card:hover .shot{box-shadow:0 20px 44px rgba(46,159,230,.3)}
+    .card.picked{transform:scale(1.02);border:0;box-shadow:none}
+    .card.picked .shot{box-shadow:0 0 0 4px rgba(87,184,247,.62), 0 24px 54px rgba(46,159,230,.42)}
+    .card.dim{box-shadow:none}
+  }
+  @media (min-width:1440px) and (min-aspect-ratio:16/9){
+    .arena{--shot-h:clamp(320px,52vh,540px)}
+  }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
   }
@@ -898,7 +931,19 @@ function renderMatch() {
   [0, 1].forEach(side => {
     const p = PEOPLE[pair[side] - 1];
     const fg = $("#img" + side), bg = $("#bg" + side);
-    if (fg.getAttribute("src") !== p.src) { fg.setAttribute("src", p.src); bg.setAttribute("src", p.src); }
+    const shot = fg.parentElement; /* PC 전용 세로 사진 판별에만 쓰이는 값(--ar·portrait) */
+    const applyShape = () => {
+      if (fg.getAttribute("src") !== p.src) return;
+      const w = fg.naturalWidth || 4, h = fg.naturalHeight || 3;
+      shot.style.setProperty("--ar", (w / h).toFixed(4));
+      shot.classList.toggle("portrait", h > w * 1.02);
+    };
+    if (fg.getAttribute("src") !== p.src) {
+      fg.onload = applyShape;
+      fg.setAttribute("src", p.src); bg.setAttribute("src", p.src);
+    } else if (fg.naturalWidth) {
+      applyShape();
+    }
     fg.alt = "후보 사진 " + p.num;
     bg.alt = "";
     const card = document.querySelector('.card[data-side="' + side + '"]');
