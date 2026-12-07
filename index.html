@@ -9,6 +9,16 @@
 <meta property="og:description" content="108장의 고죠 사토루, 당신의 취향은? 108강부터 16강까지 골라서 시작!">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#EAF6FF">
+
+<!-- 홈 화면 설치(PWA) -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="고죠 월드컵">
+<meta name="application-name" content="고죠 월드컵">
 <style>
   :root{
     --sky-25:#FBFEFF;
@@ -175,6 +185,60 @@
   .hint{color:#8AAFC6;font-size:11.5px;margin:9px auto 0;line-height:1.75;max-width:30rem}
   .kbd{display:inline-block;padding:1px 6px;border-radius:6px;border:1.5px solid var(--sky-200);background:#fff;font-size:10.5px;font-weight:800;color:var(--ink-soft)}
   #intro .credit{margin-top:10px;margin-bottom:2px}
+
+  /* ---------- 첫 화면 맨 아래: ⭐ 즐겨찾기(홈 화면 설치) ---------- */
+  .install-wrap{width:100%;max-width:340px;margin:9px auto 4px}
+  .install-btn{
+    appearance:none;cursor:pointer;font:inherit;width:100%;
+    display:flex;align-items:center;gap:11px;text-align:left;
+    padding:10px 14px;border-radius:18px;
+    background:linear-gradient(135deg,#F6FCFF,#E5F4FF);
+    border:2px dashed var(--sky-300);color:var(--ink);
+    box-shadow:0 8px 18px rgba(87,184,247,.12);transition:.16s;
+  }
+  .install-btn:hover,.install-btn:focus-visible{
+    transform:translateY(-2px);border-color:var(--sky-500);background:#fff;
+    box-shadow:0 14px 28px rgba(87,184,247,.22);
+  }
+  .install-btn:active{transform:translateY(0) scale(.99)}
+  .install-btn .ico{
+    flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+    font-size:18px;background:linear-gradient(135deg,#9ED9FF,var(--sky-500));
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.07);
+  }
+  .install-btn .txt{display:flex;flex-direction:column;gap:2px;line-height:1.25;min-width:0}
+  .install-btn .txt b{font-size:13.5px;font-weight:900;letter-spacing:-.01em;color:var(--sky-700)}
+  .install-btn .txt small{font-size:11px;font-weight:800;color:#8AAFC6}
+
+  /* ---------- 홈 화면 설치 안내 모달 ---------- */
+  #installModal{
+    position:fixed;inset:0;z-index:65;display:none;place-items:center;
+    background:rgba(20,54,76,.55);backdrop-filter:blur(5px);padding:16px;
+  }
+  #installModal.on{display:grid}
+  .imb{
+    background:#fff;border-radius:22px;padding:20px 18px 16px;width:min(92vw,430px);
+    max-height:88dvh;overflow:auto;box-shadow:0 26px 60px rgba(20,54,76,.35);text-align:left;
+  }
+  .imb .imh{display:flex;align-items:center;gap:8px;margin:0 0 5px;font-size:16.5px;font-weight:900;color:var(--ink);letter-spacing:-.01em}
+  .imb .imh .e{font-size:19px}
+  .imb .ims{margin:0 0 13px;font-size:12px;font-weight:800;color:var(--muted);line-height:1.6}
+  .imb ol{margin:0 0 13px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:step}
+  .imb ol li{
+    position:relative;padding:10px 12px 10px 40px;background:#F4FBFF;
+    border:1.5px solid var(--sky-200);border-radius:14px;
+    font-size:12.5px;font-weight:800;color:var(--ink-soft);line-height:1.55;
+  }
+  .imb ol li::before{
+    counter-increment:step;content:counter(step);position:absolute;left:10px;top:50%;
+    transform:translateY(-50%);width:21px;height:21px;border-radius:50%;
+    background:var(--sky-500);color:#fff;font-size:11px;font-weight:900;
+    display:grid;place-items:center;
+  }
+  .imb ol li b{color:var(--sky-700);font-weight:900}
+  .imb .imtip{margin:0 0 13px;font-size:11.5px;font-weight:800;color:#8AAFC6;line-height:1.6}
+  .imb .imacts{display:flex;gap:8px}
+  .imb .imacts .btn{flex:1;text-align:center}
 
   /* ================= match ================= */
   #match{min-height:0}
@@ -574,6 +638,16 @@
     <a class="credit" href="https://x.com/gojosatoruparty" target="_blank" rel="noopener noreferrer">
       고죠사토루생일파티 <b>@gojosatoruparty</b>
     </a>
+
+    <div class="install-wrap">
+      <button id="installBtn" class="install-btn" type="button" aria-haspopup="dialog">
+        <span class="ico" aria-hidden="true">⭐</span>
+        <span class="txt">
+          <b>즐겨찾기 추가하기</b>
+          <small>폰 홈 화면에 앱처럼 설치하기</small>
+        </span>
+      </button>
+    </div>
     </div>
   </section>
 
@@ -658,6 +732,17 @@
       <button id="imgClose" class="btn" type="button">닫기</button>
     </div>
     <p class="imhint">모바일에서는 이미지를 길게 눌러 ‘사진에 저장’을 골라도 돼요.</p>
+  </div>
+</div>
+<div id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="imb">
+    <p class="imh" id="installTitle"><span class="e" aria-hidden="true">⭐</span> 즐겨찾기 추가하는 방법</p>
+    <p class="ims" id="installSub">홈 화면에 추가하면 앱처럼 한 번에 열 수 있어요.</p>
+    <ol id="installSteps"></ol>
+    <p class="imtip" id="installTip"></p>
+    <div class="imacts">
+      <button id="installClose" class="btn primary" type="button">확인했어요</button>
+    </div>
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1579,6 +1664,135 @@ try {
   localStorage.removeItem(NICK_KEY);
   $("#nickInput").value = "";
 } catch (e) {}
+
+/* =========================================================
+   9. ⭐ 즐겨찾기 추가하기 (폰 홈 화면 설치)
+   -----------------------------------------------------------
+   · Android Chrome/Edge : beforeinstallprompt 를 잡아 바로 설치 창
+   · iOS Safari · 인앱 브라우저 · PC : 기기별 순서 안내 모달
+   · 이미 설치(standalone) 상태 : 안내 토스트
+   ========================================================= */
+(function installSetup() {
+  const btn = $("#installBtn");
+  const modal = $("#installModal");
+  if (!btn || !modal) return;
+
+  const stepsEl = $("#installSteps"), subEl = $("#installSub"), tipEl = $("#installTip");
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document);
+  const isAndroid = /Android/i.test(ua);
+  const isInApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|Twitter|Threads|Snapchat|Pinterest/i.test(ua);
+
+  function isStandalone() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+           window.matchMedia("(display-mode: fullscreen)").matches ||
+           window.matchMedia("(display-mode: minimal-ui)").matches ||
+           navigator.standalone === true;
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    toast("홈 화면에 추가됐어요 🩵");
+  });
+
+  function guide() {
+    if (isStandalone())
+      return { sub: "이미 홈 화면에 설치되어 있어요!", steps: ["홈 화면의 <b>고죠 월드컵</b> 아이콘을 누르면 바로 열려요."], tip: "" };
+    if (isInApp && isIOS)
+      return {
+        sub: "지금은 앱 안 브라우저예요. Safari로 열면 홈 화면에 추가할 수 있어요.",
+        steps: [
+          "오른쪽 위(또는 아래) <b>⋯</b> 를 눌러요.",
+          "<b>Safari로 열기</b>(또는 기본 브라우저로 열기)를 골라요.",
+          "Safari 아래쪽 <b>공유 □↑</b> → <b>홈 화면에 추가</b> → <b>추가</b>"
+        ],
+        tip: "iOS는 Safari에서만 설치할 수 있어요."
+      };
+    if (isInApp && isAndroid)
+      return {
+        sub: "지금은 앱 안 브라우저예요. Chrome으로 열면 홈 화면에 추가할 수 있어요.",
+        steps: [
+          "오른쪽 위 <b>⋮</b> 를 눌러요.",
+          "<b>다른 브라우저로 열기</b> 또는 <b>Chrome으로 열기</b>를 골라요.",
+          "Chrome 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>"
+        ],
+        tip: ""
+      };
+    if (isIOS)
+      return {
+        sub: "Safari에서는 아래 순서대로 하면 홈 화면에 설치돼요.",
+        steps: [
+          "화면 아래쪽 <b>공유 □↑</b> 버튼을 눌러요.",
+          "목록을 내려 <b>홈 화면에 추가</b>를 골라요.",
+          "오른쪽 위 <b>추가</b>를 누르면 끝!"
+        ],
+        tip: "카카오톡·인스타그램 안에서 열었다면 먼저 Safari로 열어 주세요."
+      };
+    if (isAndroid)
+      return {
+        sub: "Chrome에서는 아래 순서대로 하면 홈 화면에 설치돼요.",
+        steps: [
+          "오른쪽 위 <b>⋮</b> 메뉴를 눌러요.",
+          "<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 골라요.",
+          "<b>설치</b>/<b>추가</b>를 누르면 끝!"
+        ],
+        tip: "메뉴에 '앱 설치'가 없다면 이미 설치되어 있거나 Chrome이 아닌 브라우저예요."
+      };
+    return {
+      sub: "PC에서는 주소창의 설치 아이콘으로 앱처럼 설치할 수 있어요.",
+      steps: [
+        "주소창 오른쪽의 <b>설치 아이콘(모니터 ↓)</b> 또는 <b>⋮</b> 메뉴를 눌러요.",
+        "<b>앱 설치</b>(또는 '이 사이트를 앱으로 설치')를 골라요.",
+        "<b>설치</b>를 누르면 바탕화면·시작 메뉴에서 바로 열 수 있어요."
+      ],
+      tip: "모바일에서는 폰 홈 화면에 아이콘으로 추가돼요."
+    };
+  }
+
+  function openGuide() {
+    const g = guide();
+    subEl.textContent = g.sub;
+    stepsEl.innerHTML = g.steps.map(s => "<li>" + s + "</li>").join("");
+    tipEl.textContent = g.tip || "";
+    tipEl.hidden = !g.tip;
+    modal.classList.add("on");
+  }
+  function closeGuide() { modal.classList.remove("on"); }
+
+  btn.addEventListener("click", async () => {
+    if (isStandalone()) { toast("이미 홈 화면에 설치되어 있어요 🩵"); return; }
+    if (deferredPrompt) {
+      const p = deferredPrompt;
+      deferredPrompt = null;
+      try {
+        p.prompt();
+        const res = await p.userChoice;
+        if (res && res.outcome === "accepted") { toast("홈 화면에 추가하는 중이에요 🩵"); return; }
+      } catch (e) {}
+      openGuide();
+      return;
+    }
+    openGuide();
+  });
+
+  $("#installClose").addEventListener("click", closeGuide);
+  modal.addEventListener("click", e => { if (e.target === modal) closeGuide(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && modal.classList.contains("on")) closeGuide();
+  });
+
+  /* 서비스 워커 등록 — Android Chrome 설치 조건 충족 + 오프라인에서도 첫 화면 열림 */
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+})();
 </script>
 </body>
 </html>

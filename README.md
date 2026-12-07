@@ -83,8 +83,20 @@ index.html              앱 전체 (HTML+CSS+JS 한 파일)
 photos-data.js          후보 108장 목록 [{ f:"p001.jpg", n:"원본 파일명" }, …]
 assets/photos/p001.jpg… 후보 이미지 108장 (긴 변 1200px, JPEG q85)
 assets/title-banner.*   타이틀 배너
+manifest.webmanifest    홈 화면 설치(PWA) 설정 — 이름·아이콘·standalone
+sw.js                   서비스 워커 — 첫 화면 오프라인 캐시·외부 API 그대로 통과
+icon-192.png / 512.png  홈 화면 아이콘
 CREDITS.md              이미지 출처·정리 기록
 ```
+
+## 홈 화면 설치 (2026-12-07 추가)
+
+- 첫 화면 **맨 아래** `⭐ 즐겨찾기 추가하기 · 폰 홈 화면에 앱처럼 설치하기` 버튼 →
+  - Android Chrome/Edge: `beforeinstallprompt`로 바로 설치 창을 띄웁니다.
+  - iOS Safari · 카카오톡/인스타 등 인앱 브라우저 · PC: 기기별 순서를 담은 안내 모달(닫기/바깥 클릭/Esc).
+  - 이미 설치(standalone) 상태에서 누르면 “이미 홈 화면에 설치되어 있어요 🩵” 안내.
+- 설치 조건: HTTPS + `manifest.webmanifest`(192/512 아이콘, start_url `./`, display standalone) + fetch 핸들러가 있는 `sw.js`.
+- 서비스 워커는 **페이지 이동은 네트워크 우선**(새 배포 즉시 반영), 같은 사이트 정적 파일만 캐시, `script.google.com` 등 **외부 순위 API는 손대지 않고 그대로 통과**시킵니다. `sw.js`의 `CACHE` 이름을 올리면 예전 캐시는 자동 정리됩니다.
 
 ## 이미지
 

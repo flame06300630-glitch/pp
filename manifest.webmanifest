@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "고죠 사토루 이상형 월드컵",
+  "short_name": "고죠 월드컵",
+  "description": "108장의 고죠 사토루 중 더 마음에 드는 쪽을 골라 나만의 1·2·3위를 뽑는 이상형 월드컵",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "theme_color": "#EAF6FF",
+  "background_color": "#EAF6FF",
+  "categories": ["entertainment", "games"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
