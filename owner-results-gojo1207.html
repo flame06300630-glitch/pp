@@ -131,6 +131,8 @@
   }
   @media (max-width:520px){
     .wrap{padding:14px 10px 48px}
+    .top{padding:14px 14px 13px}
+    .live{width:100%;justify-content:space-between}
     h1{font-size:21px}
     .rhead,.rrow{grid-template-columns:38px minmax(0,1fr) 48px 76px;gap:8px}
     .rhead .h5,.rrow .c5{display:none}
@@ -436,10 +438,10 @@
       renderAll(m);
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch(e){}
       $("#alert").classList.remove("on");
-      setStamp("최근 불러옴 " + fmtDate(Date.now()).slice(5) + " · 실시간 데이터", true);
+      setStamp("최근 불러옴 " + fmtDate(Date.now()).slice(5), true);
     }).catch(function(err){
       $("#alert").classList.add("on");
-      setStamp("불러오기 실패 · 마지막 저장본 표시", false);
+      setStamp("불러오기 실패 · 저장본 표시", false);
       if (!state.data){
         var cached = null;
         try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch(e){}
