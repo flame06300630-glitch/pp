@@ -91,8 +91,8 @@
   .rrow .when{font-size:11.5px;color:var(--ink-soft);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
   .rrow .when.none{color:#B9CEDD}
   .rhead .share,.rhead .when{text-align:right}
-  .bar{grid-column:1 / -1;height:3px;background:var(--sky-100);margin:6px 0 -2px}
-  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky-300),var(--sky-500))}
+  .cand .nm .mini{display:block;height:3px;background:var(--sky-100);margin-top:5px;max-width:230px}
+  .cand .nm .mini i{display:block;height:100%;background:linear-gradient(90deg,var(--sky-300),var(--sky-500))}
 
   .empty{padding:26px 16px 30px;text-align:center;color:var(--ink-soft);font-size:13px}
   .empty b{display:block;color:var(--sky-700);font-size:14px;margin-bottom:4px}
@@ -170,7 +170,7 @@
   <section class="panel">
     <div class="ph">
       <h2>순위표</h2>
-      <span class="hint">정렬: 우승·준우승·3위 가중치(3·2·1점)</span>
+      <span class="hint">정렬: 우승·준우승·3위 가중치(3·2·1점) · 득표율=전체 1~3위 표 대비</span>
     </div>
     <div class="tabs" id="tabs"></div>
     <div class="tablewrap">
@@ -187,7 +187,7 @@
   <section class="panel">
     <div class="ph">
       <h2>참여 기록</h2>
-      <span class="hint">최근 완주 순 · 1위 / 2위 / 3위</span>
+      <span class="hint">최근 완주 순 · 1위 / 2위 / 3위 · 한국 시간</span>
     </div>
     <div class="plays" id="plays"></div>
   </section>
@@ -351,6 +351,11 @@
       var nm = el("div", "nm");
       nm.appendChild(el("b", null, p.name));
       nm.appendChild(el("span", null, "#"+String(o.id).padStart(3,"0") + " · " + o.points + "점"));
+      var mini = el("span", "mini");
+      var mi = el("i");
+      mi.style.width = Math.max(2, Math.round(o.share / maxShare * 100)) + "%";
+      mini.appendChild(mi);
+      nm.appendChild(mini);
       cand.appendChild(nm);
       row.appendChild(cand);
 
@@ -361,14 +366,6 @@
       row.appendChild(el("div", "when c5" + (o.lastWin?"":" none"), o.lastWin ? fmtShort(o.lastWin) : "–"));
 
       box.appendChild(row);
-
-      if (i < 12){
-        var bar = el("div", "bar");
-        var fill = el("i");
-        fill.style.width = Math.max(3, Math.round(o.share / maxShare * 100)) + "%";
-        bar.appendChild(fill);
-        box.appendChild(bar);
-      }
     });
   }
 
