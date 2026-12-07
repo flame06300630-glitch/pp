@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="theme-color" content="#57B8F7">
+<title>고죠 월드컵 · 전체 결과 대시보드</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --sky-25:#FBFEFF; --sky-50:#F6FCFF; --sky-100:#EAF6FF; --sky-150:#E1F2FF;
+    --sky-200:#D3ECFF; --sky-300:#B8E2FF; --sky-400:#8ACEFF; --sky-500:#57B8F7;
+    --sky-600:#2E9FE6; --sky-700:#1B7FBF;
+    --ink:#12324A; --ink-soft:#4C6B80; --ink-faint:#7E97A8;
+    --line:#D3ECFF; --white:#fff;
+    --gold:#F0A63C; --silver:#8FA6B8; --bronze:#C98F5E;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--sky-50); color:var(--ink); line-height:1.5;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 16px 64px}
+  .eyebrow{font-size:11.5px;font-weight:900;letter-spacing:.14em;color:var(--sky-700);text-transform:uppercase}
+  h1{margin:6px 0 4px;font-size:25px;font-weight:900;letter-spacing:-.02em}
+  .sub{margin:0;font-size:13px;color:var(--ink-soft)}
+  .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;
+    background:var(--white);border:1.5px solid var(--line);padding:18px 18px 16px;margin-bottom:14px}
+  .top .live{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .dot{width:8px;height:8px;background:#37C26A;display:inline-block}
+  .dot.off{background:#D9736A}
+  .stamp{font-size:12px;color:var(--ink-soft);font-weight:700}
+  button{font:inherit;cursor:pointer;border-radius:0}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border:2px solid var(--sky-200);
+    background:var(--white);color:var(--sky-700);font-size:13px;font-weight:900;transition:.15s;
+  }
+  .btn:hover{border-color:var(--sky-400);background:var(--sky-25)}
+  .btn.primary{border-color:transparent;color:#fff;background:linear-gradient(135deg,var(--sky-400),var(--sky-600))}
+  .btn.primary:hover{filter:brightness(1.04)}
+  .btn[disabled]{opacity:.55;cursor:progress}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .card{background:var(--white);border:1.5px solid var(--line);padding:13px 14px 12px}
+  .card .k{font-size:11.5px;font-weight:800;color:var(--ink-faint);letter-spacing:.02em}
+  .card .v{font-size:26px;font-weight:900;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+  .card .v small{font-size:12px;font-weight:800;color:var(--ink-faint);margin-left:2px}
+  .card .m{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+  .card.hero{border-color:var(--sky-300);background:linear-gradient(160deg,#F2FAFF,#fff)}
+  .card.hero .v{color:var(--sky-700)}
+
+  .panel{background:var(--white);border:1.5px solid var(--line);margin-bottom:14px}
+  .ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    padding:14px 16px;border-bottom:1.5px solid var(--sky-100)}
+  .ph h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.01em}
+  .ph .hint{font-size:11.5px;color:var(--ink-faint);font-weight:700}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+  .tab{
+    padding:7px 13px;border:1.5px solid var(--sky-200);background:var(--white);color:var(--ink-soft);
+    font-size:12.5px;font-weight:900;transition:.15s;
+  }
+  .tab:hover{border-color:var(--sky-400);color:var(--sky-700)}
+  .tab.on{border-color:transparent;color:#fff;background:linear-gradient(135deg,var(--sky-400),var(--sky-600))}
+  .tab .c{font-size:11px;font-weight:800;opacity:.85;margin-left:4px}
+
+  .tablewrap{padding:10px 16px 16px}
+  .rhead,.rrow{display:grid;grid-template-columns:56px minmax(0,1fr) 58px 58px 58px 88px 132px;gap:10px;align-items:center}
+  .rhead{padding:6px 8px;font-size:11px;font-weight:900;color:var(--ink-faint);letter-spacing:.04em;border-bottom:1.5px solid var(--sky-100)}
+  .rrow{padding:8px;border-bottom:1px solid var(--sky-100)}
+  .rrow:last-child{border-bottom:0}
+  .rrow:hover{background:var(--sky-25)}
+  .rhead .num,.rrow .num{text-align:right}
+  .rank{display:flex;align-items:center;gap:8px}
+  .rank .badge{width:28px;height:28px;display:grid;place-items:center;font-size:12.5px;font-weight:900;
+    background:var(--sky-100);color:var(--sky-700);font-variant-numeric:tabular-nums}
+  .rank .badge.p1{background:linear-gradient(135deg,#FFD79A,var(--gold));color:#5A3A05}
+  .rank .badge.p2{background:linear-gradient(135deg,#D8E4EC,var(--silver));color:#2F4351}
+  .rank .badge.p3{background:linear-gradient(135deg,#F0CBAA,var(--bronze));color:#4A2C12}
+  .cand{display:flex;align-items:center;gap:10px;min-width:0}
+  .cand img{width:44px;height:44px;object-fit:cover;border:1px solid var(--sky-150);background:var(--sky-100);flex:none}
+  .cand .nm{min-width:0}
+  .cand .nm b{display:block;font-size:13px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cand .nm span{font-size:11px;color:var(--ink-faint);font-weight:800;font-variant-numeric:tabular-nums}
+  .rrow .num{font-size:13.5px;font-weight:900;font-variant-numeric:tabular-nums}
+  .rrow .num.zero{color:#C4D8E6;font-weight:800}
+  .rrow .share{font-size:12.5px;font-weight:900;color:var(--sky-700);font-variant-numeric:tabular-nums;text-align:right}
+  .rrow .when{font-size:11.5px;color:var(--ink-soft);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+  .rrow .when.none{color:#B9CEDD}
+  .rhead .share,.rhead .when{text-align:right}
+  .bar{grid-column:1 / -1;height:3px;background:var(--sky-100);margin:6px 0 -2px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky-300),var(--sky-500))}
+
+  .empty{padding:26px 16px 30px;text-align:center;color:var(--ink-soft);font-size:13px}
+  .empty b{display:block;color:var(--sky-700);font-size:14px;margin-bottom:4px}
+
+  .plays{padding:6px 16px 16px}
+  .play{display:grid;grid-template-columns:150px 74px 1fr;gap:12px;align-items:center;
+    padding:11px 8px;border-bottom:1px solid var(--sky-100)}
+  .play:last-child{border-bottom:0}
+  .play .t{font-size:12.5px;font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .play .sz{display:inline-block;padding:3px 9px;background:var(--sky-100);color:var(--sky-700);
+    font-size:11.5px;font-weight:900}
+  .play .slot{display:flex;flex-wrap:wrap;gap:14px}
+  .slot .who{display:flex;align-items:center;gap:7px;min-width:0}
+  .slot .who i{font-style:normal;font-size:10px;font-weight:900;width:26px;height:26px;flex:none;
+    display:grid;place-items:center;background:var(--sky-100);color:var(--sky-700)}
+  .slot .who.one i{background:linear-gradient(135deg,#FFD79A,var(--gold));color:#5A3A05}
+  .slot .who img{width:30px;height:30px;object-fit:cover;border:1px solid var(--sky-150);flex:none}
+  .slot .who b{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+
+  .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+    margin-top:16px;font-size:11.5px;color:var(--ink-faint)}
+  .foot a{color:var(--ink-faint);font-weight:800;text-decoration:none;border-bottom:1px solid var(--sky-200)}
+  .foot a:hover{color:var(--sky-700);border-color:var(--sky-400)}
+  .alert{display:none;margin:0 0 14px;padding:11px 14px;border:1.5px solid #F1C3BE;background:#FFF6F5;
+    color:#97392F;font-size:12.5px;font-weight:800}
+  .alert.on{display:block}
+  .skel{animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+  @media (max-width:860px){
+    .rhead,.rrow{grid-template-columns:44px minmax(0,1fr) 54px 84px 116px}
+    .rhead .h2,.rhead .h3,.rrow .c2,.rrow .c3{display:none}
+    .cand img{width:38px;height:38px}
+    .play{grid-template-columns:1fr;gap:8px}
+    .play .sz{justify-self:start}
+  }
+  @media (max-width:520px){
+    .wrap{padding:14px 10px 48px}
+    h1{font-size:21px}
+    .rhead,.rrow{grid-template-columns:38px minmax(0,1fr) 48px 76px;gap:8px}
+    .rhead .h5,.rrow .c5{display:none}
+    .card .v{font-size:23px}
+    .ph{padding:12px 12px}
+    .tabs{padding:10px 12px 0}
+    .tablewrap,.plays{padding-left:12px;padding-right:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="alert" class="alert">기록을 불러오지 못했습니다. 잠시 후 새로고침 해 주세요.</div>
+
+  <div class="top">
+    <div>
+      <div class="eyebrow">GOJO SATORU · IDEAL TYPE WORLD CUP</div>
+      <h1>전체 결과 대시보드</h1>
+      <p class="sub">대표님 전용 페이지 · 참가자 전원의 완주 기록을 합산한 결과입니다.</p>
+    </div>
+    <div class="live">
+      <span class="stamp"><span id="dot" class="dot"></span> <span id="stamp">불러오는 중…</span></span>
+      <button id="refresh" class="btn primary" type="button">새로고침</button>
+    </div>
+  </div>
+
+  <div class="cards" id="cards">
+    <div class="card hero skel"><div class="k">총 완주</div><div class="v" id="s-all">–</div><div class="m">결승까지 끝낸 판</div></div>
+    <div class="card skel"><div class="k">108강</div><div class="v" id="s-108">–</div><div class="m">완주 횟수</div></div>
+    <div class="card skel"><div class="k">64강</div><div class="v" id="s-64">–</div><div class="m">완주 횟수</div></div>
+    <div class="card skel"><div class="k">32강</div><div class="v" id="s-32">–</div><div class="m">완주 횟수</div></div>
+    <div class="card skel"><div class="k">16강</div><div class="v" id="s-16">–</div><div class="m">완주 횟수</div></div>
+    <div class="card skel"><div class="k">최근 기록</div><div class="v" id="s-last" style="font-size:17px">–</div><div class="m" id="s-last-m">–</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="ph">
+      <h2>순위표</h2>
+      <span class="hint">정렬: 우승·준우승·3위 가중치(3·2·1점)</span>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="tablewrap">
+      <div class="rhead">
+        <span>순위</span><span>후보</span>
+        <span class="num h1">우승</span><span class="num h2">2위</span>
+        <span class="num h3">3위</span><span class="share h4">득표율</span>
+        <span class="when h5">최근 우승</span>
+      </div>
+      <div id="rows"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ph">
+      <h2>참여 기록</h2>
+      <span class="hint">최근 완주 순 · 1위 / 2위 / 3위</span>
+    </div>
+    <div class="plays" id="plays"></div>
+  </section>
+
+  <div class="foot">
+    <span>© 고죠사토루 생일파티 · 이 페이지는 검색에 노출되지 않습니다.</span>
+    <a href="index.html">월드컵 페이지로 이동</a>
+  </div>
+</div>
+
+<script>window.__errs=[];addEventListener("error",function(e){window.__errs.push(String(e.message||e))});</script>
+<script src="photos-data.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* 대표님 전용 결과 API (같은 Apps Script 프로젝트의 별도 배포 · detail=1 로 개별 참여 기록까지) */
+  var API = "https://script.google.com/macros/s/AKfycbwrKnvstulrgP93ixT2unqes6ikg2R4FWUVhU0txxfjPbpgdBkEEGdLE4HIpAfC6MEc/exec";
+  var CACHE_KEY = "gojo-owner-results-v1";
+  var SIZES = ["108", "64", "32", "16"];
+  var TABS = [{k:"all",label:"전체"}].concat(SIZES.map(function(s){return {k:s,label:s+"강"};}));
+  var POINTS = {first:3, second:2, third:1};
+
+  var PHOTOS = Array.isArray(window.PHOTOS) ? window.PHOTOS : [];
+  var PEOPLE = PHOTOS.map(function(o,i){
+    return { id:i+1, name:o.n, src:"assets/photos/"+encodeURIComponent(o.f) };
+  });
+
+  var state = { data:null, tab:"all" };
+
+  var $ = function(s){ return document.querySelector(s); };
+  var el = function(tag, cls, txt){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  };
+  function person(id){ return PEOPLE[id-1] || { id:id, name:"#"+id, src:"" }; }
+  /* 시각은 기기 시간대와 무관하게 한국 시간(Asia/Seoul)으로 표시한다 */
+  var FMT = new Intl.DateTimeFormat("ko-KR", {
+    timeZone:"Asia/Seoul", year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit", hour12:false
+  });
+  function parts(ms){
+    var o = {};
+    FMT.formatToParts(new Date(ms)).forEach(function(p){ o[p.type] = p.value; });
+    return o;
+  }
+  function fmtDate(ms){
+    if (!ms) return "–";
+    var o = parts(ms);
+    return o.year+"."+o.month+"."+o.day+" "+o.hour+":"+o.minute;
+  }
+  function fmtShort(ms){
+    if (!ms) return "–";
+    var o = parts(ms);
+    return o.month+"."+o.day+" "+o.hour+":"+o.minute;
+  }
+
+  /* --- 서버 응답 → 화면용 모델 --- */
+  function build(data){
+    var rows = Array.isArray(data.rows) ? data.rows : null;
+    var plays = data.plays || {};
+    var entries = data.entries || {};
+    var model = { plays:plays, entries:entries, rows:rows, updatedAt:Number(data.updatedAt)||0, byScope:{} };
+
+    TABS.forEach(function(tab){
+      var src = entries[tab.k] || {};
+      var list = Object.keys(src).map(function(k){
+        var id = Number(k), o = src[k] || {};
+        var f = Number(o.first)||0, s = Number(o.second)||0, th = Number(o.third)||0;
+        return { id:id, first:f, second:s, third:th,
+                 points:f*POINTS.first + s*POINTS.second + th*POINTS.third,
+                 lastWin:0, lastTop:0 };
+      });
+      /* 개별 참여 기록이 있으면 후보별 최근 우승·최근 입상 시각을 채운다 */
+      if (rows){
+        rows.forEach(function(r){
+          var size = String(r[1]), ts = Number(r[0])||0, rank = r[2]||[];
+          if (tab.k !== "all" && size !== tab.k) return;
+          [0,1,2].forEach(function(i){
+            var id = Number(rank[i]); if (!id) return;
+            var found = null;
+            for (var j=0;j<list.length;j++){ if (list[j].id === id){ found = list[j]; break; } }
+            if (!found) return;
+            if (ts > found.lastTop) found.lastTop = ts;
+            if (i === 0 && ts > found.lastWin) found.lastWin = ts;
+          });
+        });
+      }
+      list.sort(function(a,b){
+        return b.points - a.points || b.first - a.first || b.second - a.second ||
+               b.third - a.third || a.id - b.id;
+      });
+      var totalPlays = Number(plays[tab.k]) || 0;
+      var votes = totalPlays * 3;
+      list.forEach(function(o){
+        o.share = votes ? (o.first + o.second + o.third) / votes * 100 : 0;
+      });
+      model.byScope[tab.k] = { list:list, plays:totalPlays };
+    });
+    return model;
+  }
+
+  /* --- 렌더 --- */
+  function renderSummary(m){
+    $("#s-all").innerHTML = (m.plays.all||0) + "<small>판</small>";
+    SIZES.forEach(function(s){
+      $("#s-"+s).innerHTML = (m.plays[s]||0) + "<small>회</small>";
+    });
+    var lastMs = m.updatedAt;
+    if (m.rows && m.rows.length){
+      m.rows.forEach(function(r){ if (Number(r[0]) > lastMs) lastMs = Number(r[0]); });
+    }
+    $("#s-last").textContent = lastMs ? fmtShort(lastMs) : "–";
+    $("#s-last-m").textContent = lastMs ? "마지막 완주 시각" : "기록 없음";
+  }
+
+  function renderTabs(m){
+    var box = $("#tabs");
+    box.innerHTML = "";
+    TABS.forEach(function(tab){
+      var b = el("button", "tab" + (state.tab===tab.k ? " on" : ""));
+      b.type = "button";
+      b.appendChild(document.createTextNode(tab.label));
+      var c = el("span", "c", (m.plays[tab.k]||0) + "회");
+      b.appendChild(c);
+      b.addEventListener("click", function(){
+        state.tab = tab.k;
+        renderTabs(m); renderRows(m);
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderRows(m){
+    var box = $("#rows");
+    box.innerHTML = "";
+    var scope = m.byScope[state.tab] || { list:[], plays:0 };
+    if (!scope.list.length){
+      var e = el("div", "empty");
+      e.appendChild(el("b", null, scope.plays ? "아직 집계된 후보가 없습니다" : tabLabel(state.tab) + " 완주 기록이 아직 없습니다"));
+      e.appendChild(document.createTextNode(scope.plays ? "참가 기록이 쌓이면 순위가 나타납니다." : "이 강으로 끝까지 플레이한 참가자가 나오면 여기에 순위가 쌓입니다."));
+      box.appendChild(e);
+      return;
+    }
+    var maxShare = scope.list[0].share || 1;
+    scope.list.forEach(function(o, i){
+      var p = person(o.id);
+      var row = el("div", "rrow");
+
+      var rk = el("div", "rank");
+      var badge = el("span", "badge" + (i===0?" p1":i===1?" p2":i===2?" p3":""), String(i+1));
+      rk.appendChild(badge);
+      row.appendChild(rk);
+
+      var cand = el("div", "cand");
+      var img = el("img");
+      img.src = p.src; img.alt = p.name; img.loading = "lazy"; img.width = 44; img.height = 44;
+      cand.appendChild(img);
+      var nm = el("div", "nm");
+      nm.appendChild(el("b", null, p.name));
+      nm.appendChild(el("span", null, "#"+String(o.id).padStart(3,"0") + " · " + o.points + "점"));
+      cand.appendChild(nm);
+      row.appendChild(cand);
+
+      row.appendChild(el("div", "num c1" + (o.first?"":" zero"), o.first ? o.first+"회" : "–"));
+      row.appendChild(el("div", "num c2" + (o.second?"":" zero"), o.second ? o.second+"회" : "–"));
+      row.appendChild(el("div", "num c3" + (o.third?"":" zero"), o.third ? o.third+"회" : "–"));
+      row.appendChild(el("div", "share c4", o.share.toFixed(1) + "%"));
+      row.appendChild(el("div", "when c5" + (o.lastWin?"":" none"), o.lastWin ? fmtShort(o.lastWin) : "–"));
+
+      box.appendChild(row);
+
+      if (i < 12){
+        var bar = el("div", "bar");
+        var fill = el("i");
+        fill.style.width = Math.max(3, Math.round(o.share / maxShare * 100)) + "%";
+        bar.appendChild(fill);
+        box.appendChild(bar);
+      }
+    });
+  }
+
+  function tabLabel(k){ return k === "all" ? "전체" : k + "강"; }
+
+  function renderPlays(m){
+    var box = $("#plays");
+    box.innerHTML = "";
+    if (!m.rows || !m.rows.length){
+      var e = el("div", "empty");
+      e.appendChild(el("b", null, "개별 참여 기록이 없습니다"));
+      e.appendChild(document.createTextNode("완주한 판이 아직 없습니다. 첫 완주가 들어오면 여기에 시간·강·1~3위가 표시됩니다."));
+      box.appendChild(e);
+      return;
+    }
+    var sorted = m.rows.slice().sort(function(a,b){ return Number(b[0]) - Number(a[0]); });
+    sorted.forEach(function(r){
+      var ts = Number(r[0])||0, size = String(r[1]), rank = r[2]||[];
+      var row = el("div", "play");
+      row.appendChild(el("div", "t", fmtDate(ts)));
+      var sz = el("div");
+      sz.appendChild(el("span", "sz", size+"강"));
+      row.appendChild(sz);
+      var slot = el("div", "slot");
+      ["1위","2위","3위"].forEach(function(label, i){
+        var id = Number(rank[i]); if (!id) return;
+        var p = person(id);
+        var who = el("div", "who" + (i===0 ? " one" : ""));
+        who.appendChild(el("i", null, label));
+        var im = el("img"); im.src = p.src; im.alt = p.name; im.loading = "lazy"; im.width = 30; im.height = 30;
+        who.appendChild(im);
+        who.appendChild(el("b", null, p.name));
+        slot.appendChild(who);
+      });
+      row.appendChild(slot);
+      box.appendChild(row);
+    });
+  }
+
+  function renderAll(m){
+    renderSummary(m);
+    renderTabs(m);
+    renderRows(m);
+    renderPlays(m);
+  }
+
+  /* --- 데이터 --- */
+  function setStamp(text, ok){
+    $("#stamp").textContent = text;
+    $("#dot").className = "dot" + (ok ? "" : " off");
+  }
+
+  function fetchData(){
+    var url = API + (API.indexOf("?") < 0 ? "?" : "&") + "detail=1&t=" + Date.now();
+    return fetch(url, {cache:"no-store", headers:{Accept:"application/json"}})
+      .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function(d){ if (d && d.error) throw new Error(String(d.error)); return d; });
+  }
+
+  function load(){
+    var btn = $("#refresh");
+    btn.disabled = true;
+    btn.textContent = "불러오는 중…";
+    setStamp("불러오는 중…", true);
+    fetchData().then(function(d){
+      var m = build(d);
+      state.data = m;
+      renderAll(m);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch(e){}
+      $("#alert").classList.remove("on");
+      setStamp("최근 불러옴 " + fmtDate(Date.now()).slice(5) + " · 실시간 데이터", true);
+    }).catch(function(err){
+      $("#alert").classList.add("on");
+      setStamp("불러오기 실패 · 마지막 저장본 표시", false);
+      if (!state.data){
+        var cached = null;
+        try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch(e){}
+        if (cached){
+          var m = build(cached);
+          state.data = m;
+          renderAll(m);
+        }
+      }
+      if (window.console && console.warn) console.warn("[owner-results] load failed:", err && err.message);
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = "새로고침";
+    });
+  }
+
+  $("#refresh").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>
