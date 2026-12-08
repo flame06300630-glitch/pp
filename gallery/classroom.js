@@ -664,46 +664,112 @@
         '<path d="M13.2 12.4 Q18.4 10.4 23.6 10.6" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.8" stroke-linecap="round"/>';
     }
     if (id === 'cap') {
-      return '<path d="M12 15.2 A13.2 13.2 0 0 1 36 15.2 Z" fill="#f6ecd6" stroke="#b7a98c" stroke-width="0.9" stroke-linejoin="round"/>' +
-        '<path d="M10.4 12.4 Q24 11 37.6 12.4 L37.6 15.4 Q24 16.8 10.4 15.4 Z" fill="#3f4c6b" stroke="#2b3549" stroke-width="0.9" stroke-linejoin="round"/>' +
-        '<circle cx="24" cy="6.2" r="2" fill="#e8635b" stroke="#b3443f" stroke-width="0.8"/>' +
-        '<path d="M14.6 11.3 Q18.2 10.5 21.8 10.6" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="0.7" stroke-linecap="round"/>';
+      /* 귀여운 야구 모자(볼캡) — 살짝 옆으로 쓴 모양: 챙을 먼저 깔고 그 위에 둥근 크라운을 덮어 챙이 자연스럽게 뻗어 나옵니다 */
+      return '<g stroke-linejoin="round" stroke-linecap="round">' +
+        '<path d="M28.6 10.8 C35.0 11.4 40.6 13.0 43.0 16.0 C44.0 17.2 43.2 18.6 41.6 18.8 C37.0 19.4 32.8 18.6 29.6 17.2 Z" fill="#32405e" stroke="#1f2739" stroke-width="0.95"/>' +
+        '<path d="M10.6 14.8 C10.0 6.2 16.4 3.2 23.4 3.4 C30.6 3.6 36.8 6.6 36.4 15.0 C32.2 15.8 28.0 16.0 23.6 15.8 C18.4 15.6 13.8 15.4 10.6 14.8 Z" fill="#41527a" stroke="#232d44" stroke-width="0.95"/>' +
+        '<path d="M35.6 12.2 C38.4 13.2 40.8 14.6 42.4 16.4" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="0.9"/>' +
+        '<path d="M35.8 12.8 C38.2 13.9 40.2 15.2 41.8 16.9" fill="none" stroke="rgba(0,0,0,0.14)" stroke-width="0.9"/>' +
+        '<path d="M23.2 3.8 C23.2 8.0 23.2 12.2 23.4 15.6" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="0.8"/>' +
+        '<path d="M15.6 5.8 C13.8 8.2 12.8 10.8 12.8 14.0" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="0.7"/>' +
+        '<path d="M30.8 6.4 C32.6 8.4 33.6 10.6 33.8 12.8" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="0.7"/>' +
+        '<path d="M13.2 8.4 C16.4 6.2 19.6 5.4 22.4 5.4" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.9"/>' +
+        '<circle cx="23.4" cy="3.4" r="1.7" fill="#41527a" stroke="#232d44" stroke-width="0.8"/>' +
+        '</g>';
     }
     return '';
   }
 
-  /* 앞머리 — 게토(화면 오른쪽 한 가닥뿐) · 바가지(bowl) · 깻잎(kkaennip) */
-  function bangsSvg(id) {
+  /* 앞머리 — 게토(오른쪽 한 가닥) · 바가지(bowl) · 깻잎(kkaennip)
+     인형(치비) 비율에 맞춘 통통하고 동글동글한 볼륨. 어두운 캐릭터 위에서도 윤곽이
+     뭉개지지 않도록 밝은 테두리를 깔고, 모든 모서리는 같은 색 테두리로 둥글립니다. */
+  function bangsPalette(skin) {
+    var dark = !!(skin && skin.eye === '#ffffff');
+    var hairUrl = skin && skin.id ? 'crh_' + skin.id : '';
+    if (dark) {
+      return {
+        hairUrl: hairUrl,
+        fill: '#4a4a5c',
+        rim: '',
+        gloss: 'rgba(255,255,255,0.34)',
+        soft: 'rgba(255,255,255,0.22)',
+        sep: 'rgba(255,255,255,0.16)'
+      };
+    }
+    return {
+      hairUrl: hairUrl,
+      fill: '#26262f',
+      rim: '',
+      gloss: 'rgba(255,255,255,0.26)',
+      soft: 'rgba(255,255,255,0.15)',
+      sep: 'rgba(0,0,0,0.22)'
+    };
+  }
+
+  /* 머리카락 한 덩어리 — 뒤에 밝은 테두리를 깔고, 같은 색 굵은 테두리로 모서리를 둥글게 */
+  function hairBlob(path, pal) {
+    var out = '';
+    if (pal.rim) {
+      out += '<path d="' + path + '" fill="none" stroke="' + pal.rim + '" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    var paint = pal.hairUrl ? 'url(#' + pal.hairUrl + ')' : pal.fill;
+    out += '<path d="' + path + '" fill="' + paint + '" stroke="' + paint + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>';
+    return out;
+  }
+
+  function bangsSvg(id, skin) {
     if (!id) return '';
-    var c = '#22222a';
-    var edge = 'rgba(255,255,255,0.22)';
-    var soft = 'rgba(255,255,255,0.15)';
+    var pal = bangsPalette(skin);
+    var gloss = pal.gloss;
+    var soft = pal.soft;
+    var open = '<g stroke-linejoin="round" stroke-linecap="round">';
+
     if (id === 'bowl') {
-      /* 이마를 둥글게 덮는 바가지 — 살짝 둥근 일자 컷 + 잔머리 결 */
-      return '<g stroke-linejoin="round" stroke-linecap="round">' +
-        '<path d="M9.2 19.8 Q8.9 6.4 24 6.4 Q39.1 6.4 38.8 19.8 Q37.2 15.2 33.6 16 Q29.4 17.3 24 17.4 Q18.6 17.3 14.4 16 Q10.8 15.2 9.2 19.8 Z" fill="' + c + '"/>' +
-        '<path d="M14.2 11.6 Q19 8.4 24 8.2 Q29 8.4 33.8 11.6" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
-        '<path d="M20.4 13.8 Q19.4 15 18.6 16.2" fill="none" stroke="' + soft + '" stroke-width="0.6"/>' +
-        '<path d="M27.6 13.8 Q28.6 15 29.4 16.2" fill="none" stroke="' + soft + '" stroke-width="0.6"/>' +
+      /* 통통한 몽글 바가지 — 머리 윗곡선을 넉넉히 덮고 앞단은 동글동글 물결 */
+      var bowlCap = 'M8.2 18.6 C7.4 12.6 14.4 5.4 24 5.4 C33.6 5.4 40.6 12.6 39.8 18.6 ' +
+        'C39.2 17.4 37.8 16.8 35.8 16.8 ' +
+        'C32.0 16.6 28.0 17.2 24.0 17.2 ' +
+        'C20.0 17.2 16.0 16.6 12.2 16.8 ' +
+        'C10.2 16.8 8.8 17.4 8.2 18.6 Z';
+      return open +
+        hairBlob(bowlCap, pal) +
+        '<path d="M12.2 13.4 C15.6 9.4 20.0 7.6 24.4 7.6" fill="none" stroke="' + gloss + '" stroke-width="1.3"/>' +
+        '<path d="M29.8 8.2 C33.2 9.8 35.6 12.6 36.6 16.0" fill="none" stroke="' + soft + '" stroke-width="0.9"/>' +
+        '<path d="M20.4 12.2 C19.6 13.6 19.4 14.8 19.6 16.0" fill="none" stroke="' + soft + '" stroke-width="0.8"/>' +
         '</g>';
     }
+
     if (id === 'kkaennip') {
-      /* 한쪽 가르마에서 이마 옆으로 사선으로 내려오는 깻잎 앞머리 */
-      return '<g stroke-linejoin="round" stroke-linecap="round">' +
-        '<path d="M9.3 19.9 Q9 6.6 24 6.6 Q39 6.6 38.7 19.9 Q38.2 12.4 34.6 10.6 Q28.4 8 22 10.2 Q16.4 12.2 13.2 17.6 Q12.2 20.6 10.6 21.4 Q9.6 20.8 9.3 19.9 Z" fill="' + c + '"/>' +
-        '<path d="M22.2 10.2 Q19.6 12.8 18.2 16.6 Q20.6 13.8 22.8 12.4 Q23.4 11.2 22.2 10.2 Z" fill="' + c + '"/>' +
-        '<path d="M15.6 14.8 Q20.8 10.6 27.6 9.8" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
-        '<path d="M32.8 12.2 Q36.4 15.2 36.6 18.6" fill="none" stroke="' + soft + '" stroke-width="0.6"/>' +
+      /* 부드럽게 한쪽으로 넘어오는 깻잎머리 — 둥근 헤어라인 + 도톰한 콤마 가닥 + 옆 잔머리 */
+      var leafBase = 'M9.2 19.2 C8.4 12.8 14.8 5.6 24 5.6 C33.2 5.6 39.6 12.8 38.8 19.2 ' +
+        'C38.4 18.4 37.6 18.6 37.0 19.4 ' +
+        'C36.4 20.2 35.2 20.2 35.2 19.2 ' +
+        'C31.2 15.8 21.4 13.6 14.8 14.6 ' +
+        'C12.0 15.0 9.8 17.0 9.2 19.2 Z';
+      return open +
+        hairBlob(leafBase, pal) +
+        '<path d="M14.6 11.6 C19.6 9.8 24.6 11.0 27.8 13.8" fill="none" stroke="' + gloss + '" stroke-width="1.2"/>' +
+        '<path d="M27.4 15.8 C30.2 18.2 31.6 20.4 32.0 22.2" fill="none" stroke="' + soft + '" stroke-width="0.8"/>' +
         '</g>';
     }
+
     if (id !== 'geto') return '';
-    /* 올백 머리선 + 화면 오른쪽으로 한 가닥만 떨어지는 게토 앞머리 */
-    return '<g stroke-linejoin="round" stroke-linecap="round">' +
-      '<path d="M9.8 19.6 Q9.6 7.2 24 7.2 Q38.4 7.2 38.2 19.6 Q36.2 13.8 24 12.8 Q11.8 13.8 9.8 19.6 Z" fill="' + c + '"/>' +
-      '<path d="M31.4 12.4 Q36 17 36 22.4 Q36 25.4 35.2 27.4 Q33.8 24.4 33.8 20.8 Q34 16.2 31.4 12.4 Z" fill="' + c + '"/>' +
-      '<path d="M12.6 15.4 Q15.4 12.8 19.2 12.4" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
-      '<path d="M35.2 15.6 Q33 13.2 29.6 12.6" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
-      '<path d="M32.6 14.6 Q34.6 18.4 34.6 21.8" fill="none" stroke="' + edge + '" stroke-width="0.65"/>' +
+    /* 올백에 가까운 둥근 헤어라인 + 화면 오른쪽으로만 도톰하게 떨어지는 한 가닥 */
+    var getoCrown = 'M8.6 19.8 C7.8 12.8 14.6 6.2 24 6.2 C33.4 6.2 40.2 12.8 39.4 19.8 ' +
+      'C38.8 18.2 37.0 17.2 34.2 16.8 ' +
+      'C30.8 16.2 27.2 16.0 24 16.0 ' +
+      'C20.8 16.0 17.2 16.2 13.8 16.8 ' +
+      'C11.0 17.2 9.2 18.2 8.6 19.8 Z';
+    var getoLock = 'M30.6 11.4 C35.2 14.2 38.2 18.2 37.8 22.0 ' +
+      'C37.6 23.8 36.8 25.0 35.6 25.0 ' +
+      'C34.4 25.0 34.2 23.6 34.2 22.0 ' +
+      'C34.2 18.4 33.4 15.0 29.2 12.8 Z';
+    return open +
+      hairBlob(getoCrown, pal) +
+      hairBlob(getoLock, pal) +
+      '<path d="M12.4 14.0 C15.4 10.6 19.4 8.8 23.6 8.6" fill="none" stroke="' + gloss + '" stroke-width="1.3"/>' +
+      '<path d="M36.8 17.8 C37.4 20.2 37.2 22.6 36.6 24.2" fill="none" stroke="' + soft + '" stroke-width="0.9"/>' +
+      '<path d="M30.0 13.0 C32.6 15.4 34.0 18.6 34.2 22.4" fill="none" stroke="' + pal.sep + '" stroke-width="1.0"/>' +
       '</g>';
   }
 
@@ -723,10 +789,9 @@
   }
 
   /* 안대 · 고죠 안대 · 안경(검정·흰·빨강) · 마스크(흙·검) · 두건 · 모자 · 머리 리본 */
-  function accessorySvg(accessory) {
+  function accessorySvg(accessory, skin) {
     var acc = cleanAccessory(accessory);
     var out = '';
-    out += bangsSvg(acc.bangs);
     out += headwearSvg(acc.head);
     if (acc.ribbon) {
       var color = ribbonColor(acc.ribbon) || '#ff8fbe';
@@ -762,20 +827,16 @@
         '</g>';
     }
     if (acc.mask === 'white' || acc.mask === 'black') {
-      /* 네모난 위생 마스크 — 각진 사각형 + 주름 3줄 + 양쪽 귀걸이 끈 */
+      /* 원래의 귀여운 곡선형 마스크 — 볼록한 코 부분과 둥근 턱선 */
       var isWhite = acc.mask === 'white';
       var maskFill = isWhite ? '#ffffff' : '#1b1b1f';
-      var maskEdge = isWhite ? '#b9bec6' : 'rgba(255,255,255,0.34)';
-      var pleat = isWhite ? '#e3e6ea' : 'rgba(255,255,255,0.14)';
-      var loop = isWhite ? '#b3b9c1' : 'rgba(255,255,255,0.38)';
-      out += '<g stroke-linejoin="round" stroke-linecap="round">' +
-        '<rect x="13" y="22.4" width="22" height="9.2" rx="1.4" fill="' + maskFill + '" stroke="' + maskEdge + '" stroke-width="0.9"/>' +
-        '<path d="M13.6 25.4 H34.4" fill="none" stroke="' + pleat + '" stroke-width="0.7"/>' +
-        '<path d="M13.8 28.4 H34.2" fill="none" stroke="' + pleat + '" stroke-width="0.7"/>' +
-        '<path d="M14.4 23.1 H33.6" fill="none" stroke="' + (isWhite ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.26)') + '" stroke-width="0.6"/>' +
-        '<path d="M13 23.8 Q10.6 23 10.1 24.5 Q10.7 26.2 13 25.8" fill="none" stroke="' + loop + '" stroke-width="0.7"/>' +
-        '<path d="M35 23.8 Q37.4 23 37.9 24.5 Q37.3 26.2 35 25.8" fill="none" stroke="' + loop + '" stroke-width="0.7"/>' +
-        '</g>';
+      var maskEdge = isWhite ? '#b9bec6' : 'rgba(255,255,255,0.26)';
+      out += '<path d="M14.8 23.6 Q24 22.4 33.2 23.6 Q33.2 30.6 24 32.2 Q14.8 30.6 14.8 23.6 Z" fill="' + maskFill + '" stroke="' + maskEdge + '" stroke-width="0.9" stroke-linejoin="round"/>' +
+        '<path d="M15.8 24.4 Q24 23.4 32.2 24.4" fill="none" stroke="' + (isWhite ? '#dcdfe4' : 'rgba(255,255,255,0.22)') + '" stroke-width="0.8" stroke-linecap="round"/>' +
+        '<path d="M16.4 25.6 Q18.4 29.4 21 30.8" fill="none" stroke="' + (isWhite ? '#e4e7eb' : 'rgba(255,255,255,0.14)') + '" stroke-width="0.7" stroke-linecap="round"/>' +
+        '<path d="M31.6 25.6 Q29.6 29.4 27 30.8" fill="none" stroke="' + (isWhite ? '#e4e7eb' : 'rgba(255,255,255,0.14)') + '" stroke-width="0.7" stroke-linecap="round"/>' +
+        '<path d="M14.9 25 L11.4 23.6" fill="none" stroke="' + maskEdge + '" stroke-width="0.8" stroke-linecap="round"/>' +
+        '<path d="M33.1 25 L36.6 23.6" fill="none" stroke="' + maskEdge + '" stroke-width="0.8" stroke-linecap="round"/>';
     }
     return out;
   }
@@ -787,6 +848,7 @@
     var isShoko = skinId === 'shoko';
     /* 네이비·블랙처럼 진한 몸통은 눈·입을 밝게 그립니다. */
     var eyeColor = skin.eye || '#1e1b18';
+    var darkSkin = eyeColor === '#ffffff';
 
     var backHair = isShoko
       ? '<path d="M8 14 Q6 32 9 43 L39 43 Q42 32 40 14 Q36 5 24 6 Q12 5 8 14 Z" fill="#6b3e2e"/>'
@@ -836,7 +898,7 @@
         '<path d="M19.2 9.8 Q19.2 14 20.6 17.2 Q21.2 13.5 21 9.8 Z" fill="#7c4734"/>';
     } else if (skin.hair) {
       hair = '<path d="M10 15 Q16 4 24 8 Q32 4 38 15 Q31 11 24 12 Q17 11 10 15 Z" fill="' + skin.hair + '"/>';
-    } else {
+    } else if (!acc.bangs && !acc.head) {
       hair = '<circle cx="24" cy="7" r="3" fill="' + skin.body + '"/>';
     }
 
@@ -850,19 +912,28 @@
     }
 
     var gradientId = 'crg_' + skin.id;
+    var hairId = 'crh_' + skin.id;
+    var hairTop = darkSkin ? '#565669' : '#31313c';
+    var hairBottom = darkSkin ? '#42424f' : '#20202a';
     return '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
       '<defs><radialGradient id="' + gradientId + '" cx="35%" cy="30%" r="70%">' +
       '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>' +
       '<stop offset="100%" stop-color="' + skin.body + '" stop-opacity="0"/>' +
-      '</radialGradient></defs>' +
+      '</radialGradient>' +
+      '<linearGradient id="' + hairId + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + hairTop + '"/>' +
+      '<stop offset="100%" stop-color="' + hairBottom + '"/>' +
+      '</linearGradient></defs>' +
       backHair +
       '<rect x="9" y="8" width="30" height="33" rx="15" fill="' + skin.body + '" stroke="' + (skin.outline || 'rgba(255,255,255,0.4)') + '" stroke-width="1.2"/>' +
       '<rect x="9" y="8" width="30" height="33" rx="15" fill="url(#' + gradientId + ')"/>' +
-      outfit + hair + glasses +
+      outfit + hair +
+      (TEACHERS[skinId] ? '' : bangsSvg(acc.bangs, skin)) +
+      glasses +
       '<ellipse cx="13" cy="25.5" rx="2.8" ry="1.6" fill="' + skin.cheek + '" opacity="0.75"/>' +
       '<ellipse cx="35" cy="25.5" rx="2.8" ry="1.6" fill="' + skin.cheek + '" opacity="0.75"/>' +
       faceExtra +
-      (TEACHERS[skinId] ? '' : accessorySvg(acc)) +
+      (TEACHERS[skinId] ? '' : accessorySvg(acc, skin)) +
       '</svg>';
   }
 
