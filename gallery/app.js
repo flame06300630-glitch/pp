@@ -5339,6 +5339,7 @@
       .then(refreshPosts)
       .catch(refreshPosts)
       .then(function () {
+        renderHeader();
         applyDefaultCategory(MosaicAuth.currentUser());
         if (window.MosaicClassroom) MosaicClassroom.syncUsers();
         if (MosaicAuth.currentUser() && window.MosaicMigration && MosaicMigration.on && !MosaicMigration.done()) {
