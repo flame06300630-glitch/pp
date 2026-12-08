@@ -2124,6 +2124,10 @@ body.is-best .feed-label {
 .nb-date { font-size: calc(16px * var(--fs, 1)); color: var(--muted); }
 .nb-item-title { margin: 0 0 8px; font-size: 22px; font-weight: 400; }
 .nb-item-body { margin: 0; font-size: calc(19px * var(--fs, 1)); line-height: 1.55; color: var(--muted-dark); }
+/* 모바일: 공지사항 '본문 내용'만 30% 축소 (제목·날짜·배지·다른 탭 글씨는 그대로) */
+@media (max-width: 720px) {
+  .nb-item-body { font-size: calc(19px * var(--fs, 1) * 0.7); }
+}
 
 #classroomView,
 #classroomView *,
@@ -2520,12 +2524,68 @@ body.is-best .feed-label {
   bottom: 0;
   z-index: 70;
   max-height: 74dvh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 16px clamp(16px, 4vw, 24px) calc(18px + env(safe-area-inset-bottom));
   background: #fff;
   border-top: 2px solid var(--ink);
   color: var(--ink);
   animation: cr-sheet-in 0.18s ease-out;
+}
+/* 시트 상단 고정 영역(제목·미리보기)과 스크롤 영역 분리 — 아래로 내려도 내 캐릭터가 항상 보입니다 */
+.cr-sheet-head,
+.cr-sheet-preview { flex: 0 0 auto; }
+.cr-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 2px;
+  padding-top: 8px;
+  padding-right: 2px;
+  border-top: 1px solid var(--line);
+}
+.cr-sheet-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+.cr-sheet-preview[hidden] { display: none !important; }
+.cr-sheet-preview .cr-avatar-body.cr-sheet-preview-avatar {
+  display: block;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  filter: none;
+  animation: none;
+}
+.cr-sheet-preview .cr-sheet-preview-avatar svg { display: block; width: 64px; height: 64px; }
+.cr-sheet-preview-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cr-sheet-preview-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.cr-sheet-preview-meta {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted-dark);
+  word-break: keep-all;
+}
+@media (min-width: 760px) {
+  .cr-sheet-preview .cr-avatar-body.cr-sheet-preview-avatar { width: 72px; height: 72px; }
+  .cr-sheet-preview .cr-sheet-preview-avatar svg { width: 72px; height: 72px; }
+  .cr-sheet-preview-title { font-size: 17px; }
+  .cr-sheet-preview-meta { font-size: 14.5px; }
 }
 @media (min-width: 760px) {
   .cr-sheet {

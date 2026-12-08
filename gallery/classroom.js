@@ -1230,9 +1230,55 @@
     sheetMode = mode;
     sheetSeat = typeof index === 'number' ? index : null;
     els.sheet.hidden = false;
+    hideSheetPreview();
+    resetSheetScroll();
     if (mode === 'chalk') renderChalkSheet();
     else if (mode === 'own') renderOwnSheet(sheetSeat);
     else renderOtherSheet(sheetSeat);
+  }
+
+  function resetSheetScroll() {
+    if (els.body) els.body.scrollTop = 0;
+  }
+
+  /* 시트 상단 고정 미리보기 — 본문을 아래로 내려도 내 캐릭터가 항상 보입니다 */
+  function hideSheetPreview() {
+    if (els.sheetPreview) els.sheetPreview.hidden = true;
+  }
+
+  function showSheetPreview(title, skinId, accessory) {
+    if (!els.sheetPreview) return;
+    els.sheetPreview.hidden = false;
+    if (els.sheetPreviewTitle) els.sheetPreviewTitle.textContent = title || '내 캐릭터 미리보기';
+    draftSkin = skinId || draftSkin || 'mint';
+    draftAccessory = cleanAccessory(accessory || draftAccessory);
+    paintSheetPreview();
+  }
+
+  function paintSheetPreview() {
+    if (!els.sheetPreviewAvatar) return;
+    var skin = draftSkin || 'mint';
+    els.sheetPreviewAvatar.innerHTML = skinSvg(skin, draftAccessory);
+    if (els.sheetPreviewMeta) els.sheetPreviewMeta.textContent = previewMetaText(skin, draftAccessory);
+  }
+
+  function nameOf(list, id) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === (id || '')) return list[i].name;
+    }
+    return '';
+  }
+
+  function previewMetaText(skinId, acc) {
+    var a = acc || {};
+    var parts = [nameOf(SKINS, skinId) || '민트'];
+    if (a.eye) parts.push(nameOf(EYE_STYLES, a.eye));
+    if (a.mask) parts.push(nameOf(MASKS, a.mask));
+    if (a.bangs) parts.push(nameOf(BANGS, a.bangs));
+    if (a.expr) parts.push(nameOf(EXPRESSIONS, a.expr));
+    if (a.ribbon) parts.push('리본 ' + nameOf(RIBBONS, a.ribbon));
+    if (a.head) parts.push(nameOf(HEADS, a.head));
+    return parts.filter(Boolean).join(' · ');
   }
 
   function closeSheet() {
@@ -1271,15 +1317,9 @@
     label.textContent = '캐릭터 색';
     els.body.appendChild(label);
 
-    var preview = document.createElement('div');
-    preview.className = 'cr-sh-preview';
-    var previewBody = document.createElement('span');
-    previewBody.className = 'cr-avatar-body';
-    previewBody.style.width = '64px';
-    previewBody.style.height = '64px';
-    previewBody.innerHTML = skinSvg(selected, draftAccessory);
-    preview.appendChild(previewBody);
-    els.body.appendChild(preview);
+    /* 미리보기는 시트 상단 고정 영역(.cr-sheet-preview)에 그립니다 */
+    draftSkin = selected;
+    paintSheetPreview();
 
     var grid = document.createElement('div');
     grid.className = 'cr-skins';
@@ -1300,19 +1340,18 @@
           child.classList.toggle('is-on', on);
           child.setAttribute('aria-checked', String(on));
         });
-        previewBody.innerHTML = skinSvg(skin.id, draftAccessory);
+        paintSheetPreview();
       });
       grid.appendChild(chip);
     });
     els.body.appendChild(grid);
-    draftSkin = selected;
-    return previewBody;
+    return els.sheetPreviewAvatar;
   }
 
   /* 얼굴 장식(안대·고죠 안대·안경) · 표정 · 머리 리본 · 두건·모자 */
-  function addAccessoryPicker(previewBody) {
+  function addAccessoryPicker() {
     function repaint() {
-      if (previewBody) previewBody.innerHTML = skinSvg(draftSkin || 'mint', draftAccessory);
+      paintSheetPreview();
     }
     function group(title, items, key) {
       var label = document.createElement('p');
@@ -1422,8 +1461,9 @@
     bodyStart('MY SEAT', '내 자리 · ' + cls.name + ' ' + (index + 1) + '번',
       '@' + me.id + ' · 이름표는 계정 닉네임(' + me.displayId + ')으로 고정돼요.');
     addMessage(pickSeatMsg(seat));
-    var previewBody = addSkinPicker(seat.skin, seat.accessory);
-    addAccessoryPicker(previewBody);
+    showSheetPreview('내 캐릭터 미리보기', seat.skin, seat.accessory);
+    addSkinPicker(seat.skin, seat.accessory);
+    addAccessoryPicker();
     var msgField = addMessageField(seatMsgs(seat), 'crMsgInput');
 
     addActions([
@@ -1487,8 +1527,9 @@
       return;
     }
 
-    var previewBody = addSkinPicker(seat.skin, seat.accessory);
-    addAccessoryPicker(previewBody);
+    showSheetPreview(seat.nick + ' 님 캐릭터', seat.skin, seat.accessory);
+    addSkinPicker(seat.skin, seat.accessory);
+    addAccessoryPicker();
     var msgField = addMessageField(seatMsgs(seat), 'crAdminMsgInput');
     addActions([
       {
@@ -1686,6 +1727,10 @@
     els.sheet = $('crSheet');
     els.sheetKicker = $('crSheetKicker');
     els.sheetClose = $('crSheetClose');
+    els.sheetPreview = $('crSheetPreview');
+    els.sheetPreviewAvatar = $('crSheetPreviewAvatar');
+    els.sheetPreviewTitle = $('crSheetPreviewTitle');
+    els.sheetPreviewMeta = $('crSheetPreviewMeta');
     els.body = $('crSheetBody');
     els.mySeatBtn = $('crMySeatBtn');
     els.chatBtn = $('crChatBtn');
