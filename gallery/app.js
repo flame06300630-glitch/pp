@@ -180,139 +180,9 @@
   }
 
   /* ---------------------------------------------------------------- seeds */
-  var SEED_NICKNAMES = {
-    'seed-01': '흑장미 아뜰리에',
-    'seed-02': '고죠 아카이브',
-    'seed-03': '솜쿠나',
-    'seed-04': '굿즈 쇼케이스',
-    'seed-05': '돌룸',
-    'seed-06': '이타도리 덕질방',
-    'seed-07': '가방 속 친구들',
-    'seed-08': '뱃지 수집가',
-    'seed-09': '관절 일기',
-    'seed-10': '메구미의 방',
-    'seed-11': '솜인형 선반',
-    'seed-12': '포토카드 앨범',
-    'seed-13': '룩업 책상',
-    'seed-14': '룩업 선반',
-    'seed-15': '룩업 투샷'
-  };
-
-  /* 시드 회원 한 줄 소개 (30자 이내) */
-  var SEED_INTROS = {
-    'bjd.atelier': '흑장미 컨셉 BJD를 모으는 방',
-    'gojo.archive': '고죠 인형·피규어 아카이브',
-    'plush.sukuna': '솜인형과 10cm 인형 수집',
-    'goods.showcase': '주술회전 굿즈 진열장',
-    'doll.room': 'BJD와 함께하는 방',
-    'yuji_doll': '이타도리 인형 액션 연구',
-    'doll.bag': '가방 속 솜인형 키링',
-    'can.badge': '뱃지·아크릴 굿즈 수집가',
-    'joint.diary': 'BJD 관절 관찰 일기',
-    'megumi.room': '메구미 인형의 조용한 방',
-    'plush.shelf': '솜인형 선반 정리 중',
-    'photocard.kr': '포토카드 앨범 기록',
-    'lookup.desk': '룩업 인형 책상 컬렉션',
-    'lookup.shelf': '룩업 선반 진열',
-    'lookup.pair': '룩업 투샷 전문'
-  };
-
-  /* 시드 회원 SNS 예시 (0·1·여러 개 상태를 바로 볼 수 있게) */
-  var SEED_LINKS = {
-    'bjd.atelier': { xHandle: 'bjd_atelier', igHandle: 'bjd.atelier', links: { blog: 'https://blog.naver.com/bjd-atelier' } },
-    'gojo.archive': { xHandle: 'gojo_archive', links: { youtube: 'https://www.youtube.com/@gojoarchive', bluesky: 'https://bsky.app/profile/gojoarchive.bsky.social' } },
-    'plush.sukuna': { igHandle: 'plush.sukuna', links: { tiktok: 'https://www.tiktok.com/@plushsukuna' } },
-    'doll.room': { links: { postype: 'https://postype.com/@dollroom', website: 'https://dollroom.example.com' } },
-    'joint.diary': { xHandle: 'joint_diary' }
-  };
-
-  /* 시드 사진의 기본 마음 수 (베스트 10개 이상 데모용) */
-  var SEED_LIKES = { 'seed-02': 12, 'seed-09': 10, 'seed-01': 7, 'seed-05': 3, 'seed-13': 6 };
-
-  var SEED_POSTS = [
-    { id: 'seed-01', seed: true, displayId: 'bjd.atelier', category: 'bjd', width: 1536, height: 1024,
-      tags: ['BJD', '오비츠', '흑장미', '구관인형'],
-      text: '흑장미 컨셉으로 맞춘 BJD 두 아이. 창가 빛이 제일 예뻤던 날.',
-      date: '2026-12-07T10:20:00+09:00',
-      thumb: 'assets/seed-01-thumb.webp', full: 'assets/seed-01-full.webp' },
-    { id: 'seed-02', seed: true, displayId: 'gojo.archive', category: 'doll', width: 1024, height: 1536,
-      tags: ['고죠사토루', '인형', '피규어', '개조'],
-      text: '고죠 인형 새로 개봉. 눈가리는 다음 컷에 씌우기로.',
-      date: '2026-12-06T19:05:00+09:00',
-      thumb: 'assets/seed-02-thumb.webp', full: 'assets/seed-02-full.webp' },
-    { id: 'seed-03', seed: true, displayId: 'plush.sukuna', category: 'plush', width: 1254, height: 1254,
-      tags: ['개조', '솜인형', '스쿠나', '10cm'],
-      text: '솜인형은 역시 이불 위가 제일 잘 어울린다.',
-      date: '2026-12-06T14:30:00+09:00',
-      thumb: 'assets/seed-03-thumb.webp', full: 'assets/seed-03-full.webp' },
-    { id: 'seed-04', seed: true, displayId: 'goods.showcase', category: 'mixed', width: 1536, height: 864,
-      tags: ['굿즈', '아크릴스탠드', '고죠사토루'],
-      text: '아크릴 스탠드 정리하고 한 컷. 창가 자리가 최고다.',
-      date: '2026-12-05T20:11:00+09:00',
-      thumb: 'assets/seed-04-thumb.webp', full: 'assets/seed-04-full.webp' },
-    { id: 'seed-05', seed: true, displayId: 'doll.room', category: 'bjd', width: 1122, height: 1402,
-      tags: ['BJD', '오비츠', '실버헤어'],
-      text: '새로 온 실버 헤어 BJD. 첫 촬영은 흰 드레스로.',
-      date: '2026-12-05T11:44:00+09:00',
-      thumb: 'assets/seed-05-thumb.webp', full: 'assets/seed-05-full.webp' },
-    { id: 'seed-06', seed: true, displayId: 'yuji_doll', category: 'doll', width: 1254, height: 1254,
-      tags: ['이타도리유지', '인형', '피규어'],
-      text: '이타도리 인형 액션 포즈. 받침대가 살짝 보이는 건 애교.',
-      date: '2026-12-04T18:02:00+09:00',
-      thumb: 'assets/seed-06-thumb.webp', full: 'assets/seed-06-full.webp' },
-    { id: 'seed-07', seed: true, displayId: 'doll.bag', category: 'plush', width: 1024, height: 1536,
-      tags: ['솜인형', '키링', '게토스구루'],
-      text: '가방에 매달고 나가는 솜인형 키링 두 개.',
-      date: '2026-12-04T09:26:00+09:00',
-      thumb: 'assets/seed-07-thumb.webp', full: 'assets/seed-07-full.webp' },
-    { id: 'seed-08', seed: true, displayId: 'can.badge', category: 'mixed', width: 1254, height: 1254,
-      tags: ['굿즈', '뱃지', '고죠사토루', '게토스구루'],
-      text: '뱃지 모음. 천 위에 흩뿌려 찍으면 왠지 더 예뻐진다.',
-      date: '2026-12-03T21:15:00+09:00',
-      thumb: 'assets/seed-08-thumb.webp', full: 'assets/seed-08-full.webp' },
-    { id: 'seed-09', seed: true, displayId: 'joint.diary', category: 'bjd', width: 1254, height: 1254,
-      tags: ['BJD', '오비츠', '관절', '구관인형'],
-      text: '관절 라인까지 예쁘게 나온 손 클로즈업.',
-      date: '2026-12-03T13:08:00+09:00',
-      thumb: 'assets/seed-09-thumb.webp', full: 'assets/seed-09-full.webp' },
-    { id: 'seed-10', seed: true, displayId: 'megumi.room', category: 'doll', width: 1536, height: 1024,
-      tags: ['메구미후시구로', '인형', '피규어'],
-      text: '메구미 인형은 어디에 두어도 그림이 된다.',
-      date: '2026-12-02T17:37:00+09:00',
-      thumb: 'assets/seed-10-thumb.webp', full: 'assets/seed-10-full.webp' },
-    { id: 'seed-11', seed: true, displayId: 'plush.shelf', category: 'plush', width: 1536, height: 1024,
-      tags: ['솜인형', '10cm', '개조'],
-      text: '솜인형 줄 세우기. 오늘은 다섯 명 출근.',
-      date: '2026-12-01T15:50:00+09:00',
-      thumb: 'assets/seed-11-thumb.webp', full: 'assets/seed-11-full.webp' },
-    { id: 'seed-12', seed: true, displayId: 'photocard.kr', category: 'mixed', width: 1024, height: 1536,
-      tags: ['굿즈', '포토카드', '게토스구루'],
-      text: '포토카드랑 클리어파일. 빛 반사까지 그대로 담았다.',
-      date: '2026-11-30T12:12:00+09:00',
-      thumb: 'assets/seed-12-thumb.webp', full: 'assets/seed-12-full.webp' },
-    { id: 'seed-13', seed: true, displayId: 'lookup.desk', category: 'lookup', width: 1254, height: 1254,
-      tags: ['룩업', '인형', '오비츠'],
-      text: '룩업 인형은 책상 위에서 천장만 본다. 그게 귀여워서 계속 두게 된다.',
-      date: '2026-12-05T16:00:00+09:00',
-      thumb: 'assets/seed-13-thumb.webp', full: 'assets/seed-13-full.webp' },
-    { id: 'seed-14', seed: true, displayId: 'lookup.shelf', category: 'lookup', width: 1024, height: 1536,
-      tags: ['룩업', '인형', '10cm'],
-      text: '선반에 앉히니까 표정이 살아난다. 룩업은 각도가 다 한다.',
-      date: '2026-12-03T15:00:00+09:00',
-      thumb: 'assets/seed-14-thumb.webp', full: 'assets/seed-14-full.webp' },
-    { id: 'seed-15', seed: true, displayId: 'lookup.pair', category: 'lookup', width: 1536, height: 1024,
-      tags: ['룩업', '인형', '피규어'],
-      text: '룩업 두 개 나란히. 같이 두면 대화하는 것 같다.',
-      date: '2026-12-01T10:00:00+09:00',
-      thumb: 'assets/seed-15-thumb.webp', full: 'assets/seed-15-full.webp' }
-  ].map(function (post) {
-    return Object.assign({}, post, {
-      createdAt: new Date(post.date).getTime(),
-      accountId: post.accountId || post.displayId,
-      nickname: post.nickname || SEED_NICKNAMES[post.id] || post.displayId,
-      likes: Number(post.likes) || SEED_LIKES[post.id] || 0
-    });
-  });
+  /* 샘플 사진 없음 — 갤러리는 사용자가 직접 올린 사진으로만 채워집니다.
+     2026-12-08 지시: 기본 제공 샘플 사진 전체 삭제(사진 파일 포함). */
+  var SEED_POSTS = [];
 
   /* ---------------------------------------------------------------- state */
   var posts = [];
@@ -982,18 +852,8 @@
   }
 
   /* 댓글 */
-  var SEED_COMMENTS = {
-    'seed-01': [
-      { seedId: 'gojo.archive', nick: '고죠 아카이브', body: '흑장미 톤 진짜 예뻐요. 창가 빛 최고!', at: 1796605200000 },
-      { seedId: 'doll.room', nick: '돌룸', body: '드레스랑 배경이 너무 잘 어울려요.', at: 1796608800000 }
-    ],
-    'seed-02': [
-      { seedId: 'bjd.atelier', nick: '흑장미 아뜰리에', body: '개봉 컷 기대할게요!', at: 1796547600000 }
-    ],
-    'seed-09': [
-      { seedId: 'plush.sukuna', nick: '솜쿠나', body: '관절 라인 잘 나왔네요.', at: 1796461200000 }
-    ]
-  };
+  /* 샘플 사진 댓글도 함께 삭제(2026-12-08) — 빈 객체만 유지해 저장 로직은 그대로 동작합니다. */
+  var SEED_COMMENTS = {};
 
   function seedCommentsIfNeeded() {
     if (commentSeedReady) return;
@@ -1404,10 +1264,10 @@
       map[key] = {
         key: key, id: '', displayId: post.displayId || key,
         nickname: postNickname(post) || post.displayId || key,
-        avatar: post.avatar || '', intro: SEED_INTROS[key] || String(post.intro || '').slice(0, 30),
-        xHandle: (SEED_LINKS[key] && SEED_LINKS[key].xHandle) || post.xHandle || '',
-        igHandle: (SEED_LINKS[key] && SEED_LINKS[key].igHandle) || post.igHandle || '',
-        links: (SEED_LINKS[key] && SEED_LINKS[key].links) || {},
+        avatar: post.avatar || '', intro: String(post.intro || '').slice(0, 30),
+        xHandle: post.xHandle || '',
+        igHandle: post.igHandle || '',
+        links: {},
         isSeed: true, deletedAt: 0
       };
     });
@@ -1434,10 +1294,10 @@
     return {
       key: key, id: sample.userId || '', displayId: sample.displayId || key,
       nickname: postNickname(sample) || key, avatar: sample.avatar || '',
-      intro: SEED_INTROS[key] || String(sample.intro || '').slice(0, 30),
-      xHandle: (SEED_LINKS[key] && SEED_LINKS[key].xHandle) || sample.xHandle || '',
-      igHandle: (SEED_LINKS[key] && SEED_LINKS[key].igHandle) || sample.igHandle || '',
-      links: (SEED_LINKS[key] && SEED_LINKS[key].links) || {},
+      intro: String(sample.intro || '').slice(0, 30),
+      xHandle: sample.xHandle || '',
+      igHandle: sample.igHandle || '',
+      links: {},
       isSeed: !sample.userId, deletedAt: 0
     };
   }
