@@ -877,7 +877,8 @@
       height: input.height,
       thumbType: input.thumbType,
       fullType: input.fullType,
-      bytes: input.bytes || {}
+      bytes: input.bytes || {},
+      createdAt: input.createdAt || undefined
     }));
 
     return this._request('/posts', { method: 'POST', body: form }).then(function (data) {
@@ -1373,6 +1374,7 @@
                   thumbType: row.thumbType || 'image/webp',
                   fullType: row.fullType || 'image/webp',
                   bytes: row.bytes || {},
+                  createdAt: Number(row.createdAt) || undefined,
                   thumb: media.thumb,
                   full: media.full,
                   video: media.video
