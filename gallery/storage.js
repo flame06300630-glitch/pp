@@ -1444,10 +1444,13 @@
      ====================================================================== */
 
   var savedConfig = safeParse(global.localStorage.getItem(LS_CONFIG), {});
-  var config = merge(
-    { mode: 'local', r2: { endpoint: '' } },
-    merge(window.MOSAIC_CONFIG || {}, savedConfig || {})
-  );
+  var pageConfig = window.MOSAIC_CONFIG || {};
+  var config = merge({ mode: 'local', r2: { endpoint: '' } }, pageConfig);
+  // 저장된 설정은 '실서버(r2)'를 고른 경우에만 우선합니다.
+  // 예전 방문 때 local 로 저장돼 있어도 새 페이지가 r2를 지정하면 실서버로 연결됩니다.
+  if (savedConfig && (savedConfig.mode === 'r2' || (savedConfig.r2 && savedConfig.r2.endpoint))) {
+    config = merge(config, savedConfig);
+  }
   // endpoint 없이 r2로 저장돼 있으면 local로 안전하게 되돌립니다.
   if (config.mode === 'r2' && !(config.r2 && config.r2.endpoint)) config.mode = 'local';
 
