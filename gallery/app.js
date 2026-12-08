@@ -1871,6 +1871,7 @@
   var NOTICE_STORE_KEY = 'mosaic.notices.v1';
   var noticeStore = { items: [] };
   var noticeDraftId = '';
+  var noticeSynced = false;   // 서버에서 목록을 받았는지(빈 목록도 유효한 응답)
 
   function normalizeNotice(raw) {
     var item = raw && typeof raw === 'object' ? raw : {};
@@ -1897,6 +1898,7 @@
 
   function setNotices(list) {
     noticeStore.items = (Array.isArray(list) ? list : []).filter(function (n) { return n && n.id; }).map(normalizeNotice);
+    noticeSynced = true;
     saveNotices();
     renderNoticeBoard();
     renderAdminNotices();
@@ -1966,7 +1968,15 @@
     if (!noticeList) return;
     var items = sortedNotices();
     if (!items.length) {
-      /* 저장된 공지가 없으면 index.html의 정적 기본 공지를 그대로 둡니다. */
+      /* 서버·캐시에서 한 번도 받은 적이 없으면 index.html의 정적 기본 공지를 그대로 둡니다. */
+      if (!noticeSynced) return;
+      noticeList.textContent = '';
+      if (isAdminAccount(MosaicAuth.currentUser())) {
+        var empty = document.createElement('p');
+        empty.className = 'nb-empty';
+        empty.textContent = '등록된 공지가 없습니다. 위의 ＋ 새 공지로 첫 공지를 써 보세요.';
+        noticeList.appendChild(empty);
+      }
       return;
     }
     noticeList.textContent = '';

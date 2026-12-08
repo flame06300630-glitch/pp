@@ -3206,6 +3206,7 @@ body.is-best .feed-label {
 }
 .nb-admin { margin-top: 10px; }
 .nb-item-admin { display: flex; gap: 8px; margin-top: 10px; }
+.nb-empty { margin: 0; padding: 18px; border: 1px dashed var(--line-strong); font-size: calc(13px * var(--fs, 1)); color: var(--muted); text-align: center; }
 
 @media (max-width: 600px) {
   .foot-inquiry { margin-left: 4px; }
