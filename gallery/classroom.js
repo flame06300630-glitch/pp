@@ -43,15 +43,28 @@
     { id: 'coral', name: '코랄', body: '#ff7f73', cheek: '#ffd0b8', glasses: false, hair: '' },
     { id: 'sky', name: '스카이', body: '#7ec8f5', cheek: '#ffc2d8', glasses: false, hair: '' },
     { id: 'orange', name: '오렌지', body: '#ff9a3c', cheek: '#ffd0b8', glasses: false, hair: '' },
+    { id: 'gray', name: '회색', body: '#9aa0a8', cheek: '#ffa2bc', glasses: false, hair: '', eye: '#1b1b20', outline: 'rgba(255,255,255,0.5)' },
     { id: 'navy', name: '네이비', body: '#2f4a7a', cheek: '#ff9fb8', glasses: false, hair: '', eye: '#ffffff', outline: 'rgba(255,255,255,0.35)' },
     { id: 'black', name: '블랙', body: '#2b2b30', cheek: '#ff9fb8', glasses: false, hair: '', eye: '#ffffff', outline: 'rgba(255,255,255,0.35)' }
   ];
 
-  /* 꾸미기 옵션 — 얼굴(안대·안경) · 표정 · 머리 리본 */
+  /* 꾸미기 옵션 — 얼굴(안대·고죠 안대·안경) · 표정 · 머리 리본 · 두건·모자 */
   var EYE_STYLES = [
     { id: '', name: '없음' },
     { id: 'eyepatch', name: '안대' },
-    { id: 'glasses', name: '안경' }
+    { id: 'blindfold', name: '고죠 안대' },
+    { id: 'glasses', name: '안경' },
+    { id: 'glasses_white', name: '흰 안경' },
+    { id: 'glasses_red', name: '빨간 안경' }
+  ];
+  var MASKS = [
+    { id: '', name: '없음', color: '' },
+    { id: 'white', name: '흰 마스크', color: '#ffffff' },
+    { id: 'black', name: '검은 마스크', color: '#1b1b1f' }
+  ];
+  var BANGS = [
+    { id: '', name: '없음' },
+    { id: 'geto', name: '게토 앞머리' }
   ];
   var RIBBONS = [
     { id: '', name: '없음', color: '' },
@@ -60,6 +73,11 @@
     { id: 'red', name: '빨강', color: '#e5484d' },
     { id: 'pink', name: '분홍', color: '#ff8fbe' },
     { id: 'sky', name: '하늘', color: '#8fd0f7' }
+  ];
+  var HEADS = [
+    { id: '', name: '없음', color: '' },
+    { id: 'hood', name: '두건', color: '#2fb3a6' },
+    { id: 'cap', name: '모자', color: '#3f4c6b' }
   ];
   var EXPRESSIONS = [
     { id: 'default', name: '기본' },
@@ -71,6 +89,9 @@
   ];
   var EYE_IDS = EYE_STYLES.map(function (x) { return x.id; }).filter(Boolean);
   var RIBBON_IDS = RIBBONS.map(function (x) { return x.id; }).filter(Boolean);
+  var HEAD_IDS = HEADS.map(function (x) { return x.id; }).filter(Boolean);
+  var MASK_IDS = MASKS.map(function (x) { return x.id; }).filter(Boolean);
+  var BANGS_IDS = BANGS.map(function (x) { return x.id; }).filter(Boolean);
   var EXPR_IDS = EXPRESSIONS.map(function (x) { return x.id; });
 
   function cleanAccessory(raw) {
@@ -84,6 +105,12 @@
     if (EYE_IDS.indexOf(eye) !== -1) out.eye = eye;
     var ribbon = String(obj.ribbon || '').toLowerCase();
     if (RIBBON_IDS.indexOf(ribbon) !== -1) out.ribbon = ribbon;
+    var head = String(obj.head || '').toLowerCase();
+    if (HEAD_IDS.indexOf(head) !== -1) out.head = head;
+    var mask = String(obj.mask || '').toLowerCase();
+    if (MASK_IDS.indexOf(mask) !== -1) out.mask = mask;
+    var bangs = String(obj.bangs || '').toLowerCase();
+    if (BANGS_IDS.indexOf(bangs) !== -1) out.bangs = bangs;
     var expr = String(obj.expr || '').toLowerCase();
     if (expr && expr !== 'default' && EXPR_IDS.indexOf(expr) !== -1) out.expr = expr;
     return out;
@@ -619,32 +646,106 @@
       '<path d="M21 26.5 Q24 29 27 26.5" fill="none" stroke="' + eyeColor + '" stroke-width="1.8" stroke-linecap="round"/>';
   }
 
-  /* 안대 · 안경 · 머리 리본 */
+  /* 두건(머리끈) · 모자(니트캡) — 검정·네이비 몸통 위에서도 윤곽이 보이도록 진한 테두리를 둡니다. */
+  function headwearSvg(id) {
+    if (id === 'hood') {
+      return '<g stroke="#14655f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round">' +
+        '<path d="M9 23 A15 15 0 0 1 39 23 Q37 15.8 31.4 13.6 Q27.4 17.2 24 14 Q20.6 17.2 16.6 13.6 Q11 15.8 9 23 Z" fill="#2fb3a6"/>' +
+        '<circle cx="37.6" cy="17.2" r="2.3" fill="#2fb3a6"/>' +
+        '<path d="M38.6 18.6 Q41.4 20.6 42 24.4 Q39.6 23 38 21 Z" fill="#2fb3a6"/>' +
+        '<path d="M36.4 18.8 Q35.4 21.8 33.4 23.6 Q35.6 22.4 37.4 22.2 Z" fill="#2fb3a6"/>' +
+        '</g>' +
+        '<path d="M13.2 12.4 Q18.4 10.4 23.6 10.6" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.8" stroke-linecap="round"/>';
+    }
+    if (id === 'cap') {
+      return '<path d="M12 15.2 A13.2 13.2 0 0 1 36 15.2 Z" fill="#f6ecd6" stroke="#b7a98c" stroke-width="0.9" stroke-linejoin="round"/>' +
+        '<path d="M10.4 12.4 Q24 11 37.6 12.4 L37.6 15.4 Q24 16.8 10.4 15.4 Z" fill="#3f4c6b" stroke="#2b3549" stroke-width="0.9" stroke-linejoin="round"/>' +
+        '<circle cx="24" cy="6.2" r="2" fill="#e8635b" stroke="#b3443f" stroke-width="0.8"/>' +
+        '<path d="M14.6 11.3 Q18.2 10.5 21.8 10.6" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="0.7" stroke-linecap="round"/>';
+    }
+    return '';
+  }
+
+  /* 앞머리 — 게토 스구루처럼 이마 중앙에서 미간 쪽으로 떨어지는 한 가닥 */
+  function bangsSvg(id) {
+    if (id !== 'geto') return '';
+    var c = '#22222a';
+    var edge = 'rgba(255,255,255,0.22)';
+    return '<g stroke-linejoin="round" stroke-linecap="round">' +
+      '<path d="M9.8 19.6 Q9.6 7.2 24 7.2 Q38.4 7.2 38.2 19.6 Q36 13.2 31.2 11.8 Q28.4 14.8 26.2 11.4 L25.4 8.8 L22.6 11.4 Q20.4 14.8 18.6 11.8 Q13.8 13.2 9.8 19.6 Z" fill="' + c + '"/>' +
+      '<path d="M22.6 12.6 Q25.4 16.8 24.6 20.8 Q24.2 23.4 25.6 25.6 Q23 23.6 22.2 20.6 Q21.8 16.4 21.2 12.8 Z" fill="' + c + '"/>' +
+      '<path d="M31.6 11.4 Q35 16.8 33.4 22.4 Q32.4 24.6 34 25.6 Q31 24.2 31 20.4 Q31.6 15.8 29.8 11.6 Z" fill="' + c + '"/>' +
+      '<path d="M12.6 13.4 Q15 11 18.6 10.6" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
+      '<path d="M35.4 13.4 Q33 11 29.4 10.6" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
+      '<path d="M23.2 14.6 Q24.4 17.6 23.8 20.4" fill="none" stroke="' + edge + '" stroke-width="0.65"/>' +
+      '<path d="M32.6 13.2 Q33.8 17.6 32.8 21.4" fill="none" stroke="' + edge + '" stroke-width="0.65"/>' +
+      '</g>';
+  }
+
+  /* 리본 — 각지지 않은 몽글몽글한 곡선(통통한 날개 + 동그란 매듭 + 부드러운 꼬리) */
+  function ribbonSvg(color, edge) {
+    var glow = color === '#ffffff' ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.38)';
+    return '<g transform="translate(32.2,9.2)" stroke="' + edge + '" stroke-width="0.85">' +
+      '<ellipse cx="-4.4" cy="5.8" rx="2.3" ry="3.4" transform="rotate(-14 -4.4 5.8)" fill="' + color + '"/>' +
+      '<ellipse cx="4.4" cy="5.8" rx="2.3" ry="3.4" transform="rotate(14 4.4 5.8)" fill="' + color + '"/>' +
+      '<ellipse cx="-5.2" cy="0.2" rx="5.3" ry="4.1" transform="rotate(-15 -5.2 0.2)" fill="' + color + '"/>' +
+      '<ellipse cx="5.2" cy="0.2" rx="5.3" ry="4.1" transform="rotate(15 5.2 0.2)" fill="' + color + '"/>' +
+      '<ellipse cx="0" cy="1.2" rx="2.9" ry="2.7" fill="' + color + '"/>' +
+      '<ellipse cx="-6" cy="-1.1" rx="2.1" ry="1.2" fill="' + glow + '" stroke="none"/>' +
+      '<ellipse cx="6" cy="-1.1" rx="2.1" ry="1.2" fill="' + glow + '" stroke="none"/>' +
+      '<ellipse cx="-0.9" cy="0.2" rx="1.1" ry="0.7" fill="' + glow + '" stroke="none"/>' +
+      '</g>';
+  }
+
+  /* 안대 · 고죠 안대 · 안경(검정·흰·빨강) · 마스크(흙·검) · 두건 · 모자 · 머리 리본 */
   function accessorySvg(accessory) {
     var acc = cleanAccessory(accessory);
     var out = '';
+    out += bangsSvg(acc.bangs);
+    out += headwearSvg(acc.head);
     if (acc.ribbon) {
       var color = ribbonColor(acc.ribbon) || '#ff8fbe';
-      var edge = acc.ribbon === 'white' ? 'rgba(20,20,20,0.3)' : 'rgba(0,0,0,0.2)';
-      out += '<g transform="translate(32.6,9.6)" stroke="' + edge + '" stroke-width="0.7">' +
-        '<path d="M-0.6 0 L-6.4 -4.2 L-6.4 4.2 Z" fill="' + color + '"/>' +
-        '<path d="M0.6 0 L6.4 -4.2 L6.4 4.2 Z" fill="' + color + '"/>' +
-        '<circle cx="0" cy="0" r="2" fill="' + color + '"/>' +
-        '</g>';
+      var edge = acc.ribbon === 'white' ? 'rgba(20,20,20,0.35)' : 'rgba(0,0,0,0.18)';
+      out += ribbonSvg(color, edge);
     }
     if (acc.eye === 'eyepatch') {
       out += '<path d="M10.2 15.4 L36.4 11.8" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round"/>' +
         '<ellipse cx="30.4" cy="21" rx="5.8" ry="4.8" fill="#1b1b1f"/>' +
         '<ellipse cx="28.8" cy="19.6" rx="1.6" ry="1.1" fill="rgba(255,255,255,0.22)"/>';
     }
-    if (acc.eye === 'glasses') {
-      out += '<g fill="none" stroke="#1b1b1f" stroke-width="1.4">' +
+    if (acc.eye === 'blindfold') {
+      /* 고죠 사토루 스타일 — 두 눈을 가로지르는 검정 천 안대 */
+      out += '<path d="M9.4 18.2 Q24 15.4 38.6 18.2 L38.6 22.6 Q24 25.2 9.4 22.6 Z" fill="#15151b"/>' +
+        '<path d="M11 18.9 Q24 16.9 37 18.9" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="0.9" stroke-linecap="round"/>' +
+        '<path d="M11.6 22.2 Q24 24 36.4 22.2" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.8" stroke-linecap="round"/>';
+    }
+    if (acc.eye === 'glasses' || acc.eye === 'glasses_white' || acc.eye === 'glasses_red') {
+      var frame = acc.eye === 'glasses_white' ? '#ffffff' : (acc.eye === 'glasses_red' ? '#e5342f' : '#1b1b1f');
+      var rim = acc.eye === 'glasses_white' ? '<g fill="none" stroke="#9aa0a8" stroke-width="2.6">' +
+        '<rect x="11.4" y="17.8" width="10.4" height="7.2" rx="2.4"/>' +
+        '<rect x="26.2" y="17.8" width="10.4" height="7.2" rx="2.4"/>' +
+        '<line x1="21.8" y1="21" x2="26.2" y2="21"/>' +
+        '<line x1="11.4" y1="19.4" x2="8.8" y2="18.2"/>' +
+        '<line x1="36.6" y1="19.4" x2="39.2" y2="18.2"/>' +
+        '</g>' : '';
+      out += rim + '<g fill="none" stroke="' + frame + '" stroke-width="1.4">' +
         '<rect x="11.4" y="17.8" width="10.4" height="7.2" rx="2.4"/>' +
         '<rect x="26.2" y="17.8" width="10.4" height="7.2" rx="2.4"/>' +
         '<line x1="21.8" y1="21" x2="26.2" y2="21"/>' +
         '<line x1="11.4" y1="19.4" x2="8.8" y2="18.2"/>' +
         '<line x1="36.6" y1="19.4" x2="39.2" y2="18.2"/>' +
         '</g>';
+    }
+    if (acc.mask === 'white' || acc.mask === 'black') {
+      var isWhite = acc.mask === 'white';
+      var maskFill = isWhite ? '#ffffff' : '#1b1b1f';
+      var maskEdge = isWhite ? '#b9bec6' : 'rgba(255,255,255,0.26)';
+      out += '<path d="M14.8 23.6 Q24 22.4 33.2 23.6 Q33.2 30.6 24 32.2 Q14.8 30.6 14.8 23.6 Z" fill="' + maskFill + '" stroke="' + maskEdge + '" stroke-width="0.9" stroke-linejoin="round"/>' +
+        '<path d="M15.8 24.4 Q24 23.4 32.2 24.4" fill="none" stroke="' + (isWhite ? '#dcdfe4' : 'rgba(255,255,255,0.22)') + '" stroke-width="0.8" stroke-linecap="round"/>' +
+        '<path d="M16.4 25.6 Q18.4 29.4 21 30.8" fill="none" stroke="' + (isWhite ? '#e4e7eb' : 'rgba(255,255,255,0.14)') + '" stroke-width="0.7" stroke-linecap="round"/>' +
+        '<path d="M31.6 25.6 Q29.6 29.4 27 30.8" fill="none" stroke="' + (isWhite ? '#e4e7eb' : 'rgba(255,255,255,0.14)') + '" stroke-width="0.7" stroke-linecap="round"/>' +
+        '<path d="M14.9 25 L11.4 23.6" fill="none" stroke="' + maskEdge + '" stroke-width="0.8" stroke-linecap="round"/>' +
+        '<path d="M33.1 25 L36.6 23.6" fill="none" stroke="' + maskEdge + '" stroke-width="0.8" stroke-linecap="round"/>';
     }
     return out;
   }
@@ -977,7 +1078,7 @@
     return previewBody;
   }
 
-  /* 얼굴 장식(안대·안경) · 표정 · 머리 리본 */
+  /* 얼굴 장식(안대·고죠 안대·안경) · 표정 · 머리 리본 · 두건·모자 */
   function addAccessoryPicker(previewBody) {
     function repaint() {
       if (previewBody) previewBody.innerHTML = skinSvg(draftSkin || 'mint', draftAccessory);
@@ -1000,7 +1101,7 @@
         chip.dataset.accKey = key;
         chip.dataset.accVal = item.id;
         chip.setAttribute('aria-pressed', String(current === item.id));
-        if (key === 'ribbon' && item.color) {
+        if ((key === 'ribbon' || key === 'head' || key === 'mask') && item.color) {
           chip.innerHTML = '<span class="cr-chip-dot" style="background:' + item.color + '"></span>' + item.name;
         } else {
           chip.textContent = item.name;
@@ -1020,8 +1121,11 @@
       els.body.appendChild(row);
     }
     group('얼굴 장식', EYE_STYLES, 'eye');
+    group('마스크', MASKS, 'mask');
+    group('앞머리', BANGS, 'bangs');
     group('표정', EXPRESSIONS, 'expr');
     group('머리 리본', RIBBONS, 'ribbon');
+    group('두건 · 모자', HEADS, 'head');
   }
 
   function addMessageField(msgsOrValue, id) {
@@ -1124,7 +1228,7 @@
         }
       }
     ]);
-    addHint('이름표는 프로필 닉네임으로만 바뀌어요(총 3회 제한). 캐릭터 색·장식·표정·리본과 한마디, 자리 이동만 여기서 고칠 수 있어요.');
+    addHint('이름표는 프로필 닉네임으로만 바뀌어요(총 3회 제한). 캐릭터 색·장식·표정·리본·두건·모자와 한마디, 자리 이동만 여기서 고칠 수 있어요.');
   }
 
   function renderOtherSheet(index) {
@@ -1434,6 +1538,7 @@
     refreshFromServer: refreshFromServer,
     releaseUser: releaseUser,
     seatLabelOf: seatLabelOf,
+    skinSvg: skinSvg,
     openSeat: function (index) { openSheet('own', index); },
     openClassroom: function () { if (global.MosaicApp) MosaicApp.openClassroom(); },
     debug: debug,
