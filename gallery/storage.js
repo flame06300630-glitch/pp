@@ -1160,6 +1160,18 @@
     return jsonRequest(this, '/classroom', 'PATCH', { classes: classes || [] });
   };
 
+  R2Adapter.prototype.addClassroomClass = function (label) {
+    return jsonRequest(this, '/classroom/classes', 'POST', { label: label || '' });
+  };
+
+  R2Adapter.prototype.reorderClassroomClasses = function (order) {
+    return jsonRequest(this, '/classroom/classes/order', 'POST', { order: order || [] });
+  };
+
+  R2Adapter.prototype.deleteClassroomClass = function (classNo) {
+    return jsonRequest(this, '/classroom/classes/' + Number(classNo), 'DELETE');
+  };
+
   /* ======================================================================
      MosaicCloud — 서버 전용 기능의 단일 창구
      local 모드에서는 on=false 이고 모든 호출이 null로 끝납니다(앱은 기존 localStorage 경로 사용).
@@ -1191,7 +1203,10 @@
     addInquiry: function (payload) { return adapterCall('addInquiry', [payload]); },
     setInquiryStatus: function (id, status) { return adapterCall('setInquiryStatus', [id, status]); },
     classroom: function () { return adapterCall('classroom'); },
-    saveClassroom: function (classes) { return adapterCall('saveClassroom', [classes]); }
+    saveClassroom: function (classes) { return adapterCall('saveClassroom', [classes]); },
+    addClassroomClass: function (label) { return adapterCall('addClassroomClass', [label]); },
+    reorderClassroomClasses: function (order) { return adapterCall('reorderClassroomClasses', [order]); },
+    deleteClassroomClass: function (classNo) { return adapterCall('deleteClassroomClass', [classNo]); }
   };
 
   /* 로그인 세션이 서버에서 사라졌을 때(401) 앱이 로그인 상태를 정리해야 합니다. */

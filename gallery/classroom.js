@@ -43,7 +43,7 @@
     { id: 'coral', name: '코랄', body: '#ff7f73', cheek: '#ffd0b8', glasses: false, hair: '' },
     { id: 'sky', name: '스카이', body: '#7ec8f5', cheek: '#ffc2d8', glasses: false, hair: '' },
     { id: 'orange', name: '오렌지', body: '#ff9a3c', cheek: '#ffd0b8', glasses: false, hair: '' },
-    { id: 'gray', name: '회색', body: '#9aa0a8', cheek: '#ffa2bc', glasses: false, hair: '', eye: '#1b1b20', outline: 'rgba(255,255,255,0.5)' },
+    { id: 'gray', name: '회색', body: '#c3c8d0', cheek: '#ffa2bc', glasses: false, hair: '', eye: '#1b1b20', outline: 'rgba(255,255,255,0.75)' },
     { id: 'navy', name: '네이비', body: '#2f4a7a', cheek: '#ff9fb8', glasses: false, hair: '', eye: '#ffffff', outline: 'rgba(255,255,255,0.35)' },
     { id: 'black', name: '블랙', body: '#2b2b30', cheek: '#ff9fb8', glasses: false, hair: '', eye: '#ffffff', outline: 'rgba(255,255,255,0.35)' }
   ];
@@ -64,7 +64,9 @@
   ];
   var BANGS = [
     { id: '', name: '없음' },
-    { id: 'geto', name: '게토 앞머리' }
+    { id: 'geto', name: '게토 앞머리' },
+    { id: 'bowl', name: '바가지 앞머리' },
+    { id: 'kkaennip', name: '깻잎 머리' }
   ];
   var RIBBONS = [
     { id: '', name: '없음', color: '' },
@@ -491,7 +493,11 @@
   }
 
   function addClass() {
-    var number = state.classes.length + 1;
+    var number = 1;
+    state.classes.forEach(function (cls) {
+      var no = classNoOf(cls);
+      if (no >= number) number = no + 1;
+    });
     var id = 'c' + number;
     while (state.classes.some(function (cls) { return cls.id === id; })) {
       number += 1;
@@ -666,19 +672,38 @@
     return '';
   }
 
-  /* 앞머리 — 게토 스구루처럼 이마 중앙에서 미간 쪽으로 떨어지는 한 가닥 */
+  /* 앞머리 — 게토(화면 오른쪽 한 가닥뿐) · 바가지(bowl) · 깻잎(kkaennip) */
   function bangsSvg(id) {
-    if (id !== 'geto') return '';
+    if (!id) return '';
     var c = '#22222a';
     var edge = 'rgba(255,255,255,0.22)';
+    var soft = 'rgba(255,255,255,0.15)';
+    if (id === 'bowl') {
+      /* 이마를 둥글게 덮는 바가지 — 살짝 둥근 일자 컷 + 잔머리 결 */
+      return '<g stroke-linejoin="round" stroke-linecap="round">' +
+        '<path d="M9.2 19.8 Q8.9 6.4 24 6.4 Q39.1 6.4 38.8 19.8 Q37.2 15.2 33.6 16 Q29.4 17.3 24 17.4 Q18.6 17.3 14.4 16 Q10.8 15.2 9.2 19.8 Z" fill="' + c + '"/>' +
+        '<path d="M14.2 11.6 Q19 8.4 24 8.2 Q29 8.4 33.8 11.6" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
+        '<path d="M20.4 13.8 Q19.4 15 18.6 16.2" fill="none" stroke="' + soft + '" stroke-width="0.6"/>' +
+        '<path d="M27.6 13.8 Q28.6 15 29.4 16.2" fill="none" stroke="' + soft + '" stroke-width="0.6"/>' +
+        '</g>';
+    }
+    if (id === 'kkaennip') {
+      /* 한쪽 가르마에서 이마 옆으로 사선으로 내려오는 깻잎 앞머리 */
+      return '<g stroke-linejoin="round" stroke-linecap="round">' +
+        '<path d="M9.3 19.9 Q9 6.6 24 6.6 Q39 6.6 38.7 19.9 Q38.2 12.4 34.6 10.6 Q28.4 8 22 10.2 Q16.4 12.2 13.2 17.6 Q12.2 20.6 10.6 21.4 Q9.6 20.8 9.3 19.9 Z" fill="' + c + '"/>' +
+        '<path d="M22.2 10.2 Q19.6 12.8 18.2 16.6 Q20.6 13.8 22.8 12.4 Q23.4 11.2 22.2 10.2 Z" fill="' + c + '"/>' +
+        '<path d="M15.6 14.8 Q20.8 10.6 27.6 9.8" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
+        '<path d="M32.8 12.2 Q36.4 15.2 36.6 18.6" fill="none" stroke="' + soft + '" stroke-width="0.6"/>' +
+        '</g>';
+    }
+    if (id !== 'geto') return '';
+    /* 올백 머리선 + 화면 오른쪽으로 한 가닥만 떨어지는 게토 앞머리 */
     return '<g stroke-linejoin="round" stroke-linecap="round">' +
-      '<path d="M9.8 19.6 Q9.6 7.2 24 7.2 Q38.4 7.2 38.2 19.6 Q36 13.2 31.2 11.8 Q28.4 14.8 26.2 11.4 L25.4 8.8 L22.6 11.4 Q20.4 14.8 18.6 11.8 Q13.8 13.2 9.8 19.6 Z" fill="' + c + '"/>' +
-      '<path d="M22.6 12.6 Q25.4 16.8 24.6 20.8 Q24.2 23.4 25.6 25.6 Q23 23.6 22.2 20.6 Q21.8 16.4 21.2 12.8 Z" fill="' + c + '"/>' +
-      '<path d="M31.6 11.4 Q35 16.8 33.4 22.4 Q32.4 24.6 34 25.6 Q31 24.2 31 20.4 Q31.6 15.8 29.8 11.6 Z" fill="' + c + '"/>' +
-      '<path d="M12.6 13.4 Q15 11 18.6 10.6" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
-      '<path d="M35.4 13.4 Q33 11 29.4 10.6" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
-      '<path d="M23.2 14.6 Q24.4 17.6 23.8 20.4" fill="none" stroke="' + edge + '" stroke-width="0.65"/>' +
-      '<path d="M32.6 13.2 Q33.8 17.6 32.8 21.4" fill="none" stroke="' + edge + '" stroke-width="0.65"/>' +
+      '<path d="M9.8 19.6 Q9.6 7.2 24 7.2 Q38.4 7.2 38.2 19.6 Q36.2 13.8 24 12.8 Q11.8 13.8 9.8 19.6 Z" fill="' + c + '"/>' +
+      '<path d="M31.4 12.4 Q36 17 36 22.4 Q36 25.4 35.2 27.4 Q33.8 24.4 33.8 20.8 Q34 16.2 31.4 12.4 Z" fill="' + c + '"/>' +
+      '<path d="M12.6 15.4 Q15.4 12.8 19.2 12.4" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
+      '<path d="M35.2 15.6 Q33 13.2 29.6 12.6" fill="none" stroke="' + edge + '" stroke-width="0.7"/>' +
+      '<path d="M32.6 14.6 Q34.6 18.4 34.6 21.8" fill="none" stroke="' + edge + '" stroke-width="0.65"/>' +
       '</g>';
   }
 
@@ -737,15 +762,20 @@
         '</g>';
     }
     if (acc.mask === 'white' || acc.mask === 'black') {
+      /* 네모난 위생 마스크 — 각진 사각형 + 주름 3줄 + 양쪽 귀걸이 끈 */
       var isWhite = acc.mask === 'white';
       var maskFill = isWhite ? '#ffffff' : '#1b1b1f';
-      var maskEdge = isWhite ? '#b9bec6' : 'rgba(255,255,255,0.26)';
-      out += '<path d="M14.8 23.6 Q24 22.4 33.2 23.6 Q33.2 30.6 24 32.2 Q14.8 30.6 14.8 23.6 Z" fill="' + maskFill + '" stroke="' + maskEdge + '" stroke-width="0.9" stroke-linejoin="round"/>' +
-        '<path d="M15.8 24.4 Q24 23.4 32.2 24.4" fill="none" stroke="' + (isWhite ? '#dcdfe4' : 'rgba(255,255,255,0.22)') + '" stroke-width="0.8" stroke-linecap="round"/>' +
-        '<path d="M16.4 25.6 Q18.4 29.4 21 30.8" fill="none" stroke="' + (isWhite ? '#e4e7eb' : 'rgba(255,255,255,0.14)') + '" stroke-width="0.7" stroke-linecap="round"/>' +
-        '<path d="M31.6 25.6 Q29.6 29.4 27 30.8" fill="none" stroke="' + (isWhite ? '#e4e7eb' : 'rgba(255,255,255,0.14)') + '" stroke-width="0.7" stroke-linecap="round"/>' +
-        '<path d="M14.9 25 L11.4 23.6" fill="none" stroke="' + maskEdge + '" stroke-width="0.8" stroke-linecap="round"/>' +
-        '<path d="M33.1 25 L36.6 23.6" fill="none" stroke="' + maskEdge + '" stroke-width="0.8" stroke-linecap="round"/>';
+      var maskEdge = isWhite ? '#b9bec6' : 'rgba(255,255,255,0.34)';
+      var pleat = isWhite ? '#e3e6ea' : 'rgba(255,255,255,0.14)';
+      var loop = isWhite ? '#b3b9c1' : 'rgba(255,255,255,0.38)';
+      out += '<g stroke-linejoin="round" stroke-linecap="round">' +
+        '<rect x="13" y="22.4" width="22" height="9.2" rx="1.4" fill="' + maskFill + '" stroke="' + maskEdge + '" stroke-width="0.9"/>' +
+        '<path d="M13.6 25.4 H34.4" fill="none" stroke="' + pleat + '" stroke-width="0.7"/>' +
+        '<path d="M13.8 28.4 H34.2" fill="none" stroke="' + pleat + '" stroke-width="0.7"/>' +
+        '<path d="M14.4 23.1 H33.6" fill="none" stroke="' + (isWhite ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.26)') + '" stroke-width="0.6"/>' +
+        '<path d="M13 23.8 Q10.6 23 10.1 24.5 Q10.7 26.2 13 25.8" fill="none" stroke="' + loop + '" stroke-width="0.7"/>' +
+        '<path d="M35 23.8 Q37.4 23 37.9 24.5 Q37.3 26.2 35 25.8" fill="none" stroke="' + loop + '" stroke-width="0.7"/>' +
+        '</g>';
     }
     return out;
   }
@@ -841,6 +871,7 @@
     if (!state) return;
     if (els.chalkBtn) els.chalkBtn.hidden = !isAdmin();
     renderNav();
+    renderClassAdmin();
     renderStage();
     renderNote();
   }
@@ -861,19 +892,146 @@
       button.addEventListener('click', function () { switchClass(item.id); });
       els.nav.appendChild(button);
     });
-    if (isAdmin()) {
-      var add = document.createElement('button');
-      add.type = 'button';
-      add.className = 'cr-classadd';
-      add.textContent = '+ 반';
-      add.title = '관리자: 빈 반을 하나 더 만듭니다';
-      add.addEventListener('click', function () {
-        var made = addClass();
-        save();
-        switchClass(made.id);
+  }
+
+  /* 관리자(dd11dd) 전용 — 반 추가·순서 이동·삭제 컨트롤 */
+  function adminIconBtn(text, title, disabled, onClick) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = text;
+    btn.title = title;
+    btn.setAttribute('aria-label', title);
+    btn.disabled = Boolean(disabled);
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
+
+  function renderClassAdmin() {
+    var box = els.classAdmin;
+    if (!box) return;
+    var admin = isAdmin();
+    box.hidden = !admin;
+    box.textContent = '';
+    if (!admin) return;
+
+    var heading = document.createElement('span');
+    heading.className = 'cr-classadmin-label';
+    heading.textContent = '반 관리';
+    box.appendChild(heading);
+
+    state.classes.forEach(function (cls, index) {
+      var chip = document.createElement('span');
+      chip.className = 'cr-adminchip';
+      var name = document.createElement('b');
+      name.textContent = cls.label || cls.name;
+      chip.appendChild(name);
+      var count = document.createElement('i');
+      count.textContent = occupiedCount(cls) + '명';
+      chip.appendChild(count);
+      chip.appendChild(adminIconBtn('◀', '이 반을 앞으로 옮기기', index === 0, function () { moveClass(cls, -1); }));
+      chip.appendChild(adminIconBtn('▶', '이 반을 뒤로 옮기기', index === state.classes.length - 1, function () { moveClass(cls, 1); }));
+      var del = adminIconBtn('✕', '이 반 지우기', state.classes.length <= 1, function () { deleteClass(cls); });
+      del.className = 'cr-del';
+      chip.appendChild(del);
+      box.appendChild(chip);
+    });
+
+    var add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'cr-classadd';
+    add.id = 'crClassAdd';
+    add.textContent = '+ 반 추가';
+    add.title = '관리자: 새 반을 하나 만듭니다';
+    add.addEventListener('click', addAdminClass);
+    box.appendChild(add);
+  }
+
+  function adminToast(text) {
+    if (global.MosaicApp && global.MosaicApp.toast) global.MosaicApp.toast(text);
+    else if (els.note && text) els.note.textContent = text;
+  }
+
+  /* 서버 응답을 기다리지 않고 화면을 먼저 바꿀 때(순서 이동·로컬 모드) 사용합니다. */
+  function applyClassesLocally(list) {
+    if (!list || !list.length) return;
+    var keep = activeId;
+    state.classes = list;
+    if (!state.classes.some(function (cls) { return cls.id === keep; })) keep = state.classes[0].id;
+    activeId = keep;
+    cloudReady = false;
+    save();
+    cloudReady = true;
+    render();
+  }
+
+  function classIndexOf(cls) {
+    for (var i = 0; i < state.classes.length; i++) if (state.classes[i].id === cls.id) return i;
+    return -1;
+  }
+
+  function addAdminClass() {
+    if (!isAdmin()) return;
+    if (cloudOn()) {
+      global.MosaicCloud.addClassroomClass('').then(function (res) {
+        if (res && Array.isArray(res.classes)) {
+          applyServerState(res.classes);
+          var no = Number(res.classNo) || 0;
+          if (no && state.classes.some(function (cls) { return cls.id === 'c' + no; })) switchClass('c' + no);
+        }
+        adminToast('새 반을 추가했어요.');
+      }).catch(function (err) {
+        adminToast((err && err.message) || '반을 추가하지 못했어요.');
       });
-      els.nav.appendChild(add);
+      return;
     }
+    var made = addClass();
+    save();
+    switchClass(made.id);
+  }
+
+  function moveClass(cls, step) {
+    if (!isAdmin()) return;
+    var index = classIndexOf(cls);
+    var target = index + step;
+    if (index < 0 || target < 0 || target >= state.classes.length) return;
+    var list = state.classes.slice();
+    var moved = list.splice(index, 1)[0];
+    list.splice(target, 0, moved);
+    var order = list.map(classNoOf);
+    applyClassesLocally(list);
+    if (cloudOn()) {
+      global.MosaicCloud.reorderClassroomClasses(order).then(function (res) {
+        if (res && Array.isArray(res.classes)) applyServerState(res.classes);
+      }).catch(function (err) {
+        adminToast((err && err.message) || '반 순서를 저장하지 못했어요.');
+        refreshFromServer();
+      });
+    }
+  }
+
+  function deleteClass(cls) {
+    if (!isAdmin()) return;
+    if (state.classes.length <= 1) { adminToast('마지막 반은 지울 수 없어요.'); return; }
+    var count = occupiedCount(cls);
+    var name = cls.label || cls.name;
+    var question = count
+      ? name + '에 ' + count + '명이 앉아 있어요. 자리를 다른 반으로 옮기고 이 반을 지울까요?'
+      : name + '을(를) 지울까요?'; 
+    var ok = true;
+    try { ok = global.confirm(question); } catch (err) { ok = true; }
+    if (!ok) return;
+    if (cloudOn()) {
+      global.MosaicCloud.deleteClassroomClass(classNoOf(cls)).then(function (res) {
+        if (res && Array.isArray(res.classes)) applyServerState(res.classes);
+        adminToast(name + '을(를) 지웠어요.');
+      }).catch(function (err) {
+        adminToast((err && err.message) || '반을 지우지 못했어요.');
+        refreshFromServer();
+      });
+      return;
+    }
+    var list = state.classes.filter(function (item) { return item.id !== cls.id; });
+    applyClassesLocally(list);
   }
 
   function renderStage() {
@@ -1449,6 +1607,7 @@
     els.seats = $('crSeats');
     els.avatars = $('crAvatars');
     els.nav = $('crClassNav');
+    els.classAdmin = $('crClassAdmin');
     els.count = $('crSeatCount');
     els.note = $('crNote');
     els.sheet = $('crSheet');
