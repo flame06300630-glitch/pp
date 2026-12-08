@@ -807,10 +807,6 @@
       if (opts.body !== undefined) init.body = opts.body;
 
       return fetch(self.base + path, init).then(function (response) {
-        if (response.status === 401) {
-          self._storeSession(null, null);
-          throw new Error('로그인이 만료됐어요. 다시 로그인해 주세요.');
-        }
         if (response.status === 204) return null;
         return response.json().catch(function () { return null; }).then(function (data) {
           if (!response.ok) {
@@ -819,6 +815,14 @@
             if (data && data.code) {
               error.code = data.code;
               error.restoreUntil = data.restoreUntil;
+              error.suspendedUntil = data.suspendedUntil;
+            }
+            // 세션이 사라진 401 만 로그아웃 처리합니다.
+            // (로그인 실패의 401 은 bad_credentials 로 그대로 전달)
+            if (response.status === 401 && !(data && data.code && data.code !== 'unauthorized')) {
+              self._storeSession(null, null);
+              error.message = '로그인이 만료됐어요. 다시 로그인해 주세요.';
+              error.code = 'unauthorized';
             }
             throw error;
           }
