@@ -1237,6 +1237,31 @@
     }).catch(function () { return null; });
   }
 
+  /* 서버 프로필 사진이 깨졌을 때(404 등) 이 기기에 남은 예전 프로필 사진으로 되살립니다. */
+  function healLocalAvatar() {
+    var me = MosaicAuth.currentUser();
+    if (!me || !me.id || !window.MosaicMigration || !MosaicMigration.on) return Promise.resolve(null);
+    if (typeof MosaicMigration.localProfile !== 'function') return Promise.resolve(null);
+    var current = me.avatar || '';
+    function restore() {
+      return MosaicMigration.localProfile(me.id).then(function (local) {
+        if (!local || !local.avatar) return null;
+        return MosaicAuth.updateProfile({ avatar: local.avatar }).then(function () {
+          renderHeader();
+          renderMineHeader();
+          showToast('프로필 사진을 이 기기에 있던 원본으로 되살렸어요.');
+        });
+      }).catch(function () { return null; });
+    }
+    if (!current) return restore();
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () { resolve(null); };
+      img.onerror = function () { restore().then(function () { resolve(null); }, function () { resolve(null); }); };
+      img.src = current.replace(/[?&]v=\d+/, '') + (current.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now();
+    });
+  }
+
   /* 부팅 시: 아직 안 옮긴 내 사진이 이 기기에 남아 있으면 자동으로 다시 시도 */
   function maybeMigrateOnBoot() {
     if (!window.MosaicMigration || !MosaicMigration.on) return Promise.resolve(null);
@@ -5426,6 +5451,7 @@
     MosaicStore.init()
       .catch(function () { /* 저장소 초기화 실패 시에도 사진 목록은 시도 */ })
       .then(function () { return loadSettings(); })
+      .then(function () { return healLocalAvatar(); })
       .then(function () { return maybeMigrateOnBoot(); })
       .then(function () { return syncCloud(); })
       .then(loadUsersCache)

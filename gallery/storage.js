@@ -1547,6 +1547,16 @@
     get on() { return active.kind === 'r2'; },
     flagKey: LS_MIGRATED,
     summary: function (id) { return localSummary(id); },
+    /* 이 기기에 남아 있는 예전 프로필(닉네임·아바타 dataURL) — 사진 손상 시 복구용 */
+    localProfile: function (id) {
+      var direct = localUserById(id);
+      if (direct) return Promise.resolve(direct);
+      if (roleForId(normalizeId(id)) !== 'admin') return Promise.resolve(null);
+      var users = safeParse(global.localStorage.getItem(LS_USERS), []);
+      if (!Array.isArray(users) || !users.length) return Promise.resolve(null);
+      var withAvatar = users.filter(function (u) { return u && u.avatar; });
+      return Promise.resolve(withAvatar.length ? withAvatar[0] : users[0]);
+    },
     run: function (user, options) { return migrateLocal(user, options); },
     done: function () {
       try { return global.localStorage.getItem(LS_MIGRATED) === '1'; } catch (err) { return false; }
