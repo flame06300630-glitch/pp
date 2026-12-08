@@ -1939,6 +1939,21 @@ main {
 }
 .switch-copy b { display: block; font-size: 12.5px; font-weight: 700; }
 .switch-copy em { display: block; margin-top: 2px; font-style: normal; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.switch-copy .wm-who {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 0;
+  background: #0e0e0e;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+#watermarkLine.is-off { background: #f4f3f0; }
+#watermarkLine.is-off .wm-who { background: #9a978f; }
 
 .tile-badge-hidden { left: 5px; right: auto; font-size: 9px; background: rgba(0, 0, 0, 0.62); }
 .badge-hidden { border-color: #f0d5d2; color: var(--danger); }
@@ -3373,6 +3388,7 @@ body.is-best .feed-label {
 .dialog .pw-toggle { font-size: 17px; width: 66px; }
 .dialog .switch-line,
 .dialog .switch-line * { font-size: 19px; line-height: 1.5; }
+.dialog .switch-copy .wm-who { padding: 1px 8px; font-size: 15px; line-height: 1.35; }
 .dialog .btn-primary,
 .dialog .btn-ghost,
 .dialog .dlg-actions button { font-size: 21px; }

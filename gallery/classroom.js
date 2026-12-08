@@ -151,11 +151,11 @@
 
   function isAdmin() {
     try {
-      if (global.MosaicAuth) {
-        var me = global.MosaicAuth.currentUser();
-        if (me && me.role === 'admin') return true;
-      }
-      return Boolean(JSON.parse(global.localStorage.getItem(ADMIN_KEY) || 'null'));
+      if (!global.MosaicAuth) return false;
+      var me = global.MosaicAuth.currentUser();
+      // 관리자는 dd11dd 계정 하나뿐입니다. (예전 PIN 세션 키는 인정하지 않습니다)
+      return Boolean(me && me.role === 'admin' &&
+        String(me.id || '').trim().replace(/^@+/, '').toLowerCase() === 'dd11dd');
     } catch (err) { return false; }
   }
 

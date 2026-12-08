@@ -63,6 +63,17 @@
   var NICKNAME_LIMIT = 3;
   var CATEGORY_IDS = ['all', 'bjd', 'doll', 'plush', 'lookup', 'mixed', 'event'];
 
+  /* 관리자는 오직 dd11dd 계정 하나뿐입니다. 가입 순서·저장된 값과 무관하게 아이디로만 판정합니다. */
+  var ADMIN_ACCOUNT_ID = 'dd11dd';
+
+  function isAdminAccountId(raw) {
+    return String(raw || '').trim().replace(/^@+/, '').toLowerCase() === ADMIN_ACCOUNT_ID;
+  }
+
+  function roleForId(raw) {
+    return isAdminAccountId(raw) ? 'admin' : 'member';
+  }
+
   function cleanCategory(raw) {
     var value = String(raw || 'all');
     return CATEGORY_IDS.indexOf(value) !== -1 ? value : 'all';
@@ -344,7 +355,19 @@
 
   function readUsers() {
     var users = safeParse(global.localStorage.getItem(LS_USERS), []);
-    return Array.isArray(users) ? users : [];
+    if (!Array.isArray(users)) return [];
+    // 예전에 저장된 역할(첫 가입자 admin 등)을 아이디 기준으로 보정합니다.
+    var changed = false;
+    users.forEach(function (user) {
+      if (!user || typeof user !== 'object') return;
+      var want = roleForId(user.id);
+      if (user.role !== want) {
+        user.role = want;
+        changed = true;
+      }
+    });
+    if (changed) writeUsers(users);
+    return users;
   }
 
   function writeUsers(users) {
@@ -391,7 +414,7 @@
       nickname: user.displayId,
       avatar: user.avatar || '',
       intro: String(user.intro || '').slice(0, 30),
-      role: user.role === 'admin' ? 'admin' : 'member',
+      role: roleForId(user.id),
       banned: Boolean(user.banned),
       suspendedUntil: Number(user.suspendedUntil) || 0,
       xHandle: user.xHandle || '',
@@ -515,7 +538,7 @@
       var user = {
         id: id,
         displayId: nickname,
-        role: users.length === 0 ? 'admin' : 'member',
+        role: roleForId(id),
         nicknameChangesUsed: 0,
         salt: salt,
         hash: hash,
@@ -903,11 +926,18 @@
 
   R2Adapter.prototype.listUsers = function () {
     return this._request('/admin/users').then(function (data) {
-      return Array.isArray(data && data.users) ? data.users : [];
+      var list = Array.isArray(data && data.users) ? data.users : [];
+      list.forEach(function (user) {
+        if (user && typeof user === 'object') user.role = roleForId(user.id);
+      });
+      return list;
     });
   };
 
-  R2Adapter.prototype.currentUser = function () { return this.user; };
+  R2Adapter.prototype.currentUser = function () {
+    if (this.user && typeof this.user === 'object') this.user.role = roleForId(this.user.id);
+    return this.user;
+  };
 
   R2Adapter.prototype.signup = function (id, password, profile) {
     var self = this;

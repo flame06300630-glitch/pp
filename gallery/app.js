@@ -12,7 +12,7 @@
   var MAX_FULL = 1800;      // 고화질: 긴 변 최대 1800px
   var MAX_THUMB_W = 600;    // 썸네일: 가로 최대 600px
   var MAX_THUMB_LONG = 900; // (세로 사진이 지나치게 커지지 않도록 긴 변 900px)
-  var VIDEO_MAX_BYTES = 20 * 1024 * 1024; // 동영상 20MB 제한
+  var VIDEO_MAX_BYTES = 50 * 1024 * 1024; // 동영상 50MB 제한 (길이 제한 없음)
 
   function formatBytes(bytes) {
     if (!Number.isFinite(bytes)) return '-';
@@ -135,9 +135,8 @@
   /* --------------------------------------------------- site settings (admin) */
   var DEFAULT_SUGGEST_TAGS = ['고죠사토루', '게토스구루', '오비츠', '10cm', '개조', '솜인형', '룩업'];
   var NICKNAME_LIMIT = 3;
-  var ADMIN_ID = 'admin';
-  var ADMIN_PIN = '2026';
-  var LS_ADMIN_SESSION = 'mosaic.admin.session.v1';
+  var ADMIN_ACCOUNT_ID = 'dd11dd';   // 관리자는 이 계정 하나뿐입니다.
+  var LS_ADMIN_SESSION = 'mosaic.admin.session.v1';   // 예전 PIN 세션 키 — 남아 있으면 지웁니다.
 
   var settings = {
     suggestTags: DEFAULT_SUGGEST_TAGS.slice(),
@@ -213,6 +212,7 @@
   var authMode = 'login';
   var pendingUpload = false;
   var picked = null;
+  var watermarkBusy = false;
   var previewObjectUrl = null;
   var videoSession = null;
   var thumbCaptureTimer = null;
@@ -308,6 +308,9 @@
   var uploadTagList = $('#uploadTagList');
   var suggestTags = $('#suggestTags');
   var uploadHidden = $('#uploadHidden');
+  var uploadWatermark = $('#uploadWatermark');
+  var watermarkWho = $('#watermarkWho');
+  var watermarkLine = $('#watermarkLine');
   var videoPick = $('#videoPick');
   var videoSeek = $('#videoSeek');
   var vpTime = $('#vpTime');
@@ -461,6 +464,7 @@
   var adminId = $('#adminId');
   var adminPin = $('#adminPin');
   var adminError = $('#adminError');
+  var adminGoLogin = $('#adminGoLogin');
   var adminClose = $('#adminClose');
   var adminLogout = $('#adminLogout');
   var adminTagList = $('#adminTagList');
@@ -2718,7 +2722,7 @@
 
       authArea.appendChild(who);
 
-      if (user.role === 'admin') {
+      if (isAdminAccount(user)) {
         var adminBtn = document.createElement('button');
         adminBtn.type = 'button';
         adminBtn.className = 'btn-text admin-entry';
@@ -3133,6 +3137,7 @@
       return;
     }
     resetUploadForm();
+    syncWatermarkLine();
     openModal(uploadModal, pickBtn);
   }
 
@@ -3188,6 +3193,35 @@
     fileInput.value = '';
   });
 
+  function watermarkEnabled() {
+    return Boolean(uploadWatermark && uploadWatermark.checked);
+  }
+
+  function syncWatermarkLine() {
+    if (!watermarkWho) return;
+    watermarkWho.textContent = watermarkTextFor();
+    if (watermarkLine) watermarkLine.classList.toggle('is-off', !watermarkEnabled());
+  }
+
+  if (uploadWatermark) {
+    uploadWatermark.addEventListener('change', async function () {
+      syncWatermarkLine();
+      if (!picked || picked.mediaType === 'video' || !picked.file || watermarkBusy) return;
+      watermarkBusy = true;
+      uploadProgress.hidden = false;
+      try {
+        var result = await buildRenditions(picked.file, watermarkEnabled() ? watermarkTextFor() : '');
+        picked = result;
+        renderPreview(result);
+      } catch (err) {
+        showUploadError(err && err.message ? err.message : '워터마크를 다시 만들지 못했어요.');
+      } finally {
+        watermarkBusy = false;
+        uploadProgress.hidden = true;
+      }
+    });
+  }
+
   ['dragenter', 'dragover'].forEach(function (type) {
     drop.addEventListener(type, function (event) {
       event.preventDefault();
@@ -3223,7 +3257,7 @@
       return;
     }
     if (isVideo && file.size > VIDEO_MAX_BYTES) {
-      showUploadError('동영상은 20MB 이하만 올릴 수 있어요. (선택한 파일 ' + formatBytes(file.size) + ')');
+      showUploadError('동영상은 50MB 이하만 올릴 수 있어요. (선택한 파일 ' + formatBytes(file.size) + ')');
       return;
     }
     if (!isVideo && file.size > 60 * 1024 * 1024) {
@@ -3243,7 +3277,8 @@
     picked = null;
 
     try {
-      var result = isVideo ? await buildVideoRenditions(file) : await buildRenditions(file);
+      var watermarkLabel = isVideo ? '' : (watermarkEnabled() ? watermarkTextFor() : '');
+      var result = isVideo ? await buildVideoRenditions(file) : await buildRenditions(file, watermarkLabel);
       picked = result;
       renderPreview(result);
       uploadSubmit.disabled = false;
@@ -3312,7 +3347,7 @@
     });
   }
 
-  function renderRendition(source, sourceW, sourceH, targetW, targetH, quality) {
+  function renderRendition(source, sourceW, sourceH, targetW, targetH, quality, watermark) {
     var canvas = document.createElement('canvas');
     canvas.width = targetW;
     canvas.height = targetH;
@@ -3322,6 +3357,7 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(source, 0, 0, sourceW, sourceH, 0, 0, targetW, targetH);
+    if (watermark) drawWatermark(ctx, targetW, targetH, watermark);
 
     return canvasToBlob(canvas, 'image/webp', quality).then(function (blob) {
       if (blob.type === 'image/webp') {
@@ -3334,7 +3370,61 @@
     });
   }
 
-  async function buildRenditions(file) {
+  /* ------------------------------------------------- 사진 워터마크(@아이디) */
+  var WATERMARK_FONT = '"Helvetica Neue", Helvetica, Arial, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+
+  function watermarkTextFor() {
+    var me = MosaicAuth.currentUser();
+    var handle = me ? String(me.id || me.displayId || '').trim().replace(/^@+/, '') : '';
+    return handle ? '@' + handle : '@guest';
+  }
+
+  /* 우하단에 작게 — 밝은 사진·어두운 사진 모두에서 읽히도록 반투명 검정 필 + 흰 굵은 글씨 */
+  function drawWatermark(ctx, width, height, label) {
+    var text = String(label || '').trim();
+    if (!text || !width || !height) return;
+
+    var fontSize = Math.max(12, Math.round(width * 0.026));
+    var setFont = function (size) { ctx.font = '700 ' + size + 'px ' + WATERMARK_FONT; };
+    setFont(fontSize);
+
+    var maxWidth = width * 0.62;
+    var textWidth = ctx.measureText(text).width;
+    if (textWidth > maxWidth) {
+      fontSize = Math.max(11, Math.floor(fontSize * maxWidth / textWidth));
+      setFont(fontSize);
+      textWidth = ctx.measureText(text).width;
+    }
+
+    var margin = Math.max(6, Math.round(width * 0.016));
+    var padX = Math.max(4, Math.round(fontSize * 0.5));
+    var padY = Math.max(3, Math.round(fontSize * 0.34));
+    var boxW = Math.round(textWidth + padX * 2);
+    var boxH = Math.round(fontSize + padY * 2);
+    var boxX = Math.round(width - margin - boxW);
+    var boxY = Math.round(height - margin - boxH);
+
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    // 배경 필 (직각)
+    ctx.globalAlpha = 0.38;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.globalAlpha = 1;
+
+    // 흰 글씨 + 어두운 그림자
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = Math.max(2, Math.round(fontSize * 0.22));
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = Math.max(1, Math.round(fontSize * 0.05));
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(text, boxX + padX, boxY + boxH / 2 + Math.round(fontSize * 0.02));
+    ctx.restore();
+  }
+
+  async function buildRenditions(file, watermark) {
     var decoded = await decodeImage(file);
     try {
       var width = decoded.width;
@@ -3344,8 +3434,9 @@
       var thumbSize = scaledSize(width, height, MAX_THUMB_LONG, MAX_THUMB_W);
       var fullSize = scaledSize(width, height, MAX_FULL, 0);
 
-      var thumb = await renderRendition(decoded.source, width, height, thumbSize.width, thumbSize.height, 0.78);
-      var full = await renderRendition(decoded.source, width, height, fullSize.width, fullSize.height, 0.86);
+      var thumb = await renderRendition(decoded.source, width, height, thumbSize.width, thumbSize.height, 0.78, watermark);
+      var full = await renderRendition(decoded.source, width, height, fullSize.width, fullSize.height, 0.86, watermark);
+
 
       return {
         file: file,
@@ -3525,7 +3616,7 @@
     pvSave.textContent = '';
 
     if (result.mediaType === 'video') {
-      addSizeRow('동영상 원본 · 20MB 이하', formatBytes(result.file.size));
+      addSizeRow('동영상 원본 · 50MB 이하', formatBytes(result.file.size));
       var videoNote = document.createElement('span');
       videoNote.className = 'muted';
       videoNote.textContent = '피드에는 썸네일만 불러오고, 클릭할 때만 동영상을 재생해요.';
@@ -4303,13 +4394,12 @@
   var adminTagDraft = [];
 
   function hasAdminSession() {
-    var me = MosaicAuth.currentUser();
-    if (me && me.role === 'admin') return true;
-    try {
-      return Boolean(JSON.parse(window.localStorage.getItem(LS_ADMIN_SESSION) || 'null'));
-    } catch (err) {
-      return false;
-    }
+    return isAdminAccount(MosaicAuth.currentUser());
+  }
+
+  function isAdminAccount(user) {
+    return Boolean(user && user.role === 'admin' &&
+      String(user.id || '').trim().replace(/^@+/, '').toLowerCase() === ADMIN_ACCOUNT_ID);
   }
 
   function setAdminStatus(el, message, isError) {
@@ -4319,10 +4409,10 @@
 
   function openAdminLogin() {
     if (!adminPanel.hidden) closeAdminPanel();
-    adminId.value = ADMIN_ID;
+    adminId.value = '';
     adminPin.value = '';
     adminError.hidden = true;
-    openModal(adminLoginModal, adminPin);
+    openModal(adminLoginModal, adminGoLogin || adminId);
   }
 
   function leaveAdminRoute() {
@@ -4337,6 +4427,12 @@
   }
 
   function openAdminPanel() {
+    // 로그인한 dd11dd 계정만 관리자 페이지를 열 수 있습니다. (PIN 우회 없음)
+    if (!hasAdminSession()) {
+      adminAuthed = false;
+      openAdminLogin();
+      return;
+    }
     adminAuthed = true;
     closeModal(adminLoginModal);
     adminPanel.hidden = false;
@@ -4366,10 +4462,11 @@
 
   function handleAdminRoute() {
     if (window.location.hash === '#admin') {
-      if (adminAuthed || hasAdminSession()) {
+      if (hasAdminSession()) {
         adminAuthed = true;
         openAdminPanel();
       } else {
+        adminAuthed = false;
         openAdminLogin();
       }
     } else if (!adminPanel.hidden) {
@@ -4379,30 +4476,29 @@
 
   adminForm.addEventListener('submit', function (event) {
     event.preventDefault();
-    var id = adminId.value.trim();
-    var pin = adminPin.value.trim();
-    if (id !== ADMIN_ID || pin !== ADMIN_PIN) {
-      adminError.textContent = '관리자 아이디 또는 PIN이 맞지 않아요.';
-      adminError.hidden = false;
-      adminPin.select();
-      return;
-    }
-    window.localStorage.setItem(LS_ADMIN_SESSION, JSON.stringify({ at: Date.now() }));
-    adminAuthed = true;
+    // 예전 admin / PIN 2026 로그인 경로는 닫았습니다. dd11dd 계정 세션만 인정합니다.
+    adminError.textContent = '관리자 PIN 로그인은 사용하지 않아요. dd11dd 계정으로 로그인해 주세요.';
+    adminError.hidden = false;
     adminPin.value = '';
-    adminError.hidden = true;
-    openAdminPanel();
-    showToast('관리자 페이지에 들어왔어요.');
   });
+
+  if (adminGoLogin) {
+    adminGoLogin.addEventListener('click', function () {
+      closeModal(adminLoginModal);
+      openAuth('login');
+    });
+  }
 
   adminClose.addEventListener('click', leaveAdmin);
   adminLogout.addEventListener('click', function () {
-    window.localStorage.removeItem(LS_ADMIN_SESSION);
     adminAuthed = false;
     leaveAdmin();
-    showToast('관리자 로그아웃했어요.');
+    showToast('관리자 페이지에서 나왔어요.');
   });
   window.addEventListener('hashchange', handleAdminRoute);
+
+  // 예전 PIN 관리자 세션이 남아 있어도 권한이 되살아나지 않도록 시작할 때 지웁니다.
+  try { window.localStorage.removeItem(LS_ADMIN_SESSION); } catch (err) {}
 
   /* 추천 태그 편집 */
   function renderAdminTags() {
