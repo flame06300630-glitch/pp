@@ -61,7 +61,7 @@
   var LS_REMOTE_SESSION = 'mosaic.remote.session.v1';
   var LS_SETTINGS = 'mosaic.settings.v1';
   var NICKNAME_LIMIT = 3;
-  var CATEGORY_IDS = ['all', 'bjd', 'doll', 'plush', 'lookup', 'mixed', 'event'];
+  var CATEGORY_IDS = ['all', 'bjd', 'doll', 'plush', 'lookup', 'figure', 'mixed', 'event'];
 
   /* 관리자는 오직 dd11dd 계정 하나뿐입니다. 가입 순서·저장된 값과 무관하게 아이디로만 판정합니다. */
   var ADMIN_ACCOUNT_ID = 'dd11dd';
@@ -674,6 +674,27 @@
     return Promise.resolve(publicUser(target));
   };
 
+  LocalAdapter.prototype.changePassword = function (currentPassword, newPassword) {
+    var session = readLocalSession();
+    if (!session || !session.userId) return Promise.reject(new Error('로그인이 필요해요.'));
+    var users = readUsers();
+    var user = users.filter(function (u) { return u.id === session.userId; })[0];
+    if (!user) return Promise.reject(new Error('계정을 찾지 못했어요.'));
+    if (String(currentPassword || '') === String(newPassword || '')) {
+      return Promise.reject(new Error('지금 쓰는 비밀번호와 다른 값을 입력해 주세요.'));
+    }
+    return hashPassword(currentPassword, user.salt).then(function (hash) {
+      if (hash !== user.hash) throw new Error('현재 비밀번호가 맞지 않아요.');
+      var salt = randomSalt();
+      return hashPassword(newPassword, salt).then(function (nextHash) {
+        user.salt = salt;
+        user.hash = nextHash;
+        writeUsers(users);
+        return true;
+      });
+    });
+  };
+
   LocalAdapter.prototype.deleteAccount = function (password) {
     var session = readLocalSession();
     if (!session || !session.userId) return Promise.reject(new Error('로그인이 필요해요.'));
@@ -909,6 +930,14 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(patch || {})
     }).then(function (data) { return (data && data.settings) || patch || {}; });
+  };
+
+  R2Adapter.prototype.changePassword = function (currentPassword, newPassword) {
+    return this._request('/auth/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword: currentPassword, newPassword: newPassword })
+    }).then(function (data) { return Boolean(data && data.ok); });
   };
 
   R2Adapter.prototype.deleteAccount = function (password) {
@@ -1218,17 +1247,23 @@
     return null;
   }
 
-  function readLocalPosts() {
-    var merged = [];
+  function readLocalPostsDetailed() {
+    var detail = { rows: [], idb: 0, ls: 0, idbError: '' };
     return idbGetAll().then(function (rows) {
-      merged = Array.isArray(rows) ? rows.slice() : [];
-    }).catch(function () {
-      merged = [];
+      detail.rows = Array.isArray(rows) ? rows.slice() : [];
+      detail.idb = detail.rows.length;
+    }).catch(function (err) {
+      detail.idbError = (err && err.message) || 'IndexedDB를 읽지 못했어요.';
     }).then(function () {
       var lsRows = safeParse(global.localStorage.getItem(LS_POSTS), []);
-      if (Array.isArray(lsRows)) merged = merged.concat(lsRows);
-      return merged.filter(function (row) { return row && row.id; });
+      if (Array.isArray(lsRows)) { detail.ls = lsRows.length; detail.rows = detail.rows.concat(lsRows); }
+      detail.rows = detail.rows.filter(function (row) { return row && row.id; });
+      return detail;
     });
+  }
+
+  function readLocalPosts() {
+    return readLocalPostsDetailed().then(function (detail) { return detail.rows; });
   }
 
   function localPostMedia(row) {
@@ -1249,16 +1284,28 @@
     return Object.keys(patch).length ? patch : null;
   }
 
+  function localPostOwnerKey(row) {
+    return normalizeId(row && (row.userId || row.accountId));
+  }
+
   function localSummary(rawId) {
     var user = localUserById(rawId);
-    return readLocalPosts().then(function (rows) {
+    return readLocalPostsDetailed().then(function (detail) {
       var id = normalizeId(rawId);
-      var mine = rows.filter(function (row) { return normalizeId(row.userId) === id; });
+      var byUser = {};
+      detail.rows.forEach(function (row) {
+        var key = localPostOwnerKey(row) || '(아이디 없음)';
+        byUser[key] = (byUser[key] || 0) + 1;
+      });
+      var mine = detail.rows.filter(function (row) { return localPostOwnerKey(row) === id; });
       var cls = localClassroomRaw();
       var seatCount = 0;
+      var seatUserIds = [];
       if (cls && Array.isArray(cls.classes)) {
         cls.classes.forEach(function (entry) {
-          (entry.seats || []).forEach(function (seat) { if (seat && seat.userId) seatCount++; });
+          (entry.seats || []).forEach(function (seat) {
+            if (seat && seat.userId) { seatCount++; seatUserIds.push(normalizeId(seat.userId)); }
+          });
         });
       }
       var settings = localSettingsPatch();
@@ -1266,6 +1313,13 @@
         exists: Boolean(user),
         user: user,
         posts: mine.length,
+        postsTotal: detail.rows.length,
+        postsByUser: byUser,
+        rowOwners: Object.keys(byUser),
+        idbPosts: detail.idb,
+        lsPosts: detail.ls,
+        idbError: detail.idbError,
+        seatUserIds: seatUserIds,
         classroomSeats: seatCount,
         hasClassroom: Boolean(cls && Array.isArray(cls.classes) && cls.classes.length),
         hasSettings: Boolean(settings),
@@ -1274,42 +1328,112 @@
     });
   }
 
+  /* 이 브라우저에만 있는(아직 실서버에 없는) 로컬 아이디를 찾아 "내 예전 아이디"로 묶습니다.
+     관리자(dd11dd)는 예전 브라우저에서 다른 아이디로 올렸던 자기 사진·자리를
+     지금 계정으로 옮길 수 있어야 합니다. (서버에 이미 있는 다른 회원의 자료는 건드리지 않음) */
+  function buildOwnerContext(myId, admin, extraIds, serverIds) {
+    var mine = {};
+    var mapped = [];
+    mine[myId] = true;
+
+    function consider(rawId) {
+      var nid = normalizeId(rawId);
+      if (!nid || mine[nid] || serverIds[nid]) return;
+      mine[nid] = true;
+      mapped.push(nid);
+    }
+
+    if (admin) {
+      var users = safeParse(global.localStorage.getItem(LS_USERS), []);
+      (Array.isArray(users) ? users : []).forEach(function (u) { if (u && u.id) consider(u.id); });
+      (extraIds || []).forEach(consider);
+      var cls = localClassroomRaw();
+      if (cls && Array.isArray(cls.classes)) {
+        cls.classes.forEach(function (entry) {
+          (entry.seats || []).forEach(function (seat) { if (seat && seat.userId) consider(seat.userId); });
+        });
+      }
+    }
+
+    return {
+      mapped: mapped,
+      mine: function (rawId) { return Boolean(mine[normalizeId(rawId)]); },
+      /* 내 것(또는 내 예전 아이디 것)이면 내 계정으로, 서버에 있는 다른 회원이면 그대로, 아니면 null */
+      resolve: function (rawId) {
+        var nid = normalizeId(rawId);
+        if (!nid) return null;
+        if (mine[nid]) return myId;
+        return serverIds[nid] ? nid : null;
+      }
+    };
+  }
+
   /* 교실 로컬 상태 → 서버 PATCH 형식. 서버에 없는 회원의 좌석은 건너뜁니다. */
-  function migrateClassroom() {
+  function migrateClassroom(ctx) {
     var raw = localClassroomRaw();
     if (!raw || !Array.isArray(raw.classes) || !raw.classes.length) return Promise.resolve(0);
-    return MosaicCloud.users('').then(function (res) {
-      var known = {};
-      ((res && res.users) || []).forEach(function (u) { known[normalizeId(u.id)] = true; });
-      var seated = 0;
-      var payload = raw.classes.map(function (cls, index) {
-        var no = Number(String(cls.id || '').replace(/^c/, '')) || (index + 1);
-        var seats = [];
-        for (var j = 0; j < MIGRATION_SEATS; j++) {
-          var seat = (cls.seats || [])[j];
-          if (!seat || !seat.userId || !known[normalizeId(seat.userId)]) { seats.push(null); continue; }
-          var msgs = Array.isArray(seat.msgs) ? seat.msgs.slice(0, 3) : (seat.msg ? [seat.msg] : []);
-          seats.push({ userId: seat.userId, skin: seat.skin || 'mint', msgs: msgs, msg: msgs[0] || '' });
-          seated++;
-        }
-        return { classNo: no, label: cls.label || cls.name || (no + '반'), seats: seats };
-      });
-      if (!seated) return 0;
-      return MosaicCloud.saveClassroom(payload).then(function () { return seated; });
-    }).catch(function () { return 0; });
+    var seated = 0;
+    var payload = raw.classes.map(function (cls, index) {
+      var no = Number(String(cls.id || '').replace(/^c/, '')) || (index + 1);
+      var used = {};
+      var seats = [];
+      for (var j = 0; j < MIGRATION_SEATS; j++) {
+        var seat = (cls.seats || [])[j];
+        if (!seat || !seat.userId) { seats.push(null); continue; }
+        var target = ctx.resolve(seat.userId);
+        if (!target || used[target]) { seats.push(null); continue; }
+        used[target] = true;
+        var msgs = Array.isArray(seat.msgs) ? seat.msgs.slice(0, 3) : (seat.msg ? [seat.msg] : []);
+        seats.push({
+          userId: target,
+          skin: seat.skin || 'mint',
+          msgs: msgs,
+          msg: msgs[0] || '',
+          accessory: (seat.accessory && typeof seat.accessory === 'object') ? seat.accessory : {}
+        });
+        seated++;
+      }
+      return { classNo: no, label: cls.label || cls.name || (no + '반'), seats: seats };
+    });
+    if (!seated) return Promise.resolve(0);
+    return MosaicCloud.saveClassroom(payload).then(function () { return seated; }).catch(function () { return 0; });
   }
 
   function migrateLocal(user, options) {
     var opts = options || {};
-    var report = { ok: false, profile: false, posts: 0, postsSkipped: 0, postsFailed: 0, classroom: 0, settings: false, has: null };
+    var report = { ok: false, profile: false, posts: 0, postsSkipped: 0, postsFailed: 0, classroom: 0, settings: false, has: null, mappedFrom: [], firstError: '' };
     if (active.kind !== 'r2') { report.reason = 'local_mode'; return Promise.resolve(report); }
     if (!user || !user.id) { report.reason = 'no_user'; return Promise.resolve(report); }
 
     var myId = normalizeId(user.id);
     var admin = roleForId(myId) === 'admin';
 
-    return localSummary(myId).then(function (info) {
-      report.has = { posts: info.posts, classroomSeats: info.classroomSeats, hasSettings: info.hasSettings, profile: info.exists };
+    return Promise.all([
+      localSummary(myId),
+      MosaicCloud.users('').then(function (res) {
+        var ids = {};
+        ((res && res.users) || []).forEach(function (u) { if (u && u.id) ids[normalizeId(u.id)] = true; });
+        return ids;
+      }).catch(function () { return {}; })
+    ]).then(function (both) {
+      var info = both[0];
+      var serverIds = both[1];
+      /* 내 계정 + (관리자면) 이 브라우저에만 있었던 예전 아이디를 내 것으로 묶습니다. */
+      var ctx = buildOwnerContext(myId, admin, info.rowOwners, serverIds);
+      report.mappedFrom = ctx.mapped;
+      var migratable = 0;
+      Object.keys(info.postsByUser).forEach(function (key) { if (ctx.mine(key)) migratable += info.postsByUser[key]; });
+      report.has = {
+        posts: migratable,
+        postsTotal: info.postsTotal,
+        postsByUser: info.postsByUser,
+        idbPosts: info.idbPosts,
+        lsPosts: info.lsPosts,
+        idbError: info.idbError,
+        classroomSeats: info.classroomSeats,
+        hasSettings: info.hasSettings,
+        profile: info.exists
+      };
       var chain = Promise.resolve();
 
       /* 1) 프로필 */
@@ -1333,7 +1457,7 @@
       /* 2) 게시물 */
       chain = chain.then(function () {
         return readLocalPosts().then(function (rows) {
-          var mine = rows.filter(function (row) { return normalizeId(row.userId) === myId; });
+          var mine = rows.filter(function (row) { return ctx.mine(localPostOwnerKey(row)); });
           if (!mine.length) return null;
           return MosaicStore.listPosts().then(function (serverPosts) {
             var migratedIds = safeParse(global.localStorage.getItem(LS_MIGRATED_POSTS), {});
@@ -1385,7 +1509,7 @@
                   if (typeof opts.onProgress === 'function') {
                     try { opts.onProgress(report.posts, queue.length); } catch (err) { /* 무시 */ }
                   }
-                }).catch(function () { report.postsFailed++; });
+                }).catch(function (err) { report.postsFailed++; if (!report.firstError) report.firstError = (err && err.message) || '업로드 실패'; });
               });
             });
             return run.then(function () {
@@ -1404,7 +1528,7 @@
           step = MosaicStore.saveSettings(settingsPatch).then(function () { report.settings = true; }).catch(function () { /* 무시 */ });
         }
         return step.then(function () {
-          return migrateClassroom().then(function (seated) { report.classroom = seated || 0; });
+          return migrateClassroom(ctx).then(function (seated) { report.classroom = seated || 0; });
         });
       });
 
@@ -1429,6 +1553,32 @@
     },
     reset: function () {
       try { global.localStorage.removeItem(LS_MIGRATED); } catch (err) { /* 무시 */ }
+    },
+    /* 이 기기에 아직 서버로 안 올라간 내 사진이 남아 있는지 (부팅 때 자동 재시도 판단) */
+    pending: function (user) {
+      if (active.kind !== 'r2' || !user || !user.id) return Promise.resolve(false);
+      var myId = normalizeId(user.id);
+      var admin = roleForId(myId) === 'admin';
+      return readLocalPostsDetailed().then(function (detail) {
+        if (!detail.rows.length) return false;
+        var migrated = safeParse(global.localStorage.getItem(LS_MIGRATED_POSTS), {});
+        if (!migrated || typeof migrated !== 'object') migrated = {};
+        var byUser = {};
+        detail.rows.forEach(function (row) {
+          var key = localPostOwnerKey(row) || '(없음)';
+          byUser[key] = (byUser[key] || 0) + 1;
+        });
+        return MosaicCloud.users('').then(function (res) {
+          var ids = {};
+          ((res && res.users) || []).forEach(function (u) { if (u && u.id) ids[normalizeId(u.id)] = true; });
+          return ids;
+        }).catch(function () { return {}; }).then(function (serverIds) {
+          var ctx = buildOwnerContext(myId, admin, Object.keys(byUser), serverIds);
+          return detail.rows.some(function (row) {
+            return ctx.mine(localPostOwnerKey(row)) && !migrated[row.id];
+          });
+        });
+      }).catch(function () { return false; });
     },
     /* 이 아이디가 실서버에 이미 있는지 */
     onServer: function (id) {
@@ -1499,6 +1649,7 @@
     logout: function () { return active.logout(); },
     currentUser: function () { return active.currentUser(); },
     updateProfile: function (patch) { return active.updateProfile(patch); },
+    changePassword: function (currentPassword, newPassword) { return active.changePassword(currentPassword, newPassword); },
     deleteAccount: function (password) { return active.deleteAccount(password); },
     restoreAccount: function (id, password, remember) { return active.restoreAccount(id, password, remember); },
     purgeExpired: function () { return active.purgeExpired(); },

@@ -38,6 +38,7 @@
     <button type="button" class="cat-tab" data-cat="doll" aria-pressed="false">인형</button>
     <button type="button" class="cat-tab" data-cat="plush" aria-pressed="false">솜인형</button>
     <button type="button" class="cat-tab" data-cat="lookup" aria-pressed="false">룩업</button>
+    <button type="button" class="cat-tab" data-cat="figure" aria-pressed="false">피규어</button>
     <button type="button" class="cat-tab" data-cat="mixed" aria-pressed="false">혼합</button>
     <button type="button" class="cat-tab" data-cat="event" aria-pressed="false">행사</button>
     <button type="button" class="cat-tab" data-cat="classroom" aria-pressed="false">교실</button>
@@ -428,6 +429,7 @@
             <option value="doll">인형</option>
             <option value="plush">솜인형</option>
             <option value="lookup">룩업</option>
+            <option value="figure">피규어</option>
             <option value="mixed">혼합</option>
             <option value="event">행사</option>
           </select>
@@ -507,6 +509,7 @@
           <button type="button" class="chip" role="radio" aria-checked="false" data-cat="doll">인형</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-cat="plush">솜인형</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-cat="lookup">룩업</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="figure">피규어</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-cat="mixed">혼합</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-cat="event">행사</button>
         </div>
@@ -631,6 +634,7 @@
           <option value="doll">인형</option>
           <option value="plush">솜인형</option>
           <option value="lookup">룩업</option>
+          <option value="figure">피규어</option>
           <option value="mixed">혼합</option>
           <option value="event">행사</option>
         </select>
@@ -691,6 +695,28 @@
 
     <p class="form-error" id="profileError" role="alert" hidden></p>
 
+    <div class="pw-field" id="pwField">
+      <p class="pw-title">비밀번호 변경 <em>임시 비밀번호로 들어왔다면 여기서 바로 바꿀 수 있어요.</em></p>
+      <div class="field-pair">
+        <label class="field">
+          <span>현재 비밀번호</span>
+          <input id="pwCurrent" type="password" maxlength="100" autocomplete="current-password">
+        </label>
+        <label class="field">
+          <span>새 비밀번호</span>
+          <input id="pwNext" type="password" maxlength="100" autocomplete="new-password">
+        </label>
+      </div>
+      <label class="field">
+        <span>새 비밀번호 확인</span>
+        <input id="pwNext2" type="password" maxlength="100" autocomplete="new-password">
+      </label>
+      <div class="social-save-row">
+        <button type="button" class="btn-outline btn-sm" id="pwSave">비밀번호 변경</button>
+        <span class="inline-status" id="pwStatus" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
     <div class="danger-zone">
       <p>탈퇴하면 계정과 작성한 게시물이 7일간 유예된 뒤 영구 삭제됩니다.</p>
       <button type="button" class="btn-outline btn-sm btn-danger-outline" id="accountDelete">회원 탈퇴</button>
@@ -732,6 +758,7 @@
         <button type="button" class="chip" role="radio" aria-checked="false" data-cat="doll">인형</button>
         <button type="button" class="chip" role="radio" aria-checked="false" data-cat="plush">솜인형</button>
         <button type="button" class="chip" role="radio" aria-checked="false" data-cat="lookup">룩업</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-cat="figure">피규어</button>
         <button type="button" class="chip" role="radio" aria-checked="false" data-cat="mixed">혼합</button>
         <button type="button" class="chip" role="radio" aria-checked="false" data-cat="event">행사</button>
       </div>

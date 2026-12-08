@@ -122,6 +122,7 @@
     { id: 'doll', label: '인형' },
     { id: 'plush', label: '솜인형' },
     { id: 'lookup', label: '룩업' },
+    { id: 'figure', label: '피규어' },
     { id: 'mixed', label: '혼합' },
     { id: 'event', label: '행사' }
   ];
@@ -336,6 +337,11 @@
   var nickLimitText = $('#nickLimitText');
   var nickNote = $('#nickNote');
   var nickError = $('#nickError');
+  var pwCurrent = $('#pwCurrent');
+  var pwNext = $('#pwNext');
+  var pwNext2 = $('#pwNext2');
+  var pwSave = $('#pwSave');
+  var pwStatus = $('#pwStatus');
   var authNick = $('#authNick');
   var authNickField = $('#authNickField');
   var authDefaultCat = $('#authDefaultCat');
@@ -1229,6 +1235,45 @@
         ? Promise.all([refreshPosts(), syncCloud()]).then(function () { return report; })
         : report;
     }).catch(function () { return null; });
+  }
+
+  /* 부팅 시: 아직 안 옮긴 내 사진이 이 기기에 남아 있으면 자동으로 다시 시도 */
+  function maybeMigrateOnBoot() {
+    if (!window.MosaicMigration || !MosaicMigration.on) return Promise.resolve(null);
+    var me = MosaicAuth.currentUser();
+    if (!me || !me.id) return Promise.resolve(null);
+    if (!MosaicMigration.done()) return runLocalMigration();
+    return MosaicMigration.pending(me).then(function (pending) {
+      return pending ? runLocalMigration() : null;
+    }).catch(function () { return null; });
+  }
+
+  /* 이관 결과를 관리자 화면에 자세히 보여 줄 문장으로 만듭니다. */
+  function migrationReportText(info, report) {
+    var lines = [];
+    if (info) {
+      lines.push('로컬에서 찾은 사진 ' + (Number(info.postsTotal) || 0) + '장 (IndexedDB ' +
+        (Number(info.idbPosts) || 0) + ' · localStorage ' + (Number(info.lsPosts) || 0) + ')');
+      var owners = info.postsByUser ? Object.keys(info.postsByUser) : [];
+      if (owners.length) {
+        lines.push('로컬 아이디별: ' + owners.map(function (key) {
+          return key + ' ' + info.postsByUser[key] + '장';
+        }).join(', '));
+      }
+      if (info.idbError) lines.push('IndexedDB 읽기 오류: ' + info.idbError);
+      if (!info.classroomSeats) lines.push('로컬 교실 좌석 0석');
+    }
+    if (report && report.mappedFrom && report.mappedFrom.length) {
+      lines.push('예전 로컬 아이디(' + report.mappedFrom.join(', ') + ')의 사진·자리를 내 계정으로 합쳤어요.');
+    }
+    if (report) {
+      lines.push('결과: 업로드 ' + report.posts + '장 · 이미 있음 ' + report.postsSkipped + '장' +
+        (report.postsFailed ? ' · 실패 ' + report.postsFailed + '장' : '') +
+        ' / 교실 ' + report.classroom + '석 / 설정 ' + (report.settings ? '됨' : '없음') +
+        ' / 프로필 ' + (report.profile ? '반영' : '그대로'));
+      if (report.firstError) lines.push('실패 사유: ' + report.firstError);
+    }
+    return lines.join('\n');
   }
 
   /* 서버에 아직 없는 계정인데 브라우저에 예전 기록이 있으면 회원가입으로 안내 */
@@ -3160,6 +3205,10 @@
     if (profileWebsite) profileWebsite.value = links.website || '';
     if (profileDefaultCat) profileDefaultCat.value = user.defaultCategory || 'all';
     socialStatus.textContent = '';
+    if (pwCurrent) pwCurrent.value = '';
+    if (pwNext) pwNext.value = '';
+    if (pwNext2) pwNext2.value = '';
+    setPwStatus('');
     renderNicknameLimit(user);
     openModal(profileModal, nickInput.disabled ? profilePick : nickInput);
   }
@@ -3321,6 +3370,51 @@
 
   avatarPickBtn.addEventListener('click', function () { avatarInput.click(); });
   profilePick.addEventListener('click', function () { profileInput.click(); });
+
+  /* ── 비밀번호 변경 ───────────────────────────────────────────────── */
+  function setPwStatus(message, isError) {
+    if (!pwStatus) return;
+    pwStatus.textContent = message || '';
+    pwStatus.classList.toggle('is-error', Boolean(isError));
+  }
+
+  async function changePassword() {
+    var current = pwCurrent ? pwCurrent.value : '';
+    var next = pwNext ? pwNext.value : '';
+    var again = pwNext2 ? pwNext2.value : '';
+    setPwStatus('');
+    if (!current) { setPwStatus('현재 비밀번호를 입력해 주세요.', true); pwCurrent.focus(); return; }
+    if (next.length < 4) { setPwStatus('새 비밀번호는 4자 이상으로 정해 주세요.', true); pwNext.focus(); return; }
+    if (next !== again) { setPwStatus('새 비밀번호 확인이 서로 달라요.', true); pwNext2.focus(); return; }
+    if (next === current) { setPwStatus('지금 쓰는 비밀번호와 다른 값을 입력해 주세요.', true); pwNext.focus(); return; }
+    if (!window.MosaicAuth || typeof MosaicAuth.changePassword !== 'function') {
+      setPwStatus('지금은 비밀번호를 바꿀 수 없어요.', true);
+      return;
+    }
+    pwSave.disabled = true;
+    var label = pwSave.textContent;
+    pwSave.textContent = '변경 중…';
+    try {
+      await MosaicAuth.changePassword(current, next);
+      pwCurrent.value = ''; pwNext.value = ''; pwNext2.value = '';
+      setPwStatus('비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 쓰면 돼요.');
+      showToast('비밀번호를 변경했어요.');
+    } catch (err) {
+      setPwStatus((err && err.message) || '비밀번호를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+    } finally {
+      pwSave.disabled = false;
+      pwSave.textContent = label || '비밀번호 변경';
+    }
+  }
+
+  if (pwSave) pwSave.addEventListener('click', changePassword);
+  [pwCurrent, pwNext, pwNext2].forEach(function (input) {
+    if (!input) return;
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); changePassword(); }
+    });
+  });
+
   nickSave.addEventListener('click', changeNickname);
   nickInput.addEventListener('keydown', function (event) {
     if (event.key === 'Enter') {
@@ -4867,8 +4961,10 @@
       setAdminStatus(adminMigrateStatus, '예전 자료를 확인하는 중…');
       try {
         var info = await MosaicMigration.summary(me.id);
-        if (!info || (!info.posts && !info.classroomSeats && !info.hasSettings && !info.exists)) {
-          setAdminStatus(adminMigrateStatus, '이 브라우저에는 옮길 예전 자료가 없어요.');
+        if (!info || (!info.postsTotal && !info.classroomSeats && !info.hasSettings && !info.exists)) {
+          setAdminStatus(adminMigrateStatus,
+            '이 브라우저에는 옮길 예전 자료가 없어요. (IndexedDB 0장 · localStorage 0장' +
+            (info && info.idbError ? ' · IndexedDB 오류: ' + info.idbError : '') + ')');
           return;
         }
         try { window.localStorage.removeItem(MosaicMigration.flagKey); } catch (err) { /* 무시 */ }
@@ -4882,10 +4978,7 @@
           setAdminStatus(adminMigrateStatus, '이관하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
           return;
         }
-        setAdminStatus(adminMigrateStatus,
-          '사진 ' + report.posts + '장 · 교실 ' + report.classroom + '석 · 설정 ' +
-          (report.settings ? '됨' : '없음') + ' · 프로필 ' + (report.profile ? '반영' : '그대로') +
-          (report.postsSkipped ? ' (이미 있던 사진 ' + report.postsSkipped + '장)' : ''));
+        setAdminStatus(adminMigrateStatus, migrationReportText(info, report), report.postsFailed > 0);
         await refreshPosts();
         await syncCloud();
         await loadUsersCache();
@@ -5333,7 +5426,7 @@
     MosaicStore.init()
       .catch(function () { /* 저장소 초기화 실패 시에도 사진 목록은 시도 */ })
       .then(function () { return loadSettings(); })
-      .then(function () { return (MosaicAuth.currentUser() && window.MosaicMigration && MosaicMigration.on && !MosaicMigration.done()) ? runLocalMigration() : null; })
+      .then(function () { return maybeMigrateOnBoot(); })
       .then(function () { return syncCloud(); })
       .then(loadUsersCache)
       .then(function () { renderSuggestTags(); })

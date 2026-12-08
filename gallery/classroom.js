@@ -40,8 +40,59 @@
     { id: 'gold', name: '골드', body: '#f7c948', cheek: '#ff9070', glasses: false, hair: '' },
     { id: 'violet', name: '라일락', body: '#b592f7', cheek: '#ffa6c9', glasses: false, hair: '' },
     { id: 'blue', name: '블루', body: '#60a8ff', cheek: '#ffb0c8', glasses: false, hair: '' },
-    { id: 'coral', name: '코랄', body: '#ff7f73', cheek: '#ffd0b8', glasses: false, hair: '' }
+    { id: 'coral', name: '코랄', body: '#ff7f73', cheek: '#ffd0b8', glasses: false, hair: '' },
+    { id: 'sky', name: '스카이', body: '#7ec8f5', cheek: '#ffc2d8', glasses: false, hair: '' },
+    { id: 'orange', name: '오렌지', body: '#ff9a3c', cheek: '#ffd0b8', glasses: false, hair: '' },
+    { id: 'navy', name: '네이비', body: '#2f4a7a', cheek: '#ff9fb8', glasses: false, hair: '', eye: '#ffffff', outline: 'rgba(255,255,255,0.35)' },
+    { id: 'black', name: '블랙', body: '#2b2b30', cheek: '#ff9fb8', glasses: false, hair: '', eye: '#ffffff', outline: 'rgba(255,255,255,0.35)' }
   ];
+
+  /* 꾸미기 옵션 — 얼굴(안대·안경) · 표정 · 머리 리본 */
+  var EYE_STYLES = [
+    { id: '', name: '없음' },
+    { id: 'eyepatch', name: '안대' },
+    { id: 'glasses', name: '안경' }
+  ];
+  var RIBBONS = [
+    { id: '', name: '없음', color: '' },
+    { id: 'white', name: '흰색', color: '#ffffff' },
+    { id: 'black', name: '검정', color: '#1b1b1f' },
+    { id: 'red', name: '빨강', color: '#e5484d' },
+    { id: 'pink', name: '분홍', color: '#ff8fbe' },
+    { id: 'sky', name: '하늘', color: '#8fd0f7' }
+  ];
+  var EXPRESSIONS = [
+    { id: 'default', name: '기본' },
+    { id: 'smile', name: '활짝' },
+    { id: 'wink', name: '윙크' },
+    { id: 'sparkle', name: '반짝' },
+    { id: 'playful', name: '메롱' },
+    { id: 'cool', name: '시크' }
+  ];
+  var EYE_IDS = EYE_STYLES.map(function (x) { return x.id; }).filter(Boolean);
+  var RIBBON_IDS = RIBBONS.map(function (x) { return x.id; }).filter(Boolean);
+  var EXPR_IDS = EXPRESSIONS.map(function (x) { return x.id; });
+
+  function cleanAccessory(raw) {
+    var obj = raw;
+    if (typeof raw === 'string') {
+      try { obj = raw ? JSON.parse(raw) : {}; } catch (err) { obj = {}; }
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) obj = {};
+    var out = {};
+    var eye = String(obj.eye || '').toLowerCase();
+    if (EYE_IDS.indexOf(eye) !== -1) out.eye = eye;
+    var ribbon = String(obj.ribbon || '').toLowerCase();
+    if (RIBBON_IDS.indexOf(ribbon) !== -1) out.ribbon = ribbon;
+    var expr = String(obj.expr || '').toLowerCase();
+    if (expr && expr !== 'default' && EXPR_IDS.indexOf(expr) !== -1) out.expr = expr;
+    return out;
+  }
+
+  function ribbonColor(id) {
+    for (var i = 0; i < RIBBONS.length; i++) if (RIBBONS[i].id === id) return RIBBONS[i].color;
+    return '';
+  }
 
   var TEACHERS = {
     gojo: {
@@ -104,6 +155,7 @@
   var sheetMode = null;
   var sheetSeat = null;
   var draftSkin = null;
+  var draftAccessory = {};
   var chatTimer = null;
   var teacherTimer = null;
   var els = {};
@@ -203,6 +255,7 @@
     }
     seat.msgs = list;
     seat.msg = list[0] || '';
+    seat.accessory = cleanAccessory(raw.accessory);
     seat.at = Number(raw.at) || 0;
     return seat;
   }
@@ -309,7 +362,7 @@
         label: cls.label || cls.name,
         seats: cls.seats.map(function (seat) {
           if (!seat || !seat.userId) return null;
-          return { userId: seat.userId, skin: seat.skin, msgs: seatMsgs(seat), msg: seat.msg || '' };
+          return { userId: seat.userId, skin: seat.skin, msgs: seatMsgs(seat), msg: seat.msg || '', accessory: seat.accessory || {} };
         })
       };
     }).filter(function (entry) { return entry.classNo > 0; });
@@ -339,7 +392,7 @@
         if (!seat || !seat.userId) continue;
         seats[i] = cleanSeat({
           userId: seat.userId, nick: seat.nick, skin: seat.skin,
-          msgs: seat.msgs, msg: seat.msg, at: seat.at
+          msgs: seat.msgs, msg: seat.msg, accessory: seat.accessory, at: seat.at
         });
       }
       var label = String(entry.label || (no + '반')).slice(0, 16);
@@ -454,6 +507,7 @@
       nick: user.displayId,
       skin: skinFor(user.id),
       msg: '',
+      accessory: {},
       at: Date.now()
     };
     pick.cls.seats[pick.index] = seat;
@@ -508,6 +562,7 @@
     if (!user || !cls || cls.seats[index]) return false;
     var existing = findUserSeat(user.id);
     var skin = existing ? existing.seat.skin : skinFor(user.id);
+    var accessory = existing ? cleanAccessory(existing.seat.accessory) : {};
     var msgs = existing ? seatMsgs(existing.seat) : [];
     var msg = msgs[0] || '';
     removeUserEverywhere(user.id);
@@ -517,6 +572,7 @@
       skin: skin,
       msgs: msgs,
       msg: msg,
+      accessory: accessory,
       at: Date.now()
     };
     activeId = cls.id;
@@ -525,10 +581,81 @@
   }
 
   /* ------------------------------------------------------------------- svg */
-  function skinSvg(skinId) {
+  /* 표정별 눈·입 */
+  function memberFace(eyeColor, expr) {
+    var glint = '<circle cx="17.8" cy="20" r="0.9" fill="#ffffff"/><circle cx="31.8" cy="20" r="0.9" fill="#ffffff"/>';
+    if (expr === 'smile') {
+      return '<path d="M13.6 21.8 Q17 17.6 20.4 21.8" fill="none" stroke="' + eyeColor + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M27.6 21.8 Q31 17.6 34.4 21.8" fill="none" stroke="' + eyeColor + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M19.4 25.4 Q24 30.6 28.6 25.4 Z" fill="' + eyeColor + '"/>';
+    }
+    if (expr === 'wink') {
+      return '<circle cx="17" cy="21" r="2.6" fill="' + eyeColor + '"/><circle cx="17.8" cy="20" r="0.9" fill="#ffffff"/>' +
+        '<path d="M27.4 21.6 Q31 17.4 34.6 21.6" fill="none" stroke="' + eyeColor + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M21 26.2 Q24 29 27 26.2" fill="none" stroke="' + eyeColor + '" stroke-width="1.8" stroke-linecap="round"/>';
+    }
+    if (expr === 'sparkle') {
+      function star(cx, cy) {
+        return '<path d="M' + cx + ' ' + (cy - 4.3) + ' L' + (cx + 1.5) + ' ' + (cy - 1.5) + ' L' + (cx + 4.3) + ' ' + cy +
+          ' L' + (cx + 1.5) + ' ' + (cy + 1.5) + ' L' + cx + ' ' + (cy + 4.3) + ' L' + (cx - 1.5) + ' ' + (cy + 1.5) +
+          ' L' + (cx - 4.3) + ' ' + cy + ' L' + (cx - 1.5) + ' ' + (cy - 1.5) + ' Z" fill="' + eyeColor + '"/>';
+      }
+      return star(17, 21) + star(31, 21) +
+        '<path d="M20 26 Q24 30 28 26" fill="none" stroke="' + eyeColor + '" stroke-width="1.8" stroke-linecap="round"/>';
+    }
+    if (expr === 'playful') {
+      return '<circle cx="17" cy="21" r="2.6" fill="' + eyeColor + '"/>' +
+        '<circle cx="31" cy="21" r="2.6" fill="' + eyeColor + '"/>' + glint +
+        '<path d="M19.6 25.4 Q24 30.2 28.4 25.4 Z" fill="#ef7f92"/>' +
+        '<path d="M22.4 28.2 Q24 31.8 25.6 28.2 Z" fill="#ff9fb0"/>';
+    }
+    if (expr === 'cool') {
+      return '<rect x="14" y="19.6" width="6" height="2.4" rx="1.2" fill="' + eyeColor + '"/>' +
+        '<rect x="28" y="19.6" width="6" height="2.4" rx="1.2" fill="' + eyeColor + '"/>' +
+        '<path d="M21 27.4 Q24 27 27 27.4" fill="none" stroke="' + eyeColor + '" stroke-width="1.8" stroke-linecap="round"/>';
+    }
+    return '<circle cx="17" cy="21" r="2.6" fill="' + eyeColor + '"/>' +
+      '<circle cx="31" cy="21" r="2.6" fill="' + eyeColor + '"/>' + glint +
+      '<path d="M21 26.5 Q24 29 27 26.5" fill="none" stroke="' + eyeColor + '" stroke-width="1.8" stroke-linecap="round"/>';
+  }
+
+  /* 안대 · 안경 · 머리 리본 */
+  function accessorySvg(accessory) {
+    var acc = cleanAccessory(accessory);
+    var out = '';
+    if (acc.ribbon) {
+      var color = ribbonColor(acc.ribbon) || '#ff8fbe';
+      var edge = acc.ribbon === 'white' ? 'rgba(20,20,20,0.3)' : 'rgba(0,0,0,0.2)';
+      out += '<g transform="translate(32.6,9.6)" stroke="' + edge + '" stroke-width="0.7">' +
+        '<path d="M-0.6 0 L-6.4 -4.2 L-6.4 4.2 Z" fill="' + color + '"/>' +
+        '<path d="M0.6 0 L6.4 -4.2 L6.4 4.2 Z" fill="' + color + '"/>' +
+        '<circle cx="0" cy="0" r="2" fill="' + color + '"/>' +
+        '</g>';
+    }
+    if (acc.eye === 'eyepatch') {
+      out += '<path d="M10.2 15.4 L36.4 11.8" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<ellipse cx="30.4" cy="21" rx="5.8" ry="4.8" fill="#1b1b1f"/>' +
+        '<ellipse cx="28.8" cy="19.6" rx="1.6" ry="1.1" fill="rgba(255,255,255,0.22)"/>';
+    }
+    if (acc.eye === 'glasses') {
+      out += '<g fill="none" stroke="#1b1b1f" stroke-width="1.4">' +
+        '<rect x="11.4" y="17.8" width="10.4" height="7.2" rx="2.4"/>' +
+        '<rect x="26.2" y="17.8" width="10.4" height="7.2" rx="2.4"/>' +
+        '<line x1="21.8" y1="21" x2="26.2" y2="21"/>' +
+        '<line x1="11.4" y1="19.4" x2="8.8" y2="18.2"/>' +
+        '<line x1="36.6" y1="19.4" x2="39.2" y2="18.2"/>' +
+        '</g>';
+    }
+    return out;
+  }
+
+  function skinSvg(skinId, accessory) {
     var skin = TEACHERS[skinId] || skinById(skinId);
+    var acc = cleanAccessory(accessory);
     var isGeto = skinId === 'geto';
     var isShoko = skinId === 'shoko';
+    /* 네이비·블랙처럼 진한 몸통은 눈·입을 밝게 그립니다. */
+    var eyeColor = skin.eye || '#1e1b18';
 
     var backHair = isShoko
       ? '<path d="M8 14 Q6 32 9 43 L39 43 Q42 32 40 14 Q36 5 24 6 Q12 5 8 14 Z" fill="#6b3e2e"/>'
@@ -563,10 +690,7 @@
             '<line x1="27.5" y1="20.5" x2="34.5" y2="20.5" stroke="#1e1b18" stroke-width="1.4" stroke-linecap="round"/>' +
             '<circle cx="17.6" cy="21.4" r="0.65" fill="#ffffff"/>' +
             '<circle cx="31.6" cy="21.4" r="0.65" fill="#ffffff"/>'
-          : '<circle cx="17" cy="21" r="2.6" fill="#1e1b18"/>' +
-            '<circle cx="31" cy="21" r="2.6" fill="#1e1b18"/>' +
-            '<circle cx="17.8" cy="20" r="0.9" fill="#ffffff"/>' +
-            '<circle cx="31.8" cy="20" r="0.9" fill="#ffffff"/>'));
+          : memberFace(eyeColor, acc.expr || 'default')));
 
     var hair = '';
     if (isGeto) {
@@ -590,8 +714,8 @@
       /* 오른쪽 눈(화면 왼쪽 눈) 밑 눈물점 + 나른한 입 */
       faceExtra = '<circle cx="15.5" cy="24.5" r="1" fill="#2b211c"/>' +
         '<path d="M21 27.5 Q24 26.8 27 27.5" fill="none" stroke="#1e1b18" stroke-width="1.6" stroke-linecap="round"/>';
-    } else {
-      faceExtra = '<path d="M21 26.5 Q24 29 27 26.5" fill="none" stroke="#1e1b18" stroke-width="1.8" stroke-linecap="round"/>';
+    } else if (TEACHERS[skinId]) {
+      faceExtra = '<path d="M21 26.5 Q24 29 27 26.5" fill="none" stroke="' + eyeColor + '" stroke-width="1.8" stroke-linecap="round"/>';
     }
 
     var gradientId = 'crg_' + skin.id;
@@ -601,12 +725,13 @@
       '<stop offset="100%" stop-color="' + skin.body + '" stop-opacity="0"/>' +
       '</radialGradient></defs>' +
       backHair +
-      '<rect x="9" y="8" width="30" height="33" rx="15" fill="' + skin.body + '" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>' +
+      '<rect x="9" y="8" width="30" height="33" rx="15" fill="' + skin.body + '" stroke="' + (skin.outline || 'rgba(255,255,255,0.4)') + '" stroke-width="1.2"/>' +
       '<rect x="9" y="8" width="30" height="33" rx="15" fill="url(#' + gradientId + ')"/>' +
       outfit + hair + glasses +
       '<ellipse cx="13" cy="25.5" rx="2.8" ry="1.6" fill="' + skin.cheek + '" opacity="0.75"/>' +
       '<ellipse cx="35" cy="25.5" rx="2.8" ry="1.6" fill="' + skin.cheek + '" opacity="0.75"/>' +
       faceExtra +
+      (TEACHERS[skinId] ? '' : accessorySvg(acc)) +
       '</svg>';
   }
 
@@ -697,7 +822,7 @@
 
     var body = document.createElement('span');
     body.className = 'cr-avatar-body';
-    body.innerHTML = skinSvg(seat.skin);
+    body.innerHTML = skinSvg(seat.skin, seat.accessory);
 
     var nick = document.createElement('span');
     nick.className = 'cr-nick';
@@ -807,10 +932,11 @@
     els.body.appendChild(quote);
   }
 
-  function addSkinPicker(selected) {
+  function addSkinPicker(selected, accessory) {
+    draftAccessory = cleanAccessory(accessory);
     var label = document.createElement('p');
     label.className = 'cr-sh-label';
-    label.textContent = '캐릭터';
+    label.textContent = '캐릭터 색';
     els.body.appendChild(label);
 
     var preview = document.createElement('div');
@@ -819,7 +945,7 @@
     previewBody.className = 'cr-avatar-body';
     previewBody.style.width = '64px';
     previewBody.style.height = '64px';
-    previewBody.innerHTML = skinSvg(selected);
+    previewBody.innerHTML = skinSvg(selected, draftAccessory);
     preview.appendChild(previewBody);
     els.body.appendChild(preview);
 
@@ -834,7 +960,7 @@
       chip.dataset.skin = skin.id;
       chip.setAttribute('role', 'radio');
       chip.setAttribute('aria-checked', String(skin.id === selected));
-      chip.innerHTML = skinSvg(skin.id) + '<span>' + skin.name + '</span>';
+      chip.innerHTML = skinSvg(skin.id, draftAccessory) + '<span>' + skin.name + '</span>';
       chip.addEventListener('click', function () {
         draftSkin = skin.id;
         Array.prototype.forEach.call(grid.children, function (child) {
@@ -842,12 +968,60 @@
           child.classList.toggle('is-on', on);
           child.setAttribute('aria-checked', String(on));
         });
-        previewBody.innerHTML = skinSvg(skin.id);
+        previewBody.innerHTML = skinSvg(skin.id, draftAccessory);
       });
       grid.appendChild(chip);
     });
     els.body.appendChild(grid);
     draftSkin = selected;
+    return previewBody;
+  }
+
+  /* 얼굴 장식(안대·안경) · 표정 · 머리 리본 */
+  function addAccessoryPicker(previewBody) {
+    function repaint() {
+      if (previewBody) previewBody.innerHTML = skinSvg(draftSkin || 'mint', draftAccessory);
+    }
+    function group(title, items, key) {
+      var label = document.createElement('p');
+      label.className = 'cr-sh-label';
+      label.textContent = title;
+      els.body.appendChild(label);
+
+      var row = document.createElement('div');
+      row.className = 'cr-chips';
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', title);
+      items.forEach(function (item) {
+        var current = key === 'expr' ? (draftAccessory.expr || 'default') : (draftAccessory[key] || '');
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'cr-chip' + (current === item.id ? ' is-on' : '');
+        chip.dataset.accKey = key;
+        chip.dataset.accVal = item.id;
+        chip.setAttribute('aria-pressed', String(current === item.id));
+        if (key === 'ribbon' && item.color) {
+          chip.innerHTML = '<span class="cr-chip-dot" style="background:' + item.color + '"></span>' + item.name;
+        } else {
+          chip.textContent = item.name;
+        }
+        chip.addEventListener('click', function () {
+          if (item.id && item.id !== 'default') draftAccessory[key] = item.id;
+          else delete draftAccessory[key];
+          Array.prototype.forEach.call(row.children, function (child) {
+            var on = child.dataset.accVal === item.id;
+            child.classList.toggle('is-on', on);
+            child.setAttribute('aria-pressed', String(on));
+          });
+          repaint();
+        });
+        row.appendChild(chip);
+      });
+      els.body.appendChild(row);
+    }
+    group('얼굴 장식', EYE_STYLES, 'eye');
+    group('표정', EXPRESSIONS, 'expr');
+    group('머리 리본', RIBBONS, 'ribbon');
   }
 
   function addMessageField(msgsOrValue, id) {
@@ -913,7 +1087,8 @@
     bodyStart('MY SEAT', '내 자리 · ' + cls.name + ' ' + (index + 1) + '번',
       '@' + me.id + ' · 이름표는 계정 닉네임(' + me.displayId + ')으로 고정돼요.');
     addMessage(pickSeatMsg(seat));
-    addSkinPicker(seat.skin);
+    var previewBody = addSkinPicker(seat.skin, seat.accessory);
+    addAccessoryPicker(previewBody);
     var msgField = addMessageField(seatMsgs(seat), 'crMsgInput');
 
     addActions([
@@ -922,6 +1097,7 @@
           var live = currentClass().seats[index];
           if (!live || live.userId !== me.id) { closeSheet(); return; }
           live.skin = draftSkin || live.skin;
+          live.accessory = cleanAccessory(draftAccessory);
           var nextMsgs = msgField.getValues();
           live.msgs = nextMsgs;
           live.msg = nextMsgs[0] || '';
@@ -948,7 +1124,7 @@
         }
       }
     ]);
-    addHint('이름표는 프로필 닉네임으로만 바뀌어요(총 3회 제한). 캐릭터와 한마디, 자리 이동만 여기서 고칠 수 있어요.');
+    addHint('이름표는 프로필 닉네임으로만 바뀌어요(총 3회 제한). 캐릭터 색·장식·표정·리본과 한마디, 자리 이동만 여기서 고칠 수 있어요.');
   }
 
   function renderOtherSheet(index) {
@@ -976,7 +1152,8 @@
       return;
     }
 
-    addSkinPicker(seat.skin);
+    var previewBody = addSkinPicker(seat.skin, seat.accessory);
+    addAccessoryPicker(previewBody);
     var msgField = addMessageField(seatMsgs(seat), 'crAdminMsgInput');
     addActions([
       {
@@ -990,6 +1167,7 @@
           var live = currentClass().seats[index];
           if (!live) { closeSheet(); return; }
           live.skin = draftSkin || live.skin;
+          live.accessory = cleanAccessory(draftAccessory);
           var nextMsgs = msgField.getValues();
           live.msgs = nextMsgs;
           live.msg = nextMsgs[0] || '';

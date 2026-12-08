@@ -15,8 +15,9 @@
   --danger: #b42318;
   --gap: 0px;
   --header-h: 100px;
-  --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
-          "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* 고딕(Pretendard·맑은 고딕 등) 대신 대표님이 지정한 강원교육 서체를 기본으로 씁니다. */
+  --font: "GangwonEduSaeeum", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-head: "GangwonEduHyuneok", "GangwonEduSaeeum", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -40,6 +41,8 @@ body {
 body.locked { overflow: hidden; }
 
 button { font: inherit; color: inherit; }
+/* 입력칸·선택칸도 고딕으로 떨어지지 않게 본문 서체를 그대로 물려받습니다. */
+input, select, textarea { font-family: inherit; }
 a { color: inherit; }
 img { border-radius: 0; max-width: 100%; }
 [hidden] { display: none !important; }
@@ -1480,7 +1483,7 @@ main {
   gap: 10px;
   margin-top: 14px;
 }
-.admin-status { margin-right: auto; font-size: 12px; line-height: 1.5; color: var(--muted-dark); }
+.admin-status { margin-right: auto; font-size: 12px; line-height: 1.5; color: var(--muted-dark); white-space: pre-line; }
 .admin-status.is-error { color: var(--danger); }
 .admin-empty { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 
@@ -1722,7 +1725,6 @@ main {
 }
 .mine-copy { min-width: 0; }
 .mine-name { margin: 0 0 4px; font-size: 16px; line-height: 1.3; }
-.mine-name strong { font-weight: 700; }
 .mine-account { font-size: 12px; color: var(--muted); }
 .mine-meta { margin: 0; font-size: 12px; color: var(--muted-dark); }
 .mine-meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -1870,6 +1872,13 @@ main {
 .social-field { margin: 4px 0 14px; }
 .social-save-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .inline-status { font-size: 12px; color: var(--muted-dark); }
+.inline-status.is-error { color: var(--danger); }
+
+/* 비밀번호 변경 */
+.pw-field { margin: 18px 0 4px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pw-title { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+.pw-title em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--muted); }
+.pw-field .field { margin-bottom: 8px; }
 
 /* ───────────────────────────── 회원 탈퇴 ───────────────────────────── */
 
@@ -2523,6 +2532,38 @@ body.is-best .feed-label {
   color: var(--ink);
   font-weight: 700;
 }
+/* 꾸미기 옵션 칩 (얼굴·표정·리본) */
+.cr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: #fff;
+  font-size: 12px;
+  color: var(--muted-dark);
+  cursor: pointer;
+}
+.cr-chip:hover { border-color: var(--ink); color: var(--ink); }
+.cr-chip.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+.cr-chip-dot {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
 .cr-sh-input {
   width: 100%;
   padding: 9px 10px;
@@ -3080,7 +3121,7 @@ body.is-best .feed-label {
   border-radius: 0;
   background: #fff;
   color: var(--muted-dark);
-  font-size: 11px;
+  font-size: 11px;  /* 데스크톱은 아래 @media(min-width:721px)에서 40% 확대 */
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -3092,6 +3133,13 @@ body.is-best .feed-label {
   align-items: center;
   gap: 10px;
   margin-left: auto;
+}
+/* 데스크톱·홈 버전: 내 갤러리 우측 액션(전체·사진·영상 / 공유 / 전체 다운로드 / 프로필 수정 / 전체 갤러리)
+   글씨를 기존(11·12·13px)보다 40% 키워 15.5·17·18px로 보여 줍니다. */
+@media (min-width: 721px) {
+  .mine-actions .media-filter button { height: 42px; padding: 0 14px; font-size: 15.5px; }
+  .mine-actions .btn-sm { height: 47px; padding: 0 20px; font-size: 17px; }
+  .mine-actions .btn-text { font-size: 18px; padding: 8px 4px; }
 }
 @media (max-width: 600px) {
   .mine-actions { width: 100%; margin-left: 0; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
