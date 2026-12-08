@@ -1184,6 +1184,15 @@
     render();
     startLoops();
     syncUsers();
+    /* 칠판을 누르면 반 이름(칠판 문구)을 고칩니다 — 관리자(dd11dd)만 바꿀 수 있어요. */
+    if (els.chalk) {
+      els.chalk.style.cursor = 'pointer';
+      els.chalk.setAttribute('title', '칠판을 누르면 반 이름을 고칠 수 있어요 (관리자)');
+      els.chalk.addEventListener('click', function () {
+        if (!isAdmin()) return;
+        openSheet('chalk');
+      });
+    }
   }
 
   function enter() {
