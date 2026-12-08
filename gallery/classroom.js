@@ -613,6 +613,7 @@
   /* ------------------------------------------------------------------ render */
   function render() {
     if (!state) return;
+    if (els.chalkBtn) els.chalkBtn.hidden = !isAdmin();
     renderNav();
     renderStage();
     renderNote();
@@ -1173,6 +1174,7 @@
     els.body = $('crSheetBody');
     els.mySeatBtn = $('crMySeatBtn');
     els.chatBtn = $('crChatBtn');
+    els.chalkBtn = $('crChalkBtn');
     return Boolean(els.view && els.stage && els.seats && els.avatars);
   }
 
@@ -1184,10 +1186,14 @@
     render();
     startLoops();
     syncUsers();
-    /* 칠판을 누르면 반 이름(칠판 문구)을 고칩니다 — 관리자(dd11dd)만 바꿀 수 있어요. */
+    /* 칠판 문구(반 이름)는 관리자(dd11dd)만 — 헤더의 버튼으로 엽니다. */
+    if (els.chalkBtn) {
+      els.chalkBtn.addEventListener('click', function () {
+        if (!isAdmin()) return;
+        openSheet('chalk');
+      });
+    }
     if (els.chalk) {
-      els.chalk.style.cursor = 'pointer';
-      els.chalk.setAttribute('title', '칠판을 누르면 반 이름을 고칠 수 있어요 (관리자)');
       els.chalk.addEventListener('click', function () {
         if (!isAdmin()) return;
         openSheet('chalk');
