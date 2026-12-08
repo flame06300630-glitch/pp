@@ -3570,3 +3570,11 @@ body.is-best .feed-label {
   .catbar-inner .cat-tab-best span { font-size: clamp(9px, 4.6vw, 18px) !important; }
   .catbar-inner .cat-tab[aria-pressed="true"]::after { left: 2px; right: 2px; }
 }
+
+/* 모바일 푸터: 글씨가 커져도 버튼이 겹치지 않게 줄바꿈 허용 */
+@media (max-width: 720px) {
+  .site-foot { gap: 10px 12px; }
+  .foot-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
+  .foot-credit a { white-space: normal; }
+  .foot-inquiry, .foot-install { margin-left: 0; }
+}
