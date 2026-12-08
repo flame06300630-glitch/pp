@@ -1146,6 +1146,263 @@
   };
 
   /* ======================================================================
+     MosaicMigration — 예전 브라우저(local) 저장을 R2·D1 실서버로 이관
+     ----------------------------------------------------------------------
+     · 프로필: mosaic.users.v1 의 아이디/닉네임/소개/아바타/X·IG/링크/기본 카테고리
+     · 게시물: IndexedDB(mosaic-gallery/posts) Blob 또는 mosaic.posts.v1(dataURL)
+     · 교실:   mosaic.classroom.v1 → classroom_classes / classroom_seats
+     · 설정:   mosaic.settings.v1 → settings
+     이관이 끝나면 mosaic.r2.migrated.v1 = '1'.
+     이미 서버에 있는 게시물(같은 아이디·시각·본문·종류)은 다시 올리지 않습니다.
+     ====================================================================== */
+  var LS_MIGRATED = 'mosaic.r2.migrated.v1';
+  var LS_MIGRATED_POSTS = 'mosaic.r2.migratedPosts.v1';
+  var LS_CLASSROOM = 'mosaic.classroom.v1';
+  var MIGRATION_SEATS = 25;
+
+  function dataUrlToBlob(dataUrl) {
+    var s = String(dataUrl || '');
+    var comma = s.indexOf(',');
+    if (comma === -1) return null;
+    var meta = /^data:([^;]+);base64$/.exec(s.slice(0, comma));
+    if (!meta) return null;
+    try {
+      var bin = atob(s.slice(comma + 1));
+      var buf = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      return new Blob([buf], { type: meta[1] });
+    } catch (err) { return null; }
+  }
+
+  function localUserById(rawId) {
+    var id = normalizeId(rawId);
+    var rows = safeParse(global.localStorage.getItem(LS_USERS), []);
+    if (!Array.isArray(rows)) return null;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i] && normalizeId(rows[i].id) === id) return rows[i];
+    }
+    return null;
+  }
+
+  function readLocalPosts() {
+    var merged = [];
+    return idbGetAll().then(function (rows) {
+      merged = Array.isArray(rows) ? rows.slice() : [];
+    }).catch(function () {
+      merged = [];
+    }).then(function () {
+      var lsRows = safeParse(global.localStorage.getItem(LS_POSTS), []);
+      if (Array.isArray(lsRows)) merged = merged.concat(lsRows);
+      return merged.filter(function (row) { return row && row.id; });
+    });
+  }
+
+  function localPostMedia(row) {
+    return {
+      thumb: (row.thumb instanceof Blob) ? row.thumb : dataUrlToBlob(row.thumbDataUrl),
+      full: (row.full instanceof Blob) ? row.full : dataUrlToBlob(row.fullDataUrl),
+      video: (row.video instanceof Blob) ? row.video : dataUrlToBlob(row.videoDataUrl)
+    };
+  }
+
+  function localSettingsPatch() {
+    var saved = safeParse(global.localStorage.getItem(LS_SETTINGS), null);
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return null;
+    var patch = {};
+    if (Array.isArray(saved.suggestTags)) patch.suggestTags = saved.suggestTags;
+    if (saved.seedTags && typeof saved.seedTags === 'object') patch.seedTags = saved.seedTags;
+    if (Array.isArray(saved.hiddenSeeds)) patch.hiddenSeeds = saved.hiddenSeeds;
+    return Object.keys(patch).length ? patch : null;
+  }
+
+  function localSummary(rawId) {
+    var user = localUserById(rawId);
+    return readLocalPosts().then(function (rows) {
+      var id = normalizeId(rawId);
+      var mine = rows.filter(function (row) { return normalizeId(row.userId) === id; });
+      var cls = safeParse(global.localStorage.getItem(LS_CLASSROOM), null);
+      var seatCount = 0;
+      if (cls && Array.isArray(cls.classes)) {
+        cls.classes.forEach(function (entry) {
+          (entry.seats || []).forEach(function (seat) { if (seat && seat.userId) seatCount++; });
+        });
+      }
+      var settings = localSettingsPatch();
+      return {
+        exists: Boolean(user),
+        user: user,
+        posts: mine.length,
+        classroomSeats: seatCount,
+        hasClassroom: Boolean(cls && Array.isArray(cls.classes) && cls.classes.length),
+        hasSettings: Boolean(settings),
+        settings: settings
+      };
+    });
+  }
+
+  /* 교실 로컬 상태 → 서버 PATCH 형식. 서버에 없는 회원의 좌석은 건너뜁니다. */
+  function migrateClassroom() {
+    var raw = safeParse(global.localStorage.getItem(LS_CLASSROOM), null);
+    if (!raw || !Array.isArray(raw.classes) || !raw.classes.length) return Promise.resolve(0);
+    return MosaicCloud.users('').then(function (res) {
+      var known = {};
+      ((res && res.users) || []).forEach(function (u) { known[normalizeId(u.id)] = true; });
+      var seated = 0;
+      var payload = raw.classes.map(function (cls, index) {
+        var no = Number(String(cls.id || '').replace(/^c/, '')) || (index + 1);
+        var seats = [];
+        for (var j = 0; j < MIGRATION_SEATS; j++) {
+          var seat = (cls.seats || [])[j];
+          if (!seat || !seat.userId || !known[normalizeId(seat.userId)]) { seats.push(null); continue; }
+          var msgs = Array.isArray(seat.msgs) ? seat.msgs.slice(0, 3) : (seat.msg ? [seat.msg] : []);
+          seats.push({ userId: seat.userId, skin: seat.skin || 'mint', msgs: msgs, msg: msgs[0] || '' });
+          seated++;
+        }
+        return { classNo: no, label: cls.label || cls.name || (no + '반'), seats: seats };
+      });
+      if (!seated) return 0;
+      return MosaicCloud.saveClassroom(payload).then(function () { return seated; });
+    }).catch(function () { return 0; });
+  }
+
+  function migrateLocal(user, options) {
+    var opts = options || {};
+    var report = { ok: false, profile: false, posts: 0, postsSkipped: 0, postsFailed: 0, classroom: 0, settings: false, has: null };
+    if (active.kind !== 'r2') { report.reason = 'local_mode'; return Promise.resolve(report); }
+    if (!user || !user.id) { report.reason = 'no_user'; return Promise.resolve(report); }
+
+    var myId = normalizeId(user.id);
+    var admin = roleForId(myId) === 'admin';
+
+    return localSummary(myId).then(function (info) {
+      report.has = { posts: info.posts, classroomSeats: info.classroomSeats, hasSettings: info.hasSettings, profile: info.exists };
+      var chain = Promise.resolve();
+
+      /* 1) 프로필 */
+      var lu = info.user;
+      if (lu) {
+        var patch = {};
+        if (lu.avatar) patch.avatar = lu.avatar;
+        if (lu.intro) patch.intro = cleanIntro(lu.intro);
+        if (lu.links) patch.links = cleanLinks(lu.links);
+        if (lu.xHandle) patch.xHandle = cleanHandle(lu.xHandle);
+        if (lu.igHandle) patch.igHandle = cleanHandle(lu.igHandle);
+        if (lu.defaultCategory && cleanCategory(lu.defaultCategory) !== 'all') patch.defaultCategory = cleanCategory(lu.defaultCategory);
+        if (lu.displayId && lu.displayId !== user.displayId && Number(user.nicknameChangesLeft) > 0) patch.nickname = lu.displayId;
+        if (Object.keys(patch).length) {
+          chain = chain.then(function () {
+            return MosaicAuth.updateProfile(patch).then(function () { report.profile = true; }).catch(function () { /* 무시 */ });
+          });
+        }
+      }
+
+      /* 2) 게시물 */
+      chain = chain.then(function () {
+        return readLocalPosts().then(function (rows) {
+          var mine = rows.filter(function (row) { return normalizeId(row.userId) === myId; });
+          if (!mine.length) return null;
+          return MosaicStore.listPosts().then(function (serverPosts) {
+            var migratedIds = safeParse(global.localStorage.getItem(LS_MIGRATED_POSTS), {});
+            if (!migratedIds || typeof migratedIds !== 'object') migratedIds = {};
+            var queue = [];
+            mine.sort(function (a, b) { return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0); });
+            mine.forEach(function (row) {
+              if (migratedIds[row.id]) { report.postsSkipped++; return; }
+              var dup = (serverPosts || []).some(function (saved) {
+                return normalizeId(saved.userId) === myId &&
+                  Math.abs((Number(saved.createdAt) || 0) - (Number(row.createdAt) || 0)) < 5000 &&
+                  String(saved.text || '') === String(row.text || '') &&
+                  (saved.mediaType || 'image') === (row.mediaType || 'image');
+              });
+              if (dup) { migratedIds[row.id] = 1; report.postsSkipped++; return; }
+              queue.push(row);
+            });
+            var run = Promise.resolve();
+            queue.forEach(function (row) {
+              run = run.then(function () {
+                var media = localPostMedia(row);
+                if (!media.thumb) { report.postsFailed++; return null; }
+                var payload = {
+                  userId: myId,
+                  displayId: user.displayId,
+                  avatar: user.avatar || '',
+                  category: cleanCategory(row.category || 'doll'),
+                  tags: Array.isArray(row.tags) ? row.tags : [],
+                  text: row.text || '',
+                  mediaType: row.mediaType === 'video' ? 'video' : 'image',
+                  hidden: Boolean(row.hidden),
+                  width: row.width,
+                  height: row.height,
+                  thumbWidth: row.thumbWidth || row.width,
+                  thumbHeight: row.thumbHeight || row.height,
+                  thumbType: row.thumbType || 'image/webp',
+                  fullType: row.fullType || 'image/webp',
+                  bytes: row.bytes || {},
+                  thumb: media.thumb,
+                  full: media.full,
+                  video: media.video
+                };
+                return MosaicStore.addPost(payload).then(function () {
+                  report.posts++;
+                  migratedIds[row.id] = 1;
+                  if (typeof opts.onProgress === 'function') {
+                    try { opts.onProgress(report.posts, queue.length); } catch (err) { /* 무시 */ }
+                  }
+                }).catch(function () { report.postsFailed++; });
+              });
+            });
+            return run.then(function () {
+              try { global.localStorage.setItem(LS_MIGRATED_POSTS, JSON.stringify(migratedIds)); } catch (err) { /* 무시 */ }
+            });
+          });
+        });
+      });
+
+      /* 3) 관리자 설정 + 교실(칠반 문구·좌석 배정) */
+      chain = chain.then(function () {
+        if (!admin) return null;
+        var settingsPatch = info.settings;
+        var step = Promise.resolve();
+        if (settingsPatch) {
+          step = MosaicStore.saveSettings(settingsPatch).then(function () { report.settings = true; }).catch(function () { /* 무시 */ });
+        }
+        return step.then(function () {
+          return migrateClassroom().then(function (seated) { report.classroom = seated || 0; });
+        });
+      });
+
+      return chain.then(function () {
+        var did = report.posts > 0 || report.classroom > 0 || report.settings || report.profile;
+        if (opts.force !== true && report.postsFailed === 0 && did) {
+          try { global.localStorage.setItem(LS_MIGRATED, '1'); } catch (err) { /* 무시 */ }
+        }
+        report.ok = true;
+        return report;
+      });
+    });
+  }
+
+  var MosaicMigration = {
+    get on() { return active.kind === 'r2'; },
+    flagKey: LS_MIGRATED,
+    summary: function (id) { return localSummary(id); },
+    run: function (user, options) { return migrateLocal(user, options); },
+    done: function () {
+      try { return global.localStorage.getItem(LS_MIGRATED) === '1'; } catch (err) { return false; }
+    },
+    reset: function () {
+      try { global.localStorage.removeItem(LS_MIGRATED); } catch (err) { /* 무시 */ }
+    },
+    /* 이 아이디가 실서버에 이미 있는지 */
+    onServer: function (id) {
+      if (active.kind !== 'r2') return Promise.resolve(false);
+      return MosaicCloud.users(id).then(function (res) {
+        return ((res && res.users) || []).some(function (u) { return normalizeId(u.id) === normalizeId(id); });
+      }).catch(function () { return false; });
+    }
+  };
+
+  /* ======================================================================
      Facade — 앱이 쓰는 유일한 창구
      ====================================================================== */
 
@@ -1214,4 +1471,5 @@
   global.MosaicStore = MosaicStore;
   global.MosaicAuth = MosaicAuth;
   global.MosaicCloud = MosaicCloud;
+  global.MosaicMigration = MosaicMigration;
 })(window);

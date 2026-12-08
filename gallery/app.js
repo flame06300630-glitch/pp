@@ -473,6 +473,8 @@
   var adminTagAdd = $('#adminTagAdd');
   var adminTagReset = $('#adminTagReset');
   var adminTagSave = $('#adminTagSave');
+  var adminMigrate = $('#adminMigrate');
+  var adminMigrateStatus = $('#adminMigrateStatus');
   var adminTagStatus = $('#adminTagStatus');
   var adminPosts = $('#adminPosts');
   var adminPostsEmpty = $('#adminPostsEmpty');
@@ -1199,6 +1201,75 @@
     catch (err) { /* 무시 */ }
   }
 
+  /* --- 예전 브라우저(local) 저장 → R2 실서버 이관 -------------------------- */
+  function runLocalMigration(options) {
+    var opts = options || {};
+    if (!window.MosaicMigration || !MosaicMigration.on) return Promise.resolve(null);
+    var me = MosaicAuth.currentUser();
+    if (!me || !me.id) return Promise.resolve(null);
+    return MosaicMigration.run(me, {
+      force: Boolean(opts.force),
+      onProgress: function (done, total) {
+        if (opts.onProgress) { opts.onProgress(done, total); return; }
+        showToast('예전 사진을 옮기는 중… ' + done + ' / ' + total);
+      }
+    }).then(function (report) {
+      if (!report || !report.ok) return report;
+      var moved = report.posts + report.postsSkipped;
+      if (report.posts > 0) {
+        showToast('예전 기기에 있던 사진 ' + report.posts + '장을 실서버로 옮겼어요!');
+      } else if (opts.force && report.postsFailed > 0) {
+        showToast('사진 이관에 실패했어요. 잠시 후 다시 시도해 주세요.');
+      } else if (opts.force && moved > 0) {
+        showToast('이미 실서버에 있는 사진이에요.');
+      } else if (opts.force) {
+        showToast('이 브라우저에 옮길 예전 사진이 없어요.');
+      }
+      return (report.posts > 0 || report.classroom || report.settings)
+        ? Promise.all([refreshPosts(), syncCloud()]).then(function () { return report; })
+        : report;
+    }).catch(function () { return null; });
+  }
+
+  /* 서버에 아직 없는 계정인데 브라우저에 예전 기록이 있으면 회원가입으로 안내 */
+  function offerLocalSignup(rawId, err) {
+    if (!err || err.code !== 'bad_credentials') return Promise.resolve(false);
+    if (!window.MosaicMigration || !MosaicMigration.on) return Promise.resolve(false);
+    var id = String(rawId || '').trim().toLowerCase();
+    if (!id) return Promise.resolve(false);
+    return Promise.all([
+      MosaicMigration.summary(id).catch(function () { return null; }),
+      MosaicMigration.onServer(id).catch(function () { return false; })
+    ]).then(function (results) {
+      var info = results[0];
+      var onServer = results[1];
+      if (!info || !info.exists || onServer) return false;
+      var local = info.user || {};
+      authMode = 'signup';
+      applyAuthMode();
+      authId.value = id;
+      if (authNick) authNick.value = local.displayId || '';
+      if (authX) authX.value = local.xHandle ? '@' + local.xHandle : '';
+      if (authIg) authIg.value = local.igHandle ? '@' + local.igHandle : '';
+      var links = local.links || {};
+      if (authBluesky) authBluesky.value = links.bluesky || '';
+      if (authYoutube) authYoutube.value = links.youtube || '';
+      if (authTiktok) authTiktok.value = links.tiktok || '';
+      if (authBlog) authBlog.value = links.blog || '';
+      if (authPostype) authPostype.value = links.postype || '';
+      if (authWebsite) authWebsite.value = links.website || '';
+      if (authDefaultCat) authDefaultCat.value = local.defaultCategory || 'all';
+      signupAvatar = local.avatar || null;
+      renderSignupAvatar();
+      authPw.value = '';
+      authError.textContent = '실서버 첫 연결이라 @' + id + ' 계정을 한 번만 다시 등록해 주세요.' +
+        (info.posts ? ' 비밀번호만 입력하면 아까 올린 사진 ' + info.posts + '장도 자동으로 옮겨져요.' : '');
+      authError.hidden = false;
+      authPw.focus();
+      return true;
+    }).catch(function () { return false; });
+  }
+
   /* --- 실서버(R2 모드) 동기화: 아요·즐겨찾기·보관함·댓글·교실·문의 --- */
   function applyCloudData(data) {
     if (!data) return null;
@@ -1225,7 +1296,6 @@
   }
 
   function resetSocialCaches() {
-    commentStore.byPost = {};
     commentSeedReady = true;
     likeStore.posts = {};
     saveStore.byUser = {};
@@ -3011,6 +3081,7 @@
       closeModal(authModal);
       await loadUsersCache();
       await syncCloud();
+      await runLocalMigration();
       renderHeader();
       if (!classroomMode) applyDefaultCategory(user);
       if (window.MosaicClassroom) await MosaicClassroom.syncUsers();
@@ -3035,6 +3106,7 @@
         openModal(restoreModal, restoreOk);
         return;
       }
+      if (await offerLocalSignup(id, err)) return;
       authError.textContent = err && err.message ? err.message : '잠시 후 다시 시도해 주세요.';
       authError.hidden = false;
       authPw.focus();
@@ -4779,6 +4851,55 @@
     }
   });
 
+  /* 예전 브라우저(local) 데이터 → 실서버 수동 이관 */
+  if (adminMigrate) {
+    adminMigrate.addEventListener('click', async function () {
+      if (!window.MosaicMigration || !MosaicMigration.on) {
+        setAdminStatus(adminMigrateStatus, '지금(로컬 모드)은 옮길 필요가 없어요.', true);
+        return;
+      }
+      var me = MosaicAuth.currentUser();
+      if (!me) {
+        setAdminStatus(adminMigrateStatus, '로그인 후 다시 시도해 주세요.', true);
+        return;
+      }
+      adminMigrate.disabled = true;
+      setAdminStatus(adminMigrateStatus, '예전 자료를 확인하는 중…');
+      try {
+        var info = await MosaicMigration.summary(me.id);
+        if (!info || (!info.posts && !info.classroomSeats && !info.hasSettings && !info.exists)) {
+          setAdminStatus(adminMigrateStatus, '이 브라우저에는 옮길 예전 자료가 없어요.');
+          return;
+        }
+        try { window.localStorage.removeItem(MosaicMigration.flagKey); } catch (err) { /* 무시 */ }
+        var report = await MosaicMigration.run(me, {
+          force: true,
+          onProgress: function (done, total) {
+            setAdminStatus(adminMigrateStatus, '사진을 옮기는 중… ' + done + ' / ' + total);
+          }
+        });
+        if (!report || !report.ok) {
+          setAdminStatus(adminMigrateStatus, '이관하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+          return;
+        }
+        setAdminStatus(adminMigrateStatus,
+          '사진 ' + report.posts + '장 · 교실 ' + report.classroom + '석 · 설정 ' +
+          (report.settings ? '됨' : '없음') + ' · 프로필 ' + (report.profile ? '반영' : '그대로') +
+          (report.postsSkipped ? ' (이미 있던 사진 ' + report.postsSkipped + '장)' : ''));
+        await refreshPosts();
+        await syncCloud();
+        await loadUsersCache();
+        renderAdminMembers();
+        if (window.MosaicClassroom) MosaicClassroom.refreshFromServer();
+        showToast(report.posts ? '예전 사진 ' + report.posts + '장을 옮겼어요!' : '예전 자료를 다시 확인했어요.');
+      } catch (err) {
+        setAdminStatus(adminMigrateStatus, (err && err.message) || '이관하지 못했어요.', true);
+      } finally {
+        adminMigrate.disabled = false;
+      }
+    });
+  }
+
   /* 게시물 관리 */
   function renderAdminPosts() {
     adminPosts.textContent = '';
@@ -5220,6 +5341,9 @@
       .then(function () {
         applyDefaultCategory(MosaicAuth.currentUser());
         if (window.MosaicClassroom) MosaicClassroom.syncUsers();
+        if (MosaicAuth.currentUser() && window.MosaicMigration && MosaicMigration.on && !MosaicMigration.done()) {
+          runLocalMigration();
+        }
         // 첫 배치가 화면에 자리 잡은 뒤에 관찰을 시작해야
         // 초기 레이아웃 때문에 다음 배치가 저절로 당겨지지 않습니다.
         window.setTimeout(setupFeedObserver, 400);

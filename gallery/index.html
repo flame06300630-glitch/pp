@@ -202,7 +202,7 @@
       <span>© 2026 주술회전 인형 갤러리</span>
       <span class="foot-credit">제작자 고죠사토루생일파티 <a href="https://x.com/gojosatoruparty" target="_blank" rel="noopener noreferrer">@gojosatoruparty</a> <button type="button" class="foot-inquiry" id="inquiryBtn">문의</button> <button type="button" class="foot-install" id="installBtn">📲 홈 화면에 추가</button></span>
     </div>
-    <span>사진은 이 기기의 브라우저에만 저장됩니다 · 프로토타입</span>
+    <span>사진은 서버(Cloudflare R2)에 안전하게 저장됩니다 · 로그인하면 어느 기기서든 같은 갤러리를 볼 수 있어요</span>
   </footer>
 </main>
 
@@ -556,7 +556,7 @@
     <button type="button" class="dlg-x" data-close="tag" aria-label="닫기">×</button>
     <p class="dlg-kicker">MY FILTER</p>
     <h2 id="tagTitle">태그 필터</h2>
-    <p class="dlg-sub">보고 싶은 태그만 골라 보거나, 원치 않는 태그를 꺼두세요. 이 브라우저에만 저장됩니다.</p>
+    <p class="dlg-sub">보고 싶은 태그만 골라 보거나, 원치 않는 태그를 꺼두세요. 이 기기(브라우저)에만 저장됩니다.</p>
 
     <div class="tag-group">
       <div class="tag-group-head">
@@ -848,6 +848,17 @@
         <span class="admin-status" id="adminTagStatus" role="status" aria-live="polite"></span>
         <button type="button" class="btn-outline btn-sm" id="adminTagReset">기본값으로</button>
         <button type="button" class="btn-primary btn-sm" id="adminTagSave">저장</button>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-card-head">
+        <h3>예전 브라우저 사진·교실 가져오기</h3>
+        <p>이 브라우저(local 저장)에 예전에 올렸던 사진과 교실 자리·철판 문구가 남아 있으면 실서버(R2·D1)로 다시 옮깁니다.</p>
+      </div>
+      <div class="admin-actions">
+        <span class="admin-status" id="adminMigrateStatus" role="status" aria-live="polite"></span>
+        <button type="button" class="btn-outline btn-sm" id="adminMigrate">로컬 저장 사진 다시 가져오기</button>
       </div>
     </section>
 
