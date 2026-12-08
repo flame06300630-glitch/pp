@@ -160,6 +160,17 @@
     });
   }
 
+  function idbKeys() {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, 'readonly');
+        var request = tx.objectStore(STORE).getAllKeys();
+        request.onsuccess = function () { resolve(request.result || []); };
+        request.onerror = function () { reject(request.error); };
+      });
+    });
+  }
+
   function idbPut(record) {
     return openDB().then(function (db) {
       return new Promise(function (resolve, reject) {
@@ -1569,10 +1580,16 @@
       if (active.kind !== 'r2' || !user || !user.id) return Promise.resolve(false);
       var myId = normalizeId(user.id);
       var admin = roleForId(myId) === 'admin';
-      return readLocalPostsDetailed().then(function (detail) {
+      var migrated = safeParse(global.localStorage.getItem(LS_MIGRATED_POSTS), {});
+      if (!migrated || typeof migrated !== 'object') migrated = {};
+      var lsRows = safeParse(global.localStorage.getItem(LS_POSTS), []);
+      var lsIds = Array.isArray(lsRows) ? lsRows.map(function (r) { return r && r.id; }).filter(Boolean) : [];
+      /* 사진 Blob을 읽기 전에 키만 비교합니다(부팅 속도 보호). */
+      return idbKeys().catch(function () { return []; }).then(function (keys) {
+        var fresh = keys.concat(lsIds).filter(function (id) { return id && !migrated[id]; });
+        if (!fresh.length) return false;
+        return readLocalPostsDetailed().then(function (detail) {
         if (!detail.rows.length) return false;
-        var migrated = safeParse(global.localStorage.getItem(LS_MIGRATED_POSTS), {});
-        if (!migrated || typeof migrated !== 'object') migrated = {};
         var byUser = {};
         detail.rows.forEach(function (row) {
           var key = localPostOwnerKey(row) || '(없음)';
@@ -1587,6 +1604,7 @@
           return detail.rows.some(function (row) {
             return ctx.mine(localPostOwnerKey(row)) && !migrated[row.id];
           });
+        });
         });
       }).catch(function () { return false; });
     },
