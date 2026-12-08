@@ -753,8 +753,7 @@
         'C10.2 24.8 9.2 24.8 8.7 24.4 Z';
       return open +
         hairBlob(leafSweep, pal) +
-        '<path d="M14.9 14.5 C17.1 11.7 19.4 10.6 22.1 10.9" fill="none" stroke="' + gloss + '" stroke-width="1.1"/>' +
-        '<path d="M25.6 12.6 C28.6 12.4 31.4 12.6 33.4 13.4" fill="none" stroke="' + soft + '" stroke-width="0.7"/>' +
+        '<path d="M14.6 14.8 C16.6 11.8 19.2 10.4 22.6 10.6" fill="none" stroke="' + gloss + '" stroke-width="1.2" stroke-linecap="round"/>' +
         '</g>';
     }
 
