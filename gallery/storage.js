@@ -1176,7 +1176,6 @@
   /* 서버 동기화가 로컬 교실·설정을 덮어쓰기 전에 원본을 한 번 떠둡니다. */
   var MIGRATION_BACKUP = (function () {
     try {
-      if (global.localStorage.getItem(LS_MIGRATED) === '1') return null;
       var classroom = global.localStorage.getItem(LS_CLASSROOM);
       var settings = global.localStorage.getItem(LS_SETTINGS);
       if (!classroom && !settings) return null;
@@ -1341,7 +1340,9 @@
             var queue = [];
             mine.sort(function (a, b) { return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0); });
             mine.forEach(function (row) {
-              if (migratedIds[row.id]) { report.postsSkipped++; return; }
+              // 자동 이관은 한 번 올린 게시물을 다시 올리지 않고,
+              // 관리자의 '다시 가져오기'(force)는 서버에 없는 것만 다시 올립니다.
+              if (migratedIds[row.id] && opts.force !== true) { report.postsSkipped++; return; }
               var dup = (serverPosts || []).some(function (saved) {
                 return normalizeId(saved.userId) === myId &&
                   Math.abs((Number(saved.createdAt) || 0) - (Number(row.createdAt) || 0)) < 5000 &&
