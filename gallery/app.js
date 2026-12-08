@@ -802,7 +802,17 @@
     if (at === -1) list.push(key); else list.splice(at, 1);
     favStore.byUser[accountKey()] = list;
     saveFavs();
-    return at === -1;
+    var on = at === -1;
+    if (window.MosaicCloud && MosaicCloud.on && MosaicAuth.currentUser()) {
+      MosaicCloud.favorite(key, on).then(function (res) {
+        if (res && Array.isArray(res.ids)) { favStore.byUser[accountKey()] = res.ids; saveFavs(); }
+      }).catch(function (err) {
+        favStore.byUser[accountKey()] = list.filter(function (k) { return k !== key; }).concat(on ? [] : [key]);
+        saveFavs();
+        showToast(err && err.message ? err.message : '즐겨찾기를 저장하지 못했어요.');
+      });
+    }
+    return on;
   }
 
   function likersOf(post) {
@@ -811,6 +821,10 @@
   }
 
   function likeCount(post) {
+    if (window.MosaicCloud && MosaicCloud.on && post && typeof post.likeCount === 'number') {
+      var guestOn = likersOf(post).indexOf('guest') !== -1 ? 1 : 0;
+      return post.likeCount + guestOn;
+    }
     return (Number(post.likes) || 0) + likersOf(post).length;
   }
 
@@ -822,10 +836,27 @@
     var keys = likersOf(post).slice();
     var key = accountKey();
     var at = keys.indexOf(key);
-    if (at === -1) keys.push(key); else keys.splice(at, 1);
+    var next = at === -1;
+    if (next) keys.push(key); else keys.splice(at, 1);
     likeStore.posts[post.id] = keys;
     saveLikes();
-    return at === -1;
+    if (window.MosaicCloud && MosaicCloud.on && key !== 'guest') {
+      MosaicCloud.like(post.id, next).then(function (res) {
+        if (res && typeof res.likes === 'number') {
+          post.likeCount = res.likes;
+          if (lightboxPost && lightboxPost.id === post.id) { updateLightboxLike(); syncLikeSurfaces(); }
+          if (bestMode) renderFeed(true);
+        }
+      }).catch(function (err) {
+        var revert = likersOf(post).filter(function (k) { return k !== key; });
+        if (!next) revert.push(key);
+        likeStore.posts[post.id] = revert;
+        saveLikes();
+        if (!lightbox.hidden) updateLightboxLike();
+        showToast(err && err.message ? err.message : '마음을 저장하지 못했어요.');
+      });
+    }
+    return next;
   }
 
   /* 보관함 — 계정별 완전 비공개. 보관 수·사람 목록은 어디에도 그리지 않습니다. */
@@ -852,7 +883,18 @@
     if (at === -1) list.unshift(post.id); else list.splice(at, 1);
     saveStore.byUser[user.id] = list;
     saveSaves();
-    return at === -1;
+    var on = at === -1;
+    if (window.MosaicCloud && MosaicCloud.on) {
+      MosaicCloud.savePost(post.id, on).then(function (res) {
+        if (res && Array.isArray(res.postIds)) { saveStore.byUser[user.id] = res.postIds; saveSaves(); }
+      }).catch(function (err) {
+        saveStore.byUser[user.id] = list.filter(function (id) { return id !== post.id; });
+        if (!on) saveStore.byUser[user.id].unshift(post.id);
+        saveSaves();
+        showToast(err && err.message ? err.message : '보관함에 저장하지 못했어요.');
+      });
+    }
+    return on;
   }
 
   /* 댓글 */
@@ -914,17 +956,36 @@
     var text = String(body || '').trim().slice(0, 300);
     if (!text) return false;
     var list = commentsOf(post);
+    var localId = 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     list.push({
-      id: 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      id: localId,
       userId: me.id,
       seedId: '',
       nick: me.displayId,
       avatar: me.avatar || '',
       body: text,
-      at: Date.now()
+      at: Date.now(),
+      likes: [],
+      hidden: false
     });
     commentStore.byPost[post.id] = list;
     saveComments();
+    if (window.MosaicCloud && MosaicCloud.on) {
+      MosaicCloud.addComment(post.id, text).then(function (res) {
+        var saved = res && res.comment ? res.comment : null;
+        var current = commentsOf(post).map(function (comment) {
+          return comment.id === localId && saved ? saved : comment;
+        });
+        commentStore.byPost[post.id] = current;
+        saveComments();
+        if (lightboxPost && lightboxPost.id === post.id) renderComments(post);
+      }).catch(function (err) {
+        commentStore.byPost[post.id] = commentsOf(post).filter(function (comment) { return comment.id !== localId; });
+        saveComments();
+        if (lightboxPost && lightboxPost.id === post.id) renderComments(post);
+        showToast(err && err.message ? err.message : '댓글을 저장하지 못했어요.');
+      });
+    }
     return true;
   }
 
@@ -933,6 +994,11 @@
     var list = commentsOf(post).filter(function (comment) { return comment.id !== commentId; });
     commentStore.byPost[post.id] = list;
     saveComments();
+    if (window.MosaicCloud && MosaicCloud.on) {
+      MosaicCloud.deleteComment(commentId).catch(function (err) {
+        showToast(err && err.message ? err.message : '댓글을 삭제하지 못했어요.');
+      });
+    }
     return true;
   }
 
@@ -952,7 +1018,18 @@
     target.likes = likes;
     commentStore.byPost[post.id] = list;
     saveComments();
-    return at === -1;
+    var on = at === -1;
+    if (window.MosaicCloud && MosaicCloud.on && key !== 'guest') {
+      MosaicCloud.commentLike(commentId, on).then(function (res) {
+        if (!res || !Array.isArray(res.likes)) return;
+        var current = commentsOf(post);
+        current.forEach(function (comment) { if (comment.id === commentId) comment.likes = res.likes; });
+        commentStore.byPost[post.id] = current;
+        saveComments();
+        if (lightboxPost && lightboxPost.id === post.id) renderComments(post);
+      }).catch(function () { /* 무시 */ });
+    }
+    return on;
   }
 
   function setCommentHidden(post, commentId, hidden) {
@@ -963,6 +1040,11 @@
     target.hidden = Boolean(hidden);
     commentStore.byPost[post.id] = list;
     saveComments();
+    if (window.MosaicCloud && MosaicCloud.on) {
+      MosaicCloud.hideComment(commentId, hidden).catch(function (err) {
+        showToast(err && err.message ? err.message : '댓글을 숨기지 못했어요.');
+      });
+    }
     return true;
   }
 
@@ -1117,6 +1199,41 @@
     catch (err) { /* 무시 */ }
   }
 
+  /* --- 실서버(R2 모드) 동기화: 아요·즐겨찾기·보관함·댓글·교실·문의 --- */
+  function applyCloudData(data) {
+    if (!data) return null;
+    var me = MosaicAuth.currentUser();
+    var key = me && me.id ? me.id : 'guest';
+    commentStore.byPost = (data.comments && data.comments.byPost) ? data.comments.byPost : {};
+    commentSeedReady = true;
+    likeStore.posts = {};
+    (data.likedPostIds || []).forEach(function (id) { likeStore.posts[id] = [key]; });
+    saveStore.byUser[key] = data.savedPostIds || [];
+    favStore.byUser[key] = data.favoriteUserIds || [];
+    if (data.adminInquiries) inquiryStore.items = data.adminInquiries;
+    else if (data.inquiries) inquiryStore.items = data.inquiries;
+    saveLikes(); saveFavs(); saveSaves(); saveComments(); saveInquiries();
+    if (window.MosaicClassroom && data.classroom) MosaicClassroom.applyServerState(data.classroom);
+    return data;
+  }
+
+  function syncCloud() {
+    if (!window.MosaicCloud || !MosaicCloud.on) return Promise.resolve(null);
+    return MosaicCloud.sync()
+      .then(function (data) { applyCloudData(data); return data; })
+      .catch(function () { return null; });
+  }
+
+  function resetSocialCaches() {
+    commentStore.byPost = {};
+    commentSeedReady = true;
+    likeStore.posts = {};
+    saveStore.byUser = {};
+    favStore.byUser = {};
+    inquiryStore.items = [];
+    saveLikes(); saveFavs(); saveSaves(); saveComments(); saveInquiries();
+  }
+
   function inquiryStatusLabel(status) {
     return status === 'read' ? '확인됨' : '대기';
   }
@@ -1211,10 +1328,19 @@
       toggle.className = 'btn-outline btn-sm';
       toggle.textContent = item.status === 'read' ? '대기로' : '확인됨으로';
       toggle.addEventListener('click', function () {
-        item.status = item.status === 'read' ? 'pending' : 'read';
+        var next = item.status === 'read' ? 'pending' : 'read';
+        item.status = next;
         saveInquiries();
         renderAdminInquiries();
         setAdminStatus(adminPostStatus, '문의 상태를 바꿨어요.');
+        if (window.MosaicCloud && MosaicCloud.on) {
+          MosaicCloud.setInquiryStatus(item.id, next).catch(function () {
+            item.status = next === 'read' ? 'pending' : 'read';
+            saveInquiries();
+            renderAdminInquiries();
+            setAdminStatus(adminPostStatus, '문의 상태를 서버에 저장하지 못했어요.');
+          });
+        }
       });
       actions.appendChild(toggle);
 
@@ -1249,6 +1375,22 @@
     };
     inquiryStore.items.push(item);
     saveInquiries();
+    if (window.MosaicCloud && MosaicCloud.on) {
+      MosaicCloud.addInquiry({
+        title: item.title,
+        body: item.body,
+        contact: item.contact
+      }).then(function (res) {
+        var saved = res && res.inquiry ? res.inquiry : null;
+        if (!saved) return;
+        inquiryStore.items = inquiryStore.items.map(function (row) {
+          return row.id === item.id ? saved : row;
+        });
+        saveInquiries();
+        renderInquiryHistory();
+        if (!adminPanel.hidden) renderAdminInquiries();
+      }).catch(function () { /* 문의 저장 실패는 사용자에게 알리지 않음(서버 오류 시에도 화면 유지) */ });
+    }
     inquirySubject.value = '';
     inquiryBody.value = '';
     if (inquiryContact) inquiryContact.value = '';
@@ -1577,16 +1719,33 @@
     var me = MosaicAuth.currentUser();
     var mine = Boolean(post.userId && me && post.userId === me.id) || !adminPanel.hidden;
     if (!mine) return;  // 타인의 게시물에서는 목록을 보여주지 않습니다.
-    likersList.textContent = '';
-    var keys = likersOf(post);
-    keys.forEach(function (key) {
-      var info = ownerInfo(key) || {
-        key: key, id: '', displayId: '게스트', nickname: '게스트', avatar: '', xHandle: '', igHandle: '', deletedAt: 0
-      };
-      likersList.appendChild(makeUserRow(info, { star: false }));
-    });
-    likersEmpty.hidden = keys.length > 0;
+
+    var paint = function (keys) {
+      likersList.textContent = '';
+      keys.forEach(function (key) {
+        var info = ownerInfo(key) || {
+          key: key, id: '', displayId: '게스트', nickname: '게스트', avatar: '', xHandle: '', igHandle: '', deletedAt: 0
+        };
+        likersList.appendChild(makeUserRow(info, { star: false }));
+      });
+      likersEmpty.hidden = keys.length > 0;
+    };
+
+    paint(likersOf(post));
     openModal(likersModal, null);
+
+    if (window.MosaicCloud && MosaicCloud.on) {
+      MosaicCloud.likers(post.id).then(function (res) {
+        if (!res || !Array.isArray(res.users)) return;
+        likeStore.posts[post.id] = res.users.map(function (user) { return user.id; });
+        saveLikes();
+        paint(res.users.map(function (user) { return user.id; }));
+        if (lightboxPost && lightboxPost.id === post.id) {
+          lightboxPost.likeCount = res.users.length;
+          updateLightboxLike();
+        }
+      }).catch(function () { /* 목록을 못 받아도 화면은 유지 */ });
+    }
   }
 
   /* --- 라이트박스 하단 버튼 상태 --- */
@@ -2851,6 +3010,7 @@
       var wasSignup = authMode === 'signup';
       closeModal(authModal);
       await loadUsersCache();
+      await syncCloud();
       renderHeader();
       if (!classroomMode) applyDefaultCategory(user);
       if (window.MosaicClassroom) await MosaicClassroom.syncUsers();
@@ -2889,12 +3049,14 @@
     viewMine = false;
     viewUserKey = null;
     bestMode = false;
+    resetSocialCaches();
     renderMineHeader();
     renderUserHeader();
     updateCatTabs();
     renderHeader();
     if (!lightbox.hidden) closeLightbox();
     renderFeed(true);
+    syncCloud();
     showToast('로그아웃했어요.');
   }
 
@@ -5050,12 +5212,14 @@
     MosaicStore.init()
       .catch(function () { /* 저장소 초기화 실패 시에도 사진 목록은 시도 */ })
       .then(function () { return loadSettings(); })
+      .then(function () { return syncCloud(); })
       .then(loadUsersCache)
       .then(function () { renderSuggestTags(); })
       .then(refreshPosts)
       .catch(refreshPosts)
       .then(function () {
         applyDefaultCategory(MosaicAuth.currentUser());
+        if (window.MosaicClassroom) MosaicClassroom.syncUsers();
         // 첫 배치가 화면에 자리 잡은 뒤에 관찰을 시작해야
         // 초기 레이아웃 때문에 다음 배치가 저절로 당겨지지 않습니다.
         window.setTimeout(setupFeedObserver, 400);

@@ -925,7 +925,9 @@
   R2Adapter.prototype.deletedUserIds = function () { return []; };
 
   R2Adapter.prototype.listUsers = function () {
-    return this._request('/admin/users').then(function (data) {
+    var me = this.user;
+    var path = (me && roleForId(me.id) === 'admin') ? '/admin/users' : '/users';
+    return this._request(path).then(function (data) {
       var list = Array.isArray(data && data.users) ? data.users : [];
       list.forEach(function (user) {
         if (user && typeof user === 'object') user.role = roleForId(user.id);
@@ -1009,6 +1011,140 @@
     });
   };
 
+  /* ------------------------------------------------------------------ social API
+     좋아요·즐겨찾기·보관함·댓글·교실·문의·회원 목록은 Worker/D1이 원본입니다.
+     앱은 화면을 먼저 갱신하고(낙관적 UI) 아래 호출로 서버에 반영합니다. */
+
+  function jsonRequest(adapter, path, method, body) {
+    return adapter._request(path, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+  }
+
+  R2Adapter.prototype.sync = function () {
+    return this._request('/sync');
+  };
+
+  R2Adapter.prototype.like = function (postId, on) {
+    var path = '/posts/' + encodeURIComponent(postId) + '/likes';
+    return this._request(path, { method: on ? 'POST' : 'DELETE' });
+  };
+
+  R2Adapter.prototype.likers = function (postId) {
+    return this._request('/posts/' + encodeURIComponent(postId) + '/likes');
+  };
+
+  R2Adapter.prototype.favorites = function () {
+    return this._request('/me/favorites');
+  };
+
+  R2Adapter.prototype.favorite = function (targetId, on) {
+    if (on) return jsonRequest(this, '/me/favorites', 'POST', { targetId: targetId });
+    return this._request('/me/favorites/' + encodeURIComponent(targetId), { method: 'DELETE' });
+  };
+
+  R2Adapter.prototype.saves = function () {
+    return this._request('/me/saves');
+  };
+
+  R2Adapter.prototype.savePost = function (postId, on) {
+    return this._request('/me/saves/' + encodeURIComponent(postId), { method: on ? 'POST' : 'DELETE' });
+  };
+
+  R2Adapter.prototype.myLikes = function () {
+    return this._request('/me/likes');
+  };
+
+  R2Adapter.prototype.comments = function (postId) {
+    return this._request('/posts/' + encodeURIComponent(postId) + '/comments');
+  };
+
+  R2Adapter.prototype.addComment = function (postId, body) {
+    return jsonRequest(this, '/posts/' + encodeURIComponent(postId) + '/comments', 'POST', { body: body });
+  };
+
+  R2Adapter.prototype.deleteComment = function (commentId) {
+    return this._request('/comments/' + encodeURIComponent(commentId), { method: 'DELETE' });
+  };
+
+  R2Adapter.prototype.hideComment = function (commentId, hidden) {
+    return jsonRequest(this, '/comments/' + encodeURIComponent(commentId) + '/hide', 'POST', { hidden: Boolean(hidden) });
+  };
+
+  R2Adapter.prototype.commentLike = function (commentId, on) {
+    return this._request('/comments/' + encodeURIComponent(commentId) + '/likes', { method: on ? 'POST' : 'DELETE' });
+  };
+
+  R2Adapter.prototype.users = function (query) {
+    var q = query ? ('?q=' + encodeURIComponent(query)) : '';
+    return this._request('/users' + q);
+  };
+
+  R2Adapter.prototype.inquiries = function () {
+    return this._request('/me/inquiries');
+  };
+
+  R2Adapter.prototype.adminInquiries = function () {
+    return this._request('/admin/inquiries');
+  };
+
+  R2Adapter.prototype.addInquiry = function (payload) {
+    return jsonRequest(this, '/inquiries', 'POST', payload || {});
+  };
+
+  R2Adapter.prototype.setInquiryStatus = function (id, status) {
+    return jsonRequest(this, '/admin/inquiries/' + encodeURIComponent(id), 'PATCH', { status: status });
+  };
+
+  R2Adapter.prototype.classroom = function () {
+    return this._request('/classroom');
+  };
+
+  R2Adapter.prototype.saveClassroom = function (classes) {
+    return jsonRequest(this, '/classroom', 'PATCH', { classes: classes || [] });
+  };
+
+  /* ======================================================================
+     MosaicCloud — 서버 전용 기능의 단일 창구
+     local 모드에서는 on=false 이고 모든 호출이 null로 끝납니다(앱은 기존 localStorage 경로 사용).
+     ====================================================================== */
+
+  function adapterCall(name, args) {
+    if (active.kind !== 'r2' || typeof active[name] !== 'function') return Promise.resolve(null);
+    return active[name].apply(active, args || []);
+  }
+
+  var MosaicCloud = {
+    get on() { return active.kind === 'r2'; },
+    sync: function () { return adapterCall('sync'); },
+    like: function (postId, on) { return adapterCall('like', [postId, on]); },
+    likers: function (postId) { return adapterCall('likers', [postId]); },
+    favorites: function () { return adapterCall('favorites'); },
+    favorite: function (targetId, on) { return adapterCall('favorite', [targetId, on]); },
+    saves: function () { return adapterCall('saves'); },
+    savePost: function (postId, on) { return adapterCall('savePost', [postId, on]); },
+    myLikes: function () { return adapterCall('myLikes'); },
+    comments: function (postId) { return adapterCall('comments', [postId]); },
+    addComment: function (postId, body) { return adapterCall('addComment', [postId, body]); },
+    deleteComment: function (commentId) { return adapterCall('deleteComment', [commentId]); },
+    hideComment: function (commentId, hidden) { return adapterCall('hideComment', [commentId, hidden]); },
+    commentLike: function (commentId, on) { return adapterCall('commentLike', [commentId, on]); },
+    users: function (query) { return adapterCall('users', [query]); },
+    inquiries: function () { return adapterCall('inquiries'); },
+    adminInquiries: function () { return adapterCall('adminInquiries'); },
+    addInquiry: function (payload) { return adapterCall('addInquiry', [payload]); },
+    setInquiryStatus: function (id, status) { return adapterCall('setInquiryStatus', [id, status]); },
+    classroom: function () { return adapterCall('classroom'); },
+    saveClassroom: function (classes) { return adapterCall('saveClassroom', [classes]); }
+  };
+
+  /* 로그인 세션이 서버에서 사라졌을 때(401) 앱이 로그인 상태를 정리해야 합니다. */
+  MosaicCloud.isAuthError = function (err) {
+    return Boolean(err && /만료|로그인이 필요/.test(String(err.message || '')));
+  };
+
   /* ======================================================================
      Facade — 앱이 쓰는 유일한 창구
      ====================================================================== */
@@ -1077,4 +1213,5 @@
 
   global.MosaicStore = MosaicStore;
   global.MosaicAuth = MosaicAuth;
+  global.MosaicCloud = MosaicCloud;
 })(window);

@@ -946,10 +946,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-  /* 저장소 선택: 프로토타입은 local. R2 준비가 끝나면 mode:'r2' + endpoint만 채우면 됩니다. */
+  /* 저장소: Cloudflare R2(이미지) + D1(데이터) + Worker(API) 실서버.
+     endpoint가 비어 있거나 서버에 연결하지 못하면 앱은 local 모드로 되돌아갑니다. */
   window.MOSAIC_CONFIG = {
-    mode: 'local',
-    r2: { endpoint: '' }
+    mode: 'r2',
+    r2: { endpoint: 'https://mosaic-gallery.jjk-doll.workers.dev' }
   };
   (function () {
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

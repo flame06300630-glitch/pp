@@ -284,6 +284,90 @@
     state.chat = chat;
     state.updatedAt = Date.now();
     try { global.localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (err) { /* 저장 실패는 무시 */ }
+    if (cloudReady) pushCloudState();
+  }
+
+  /* ---------------------------------------------------- 실서버(R2/D1) 연동 */
+  function cloudOn() {
+    return Boolean(global.MosaicCloud && global.MosaicCloud.on);
+  }
+
+  var cloudReady = false;
+  var cloudPushTimer = null;
+
+  function classNoOf(cls) {
+    var raw = String(cls && cls.id ? cls.id : '').replace(/^c/, '');
+    var no = Number(raw);
+    return no > 0 ? no : 0;
+  }
+
+  function buildPayload() {
+    if (!state) return [];
+    return state.classes.map(function (cls) {
+      return {
+        classNo: classNoOf(cls),
+        label: cls.label || cls.name,
+        seats: cls.seats.map(function (seat) {
+          if (!seat || !seat.userId) return null;
+          return { userId: seat.userId, skin: seat.skin, msgs: seatMsgs(seat), msg: seat.msg || '' };
+        })
+      };
+    }).filter(function (entry) { return entry.classNo > 0; });
+  }
+
+  function pushCloudState() {
+    if (!cloudOn() || !state) return;
+    if (cloudPushTimer) global.clearTimeout(cloudPushTimer);
+    cloudPushTimer = global.setTimeout(function () {
+      cloudPushTimer = null;
+      var payload = buildPayload();
+      global.MosaicCloud.saveClassroom(payload).then(function (res) {
+        if (res && Array.isArray(res.classes)) applyServerState(res.classes);
+      }).catch(function () { /* 다음 동기화에서 서버 상태로 돌아갑니다 */ });
+    }, 250);
+  }
+
+  /* 서버가 준 교실 상태를 그대로 화면·로컬 캐시에 반영합니다. */
+  function applyServerState(classes) {
+    if (!Array.isArray(classes) || !classes.length) return state;
+    var list = classes.map(function (entry) {
+      var no = Number(entry.classNo) || 0;
+      var seats = new Array(SEATS_PER_CLASS).fill(null);
+      var src = Array.isArray(entry.seats) ? entry.seats : [];
+      for (var i = 0; i < SEATS_PER_CLASS; i++) {
+        var seat = src[i];
+        if (!seat || !seat.userId) continue;
+        seats[i] = cleanSeat({
+          userId: seat.userId, nick: seat.nick, skin: seat.skin,
+          msgs: seat.msgs, msg: seat.msg, at: seat.at
+        });
+      }
+      var label = String(entry.label || (no + '반')).slice(0, 16);
+      return { id: 'c' + no, name: label, label: label, seats: seats };
+    });
+    var keep = state ? state.activeClassId : '';
+    state = {
+      v: 1,
+      classes: list,
+      activeClassId: keep,
+      chat: state ? state.chat : true,
+      updatedAt: Date.now()
+    };
+    if (!state.classes.some(function (cls) { return cls.id === state.activeClassId; })) state.activeClassId = state.classes[0].id;
+    activeId = state.activeClassId;
+    cloudReady = false;
+    save();
+    cloudReady = true;
+    if (entered) render();
+    return state;
+  }
+
+  function refreshFromServer() {
+    if (!cloudOn()) return Promise.resolve(state);
+    return global.MosaicCloud.classroom().then(function (res) {
+      if (res && Array.isArray(res.classes)) applyServerState(res.classes);
+      return state;
+    }).catch(function () { return state; });
   }
 
   function currentClass() {
@@ -379,6 +463,7 @@
   function syncUsers() {
     var auth = global.MosaicAuth;
     if (!auth || !state) return Promise.resolve(state);
+    if (cloudOn()) return refreshFromServer();
     return Promise.resolve(auth.listUsers()).then(function (users) {
       var list = Array.isArray(users) ? users : [];
       var active = {};
@@ -1151,6 +1236,8 @@
     leave: leave,
     refresh: function () { if (entered) render(); },
     syncUsers: syncUsers,
+    applyServerState: applyServerState,
+    refreshFromServer: refreshFromServer,
     releaseUser: releaseUser,
     seatLabelOf: seatLabelOf,
     openSeat: function (index) { openSheet('own', index); },
