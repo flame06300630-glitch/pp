@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주술회전 인형 갤러리 — Jujutsu Kaisen Doll Gallery</title>
+<meta name="description" content="주술회전 인형 사진만 모으는 갤러리. 원본 비율 그대로 이어지는 모자이크 피드.">
+<meta property="og:title" content="주술회전 인형 갤러리 — Jujutsu Kaisen Doll Gallery">
+<meta property="og:description" content="구관인형 · 인형 · 솜인형 · 룩업 · 혼합 · 행사를 사진으로만 모아보는 모자이크 갤러리.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e0e0e'/%3E%3Crect x='7' y='7' width='8' height='8' fill='%23fff'/%3E%3Crect x='17' y='7' width='8' height='8' fill='%23fff'/%3E%3Crect x='7' y='17' width='8' height='8' fill='%23fff'/%3E%3Crect x='17' y='17' width='8' height='8' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#feed">사진으로 바로가기</a>
+<h1 class="sr-only">주술회전 인형 갤러리 — Jujutsu Kaisen Doll Gallery</h1>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="주술회전 인형 갤러리 홈">
+    <img class="logo" src="assets/logo.webp" width="106" height="72" alt="주술회전 인형 갤러리">
+  </a>
+  <div class="topbar-right">
+    <div class="auth-area" id="authArea"></div>
+  </div>
+</header>
+
+<nav class="catbar" aria-label="카테고리">
+  <div class="catbar-inner" id="catbar">
+    <button type="button" class="cat-tab" data-cat="notice" aria-pressed="false">공지</button>
+    <button type="button" class="cat-tab" data-cat="all" aria-pressed="true">전체</button>
+    <button type="button" class="cat-tab" data-cat="bjd" aria-pressed="false">구관인형</button>
+    <button type="button" class="cat-tab" data-cat="doll" aria-pressed="false">인형</button>
+    <button type="button" class="cat-tab" data-cat="plush" aria-pressed="false">솜인형</button>
+    <button type="button" class="cat-tab" data-cat="lookup" aria-pressed="false">룩업</button>
+    <button type="button" class="cat-tab" data-cat="mixed" aria-pressed="false">혼합</button>
+    <button type="button" class="cat-tab" data-cat="event" aria-pressed="false">행사</button>
+    <button type="button" class="cat-tab" data-cat="classroom" aria-pressed="false">교실</button>
+    <button type="button" class="cat-tab cat-tab-best" data-cat="best" aria-pressed="false" aria-label="베스트" title="베스트 · 마음 10개 이상"><span aria-hidden="true">♥</span></button>
+  </div>
+</nav>
+
+<!-- ───────────────────────────── 공지사항 ───────────────────────────── -->
+<section class="notice-board" id="noticeView" hidden aria-label="공지사항">
+  <div class="nb-head">
+    <p class="nb-kicker">NOTICE</p>
+    <h2 class="nb-title">공지사항</h2>
+  </div>
+  <div class="nb-list" id="noticeList">
+    <article class="nb-item is-pinned">
+      <div class="nb-item-top"><span class="nb-badge">필독</span><span class="nb-date">2026.12.08</span></div>
+      <h3 class="nb-item-title">주술회전 인형 갤러리 이용 안내</h3>
+      <p class="nb-item-body">직접 촬영한 구관인형·인형·솜인형·룩업 사진을 자유롭게 올려 자랑해 주세요. 우클릭 저장은 제한되며, 개인 갤러리에서 내 사진은 고화질로 일괄 다운로드할 수 있습니다.</p>
+    </article>
+    <article class="nb-item">
+      <div class="nb-item-top"><span class="nb-badge nb-badge-sub">안내</span><span class="nb-date">2026.12.08</span></div>
+      <h3 class="nb-item-title">주술고전 1학년 교실 &amp; 즐겨찾기 안내</h3>
+      <p class="nb-item-body">회원가입 후 교실 탭에서 1~3반 빈 책상을 눌러 자리를 옮기고 한마디를 남길 수 있어요. 마음에 드는 사진은 두 번 탭해 마음을 눌러 주세요.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ───────────────────────────── 주술고전 가상 교실 ───────────────────────────── -->
+<section class="classroom" id="classroomView" hidden aria-label="주술고전 가상 교실">
+  <div class="cr-head">
+    <div class="cr-head-copy">
+      <p class="cr-kicker">JUJUTSU HIGH · CLASSROOM</p>
+      <h2 class="cr-title">주술고전 1학년 교실</h2>
+    </div>
+    <div class="cr-head-actions">
+      <button type="button" class="cr-btn" id="crMySeatBtn">내 자리</button>
+      <button type="button" class="cr-btn" id="crChatBtn" aria-pressed="true">수다 ON</button>
+    </div>
+  </div>
+
+  <div class="cr-classbar">
+    <div class="cr-classnav" id="crClassNav" role="tablist" aria-label="반 선택"></div>
+    <p class="cr-count" id="crSeatCount" hidden>0 / 25석</p>
+  </div>
+
+  <div class="cr-stage-wrap">
+    <div class="cr-stage" id="crStage">
+      <img class="cr-bg" src="assets/classroom.webp" alt="주술고전 교실" draggable="false">
+      <div class="cr-chalk" id="crChalk" aria-live="polite">1반</div>
+      <div class="cr-seats" id="crSeats"></div>
+      <div class="cr-avatars" id="crAvatars"></div>
+    </div>
+    <p class="cr-caption">빈 책상을 누르면 자리를 옮길 수 있어요 · 캐릭터를 누르면 한마디와 프로필이 열려요</p>
+  </div>
+
+  <p class="cr-note" id="crNote">로그인하면 빈 책상을 눌러 내 자리를 옮길 수 있어요.</p>
+</section>
+
+<aside class="cr-sheet" id="crSheet" hidden aria-label="좌석 정보">
+  <div class="cr-sheet-head">
+    <p class="cr-sheet-kicker" id="crSheetKicker">SEAT</p>
+    <button type="button" class="cr-sheet-close" id="crSheetClose" aria-label="닫기">×</button>
+  </div>
+  <div class="cr-sheet-body" id="crSheetBody"></div>
+</aside>
+
+<div class="tagbar">
+  <div class="tagbar-inner">
+    <span class="tag-status" id="tagStatus"></span>
+    <button type="button" class="tag-clear" id="tagClear" hidden>해제</button>
+    <button type="button" class="tag-options" id="tagOptionsBtn" aria-haspopup="dialog">
+      <span class="hash" aria-hidden="true">#</span> 태그 필터
+    </button>
+    <button type="button" class="tag-options tag-users" id="favUsersBtn" aria-haspopup="dialog">
+      <span class="star" aria-hidden="true">★</span> 즐겨찾기 · 유저 찾기
+    </button>
+  </div>
+</div>
+
+<main id="main">
+  <section class="mine" id="mineHeader" hidden aria-label="내 갤러리">
+    <div class="mine-inner">
+      <span class="avatar avatar-lg" id="mineAvatar"></span>
+      <div class="mine-copy">
+        <div class="mine-top">
+          <p class="mine-name" id="mineName"></p>
+          <div class="mine-social" id="mineSocial"></div>
+        </div>
+        <div class="mine-intro" id="mineIntro"></div>
+        <div class="mine-tabs" role="tablist" aria-label="내 갤러리 보기">
+          <button type="button" class="mine-tab" id="mineTabUploads" data-tab="uploads" role="tab" aria-selected="true">내가 올린 사진</button>
+          <button type="button" class="mine-tab" id="mineTabLiked" data-tab="liked" role="tab" aria-selected="false">♥ 마음</button>
+          <button type="button" class="mine-tab" id="mineTabSaves" data-tab="saves" role="tab" aria-selected="false">🔖 보관함</button>
+        </div>
+      </div>
+      <div class="mine-actions">
+        <div class="media-filter" id="mineMediaFilter" role="group" aria-label="미디어 필터">
+          <button type="button" data-media="all" aria-pressed="true">전체</button>
+          <button type="button" data-media="image" aria-pressed="false">사진</button>
+          <button type="button" data-media="video" aria-pressed="false">영상</button>
+        </div>
+        <div class="mine-actions-right">
+          <button type="button" class="btn-outline btn-sm" id="mineShare" aria-label="내 갤러리 링크 공유">🔗 공유</button>
+          <button type="button" class="btn-outline btn-sm" id="mineDownload" aria-label="내 사진 전체 다운로드">전체 다운로드</button>
+          <button type="button" class="btn-outline btn-sm" id="mineProfile">프로필 수정</button>
+          <button type="button" class="btn-text" id="mineClose">전체 갤러리</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mine user-gal" id="userHeader" hidden aria-label="회원 갤러리">
+    <div class="mine-inner">
+      <span class="avatar avatar-lg" id="userAvatar"></span>
+      <div class="mine-copy">
+        <div class="mine-top">
+          <p class="mine-name" id="userName"></p>
+          <div class="mine-social" id="userSocial"></div>
+        </div>
+        <div class="mine-intro" id="userIntro"></div>
+      </div>
+      <div class="mine-actions">
+        <div class="media-filter" id="userMediaFilter" role="group" aria-label="미디어 필터">
+          <button type="button" data-media="all" aria-pressed="true">전체</button>
+          <button type="button" data-media="image" aria-pressed="false">사진</button>
+          <button type="button" data-media="video" aria-pressed="false">영상</button>
+        </div>
+        <div class="mine-actions-right">
+          <button type="button" class="btn-text" id="userClose">전체 갤러리로</button>
+          <button type="button" class="btn-outline btn-sm" id="userShare" aria-label="이 갤러리 링크 공유">🔗 공유</button>
+          <button type="button" class="fav-toggle" id="userFav" aria-pressed="false">☆ 즐겨찾기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="feed-meta">
+    <span class="feed-label">DOLL ARCHIVE</span>
+  </div>
+
+  <section id="feed" class="masonry" aria-label="사진 피드" aria-busy="false"></section>
+
+  <div class="empty" id="empty" hidden>
+    <p class="empty-title" id="emptyTitle">아직 인형 사진이 없어요.</p>
+    <p class="empty-sub" id="emptySub">첫 사진을 올리면 여기부터 갤러리가 시작돼요.</p>
+    <div class="empty-actions">
+      <button type="button" class="btn-outline" id="emptyClear" hidden>태그 필터 해제</button>
+      <button type="button" class="btn-outline" id="emptyUpload">사진 올리기</button>
+    </div>
+  </div>
+
+  <div class="feed-more" id="feedMore" hidden>
+    <button type="button" class="more-btn" id="moreBtn">더 보기</button>
+    <span class="more-note" id="moreNote"></span>
+  </div>
+
+  <div class="feed-end" id="feedEnd" hidden></div>
+  <div class="sentinel" id="sentinel" aria-hidden="true"></div>
+
+  <footer class="site-foot">
+    <div class="foot-lines">
+      <span>© 2026 주술회전 인형 갤러리</span>
+      <span class="foot-credit">제작자 고죠사토루생일파티 <a href="https://x.com/gojosatoruparty" target="_blank" rel="noopener noreferrer">@gojosatoruparty</a> <button type="button" class="foot-inquiry" id="inquiryBtn">문의</button> <button type="button" class="foot-install" id="installBtn">📲 홈 화면에 추가</button></span>
+    </div>
+    <span>사진은 이 기기의 브라우저에만 저장됩니다 · 프로토타입</span>
+  </footer>
+</main>
+
+<button type="button" class="fab" id="fab" aria-label="인형 사진 올리기">
+  <span class="fab-plus" aria-hidden="true">+</span>
+  <span class="fab-text">사진 올리기</span>
+</button>
+
+<!-- ───────────────────────────── 라이트박스 ───────────────────────────── -->
+<div class="lightbox" id="lightbox" hidden>
+  <button type="button" class="lb-close" id="lbClose" aria-label="닫기">×</button>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="이전 사진">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+  </button>
+  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="다음 사진">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+  </button>
+  <div class="lb-panel" id="lbPanel">
+    <figure class="lb-figure" id="lbFigure">
+      <img id="lbImage" alt="" draggable="false">
+      <video id="lbVideo" controls playsinline autoplay muted loop hidden preload="metadata" draggable="false"></video>
+      <!-- 사진 더블탭·더블클릭 → 마음: 사진 중앙에 잠깐 떠오르는 흰 하트 -->
+      <span class="lb-heart-pop" id="lbHeartPop" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
+      </span>
+    </figure>
+    <div class="lb-info">
+      <div class="lb-head">
+        <div class="lb-who">
+          <div class="lb-who-line">
+            <button type="button" class="lb-who-btn" id="lbWho" title="이 회원의 갤러리 보기">
+              <span class="avatar avatar-sm" id="lbAvatar"></span>
+              <span class="lb-author" id="lbAuthor"></span>
+            </button>
+            <span class="lb-tag" id="lbCat"></span>
+            <span class="lb-hidden" id="lbHidden" hidden>숨김 중</span>
+          </div>
+          <time class="lb-date" id="lbDate"></time>
+        </div>
+        <span class="lb-head-right">
+          <button type="button" class="lb-fav" id="lbFav" aria-pressed="false">☆ 즐겨찾기</button>
+        </span>
+      </div>
+      <div class="lb-social-row" id="lbSocialRow"></div>
+      <p class="lb-text" id="lbText"></p>
+      <div class="lb-tags" id="lbTags"></div>
+      <div class="lb-foot">
+        <span class="lb-index" id="lbIndex"></span>
+        <button type="button" class="lb-like" id="lbLike" aria-pressed="false" aria-label="마음 누르기">
+          <span id="lbLikeMark" aria-hidden="true">♡</span> <span id="lbLikeCount">0</span>
+        </button>
+        <button type="button" class="lb-like lb-save" id="lbSave" aria-pressed="false" aria-label="보관함에 담기">
+          <span id="lbSaveMark" aria-hidden="true">🔖</span> <span id="lbSaveText">보관</span>
+        </button>
+        <button type="button" class="lb-like lb-share" id="lbShare" aria-label="이 사진 링크 공유">
+          <span aria-hidden="true">🔗</span> <span>공유</span>
+        </button>
+        <button type="button" class="lb-likers" id="lbLikers" hidden>마음 목록</button>
+        <span class="lb-dim" id="lbDim"></span>
+        <span class="lb-actions">
+          <button type="button" class="lb-edit lb-pin" id="lbPin" aria-pressed="false" hidden>📌 상단 고정</button>
+          <button type="button" class="lb-edit" id="lbDownload" hidden>다운로드</button>
+          <button type="button" class="lb-edit" id="lbEdit" hidden>수정</button>
+          <button type="button" class="lb-delete" id="lbDelete" hidden>이 사진 삭제</button>
+        </span>
+      </div>
+
+      <section class="lb-comments" id="lbComments" aria-label="댓글">
+        <div class="lb-comments-head">
+          <h3>댓글</h3>
+        </div>
+        <div class="lb-comment-list" id="lbCommentList"></div>
+        <p class="lb-comment-empty" id="lbCommentEmpty">아직 댓글이 없어요. 첫 댓글을 남겨보세요.</p>
+        <form class="lb-comment-form" id="lbCommentForm" hidden>
+          <label class="sr-only" for="lbCommentInput">댓글 내용</label>
+          <input id="lbCommentInput" type="text" maxlength="300" autocomplete="off"
+                 placeholder="댓글을 남겨보세요 (300자 이내)">
+          <button type="submit" id="lbCommentSubmit">등록</button>
+        </form>
+        <div class="lb-comment-login" id="lbCommentLogin" hidden>
+          <span>댓글을 쓰려면 로그인이 필요해요.</span>
+          <button type="button" id="lbCommentLoginBtn">로그인</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 즐겨찾기 · 유저 찾기 ───────────────────────────── -->
+<div class="modal" id="usersModal" hidden>
+  <div class="modal-backdrop" data-close="users"></div>
+  <div class="dialog dialog-users" role="dialog" aria-modal="true" aria-labelledby="usersTitle">
+    <button type="button" class="dlg-x" data-close="users" aria-label="닫기">×</button>
+    <p class="dlg-kicker">PEOPLE</p>
+    <h2 id="usersTitle">즐겨찾기 · 유저 찾기</h2>
+    <p class="dlg-sub">닉네임이나 아이디로 회원을 찾아 바로 갤러리에 들어갈 수 있어요. 즐겨찾기는 나만 볼 수 있습니다.</p>
+
+    <div class="fav-block">
+      <div class="tag-group-head">
+        <h3>내가 즐겨찾기한 사람</h3><span id="favCount"></span>
+      </div>
+      <div class="user-list" id="favList"></div>
+      <p class="user-empty" id="favEmpty">아직 즐겨찾기한 사람이 없어요. 마음에 드는 갤러리에서 ☆ 즐겨찾기를 눌러보세요.</p>
+    </div>
+
+    <label class="field user-search-field">
+      <span>검색</span>
+      <input id="userSearchInput" type="text" maxlength="20" autocomplete="off" autocapitalize="none"
+             spellcheck="false" placeholder="닉네임 또는 아이디 (예: bjd.atelier)">
+    </label>
+
+    <div class="user-list" id="userResults"></div>
+    <p class="user-empty" id="userResultsEmpty" hidden>검색 결과가 없어요.</p>
+
+    <div class="dlg-actions">
+      <button type="button" class="btn-primary" data-close="users">완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 마음 누른 사람 (내 사진만) ───────────────────────────── -->
+<div class="modal" id="likersModal" hidden>
+  <div class="modal-backdrop" data-close="likers"></div>
+  <div class="dialog dialog-users dialog-likers" role="dialog" aria-modal="true" aria-labelledby="likersTitle">
+    <button type="button" class="dlg-x" data-close="likers" aria-label="닫기">×</button>
+    <p class="dlg-kicker">MY PHOTO</p>
+    <h2 id="likersTitle">마음 누른 사람</h2>
+    <p class="dlg-sub">내 사진에 마음을 누른 회원이에요. 이 목록은 작성자에게만 보입니다.</p>
+    <div class="user-list" id="likersList"></div>
+    <p class="user-empty" id="likersEmpty" hidden>아직 마음을 누른 회원이 없어요.</p>
+    <div class="dlg-actions">
+      <button type="button" class="btn-primary" data-close="likers">완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 회원가입 / 로그인 ───────────────────────────── -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal-backdrop" data-close="auth"></div>
+  <div class="dialog dialog-auth" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button type="button" class="dlg-x" data-close="auth" aria-label="닫기">×</button>
+    <p class="dlg-kicker">DOLL GALLERY</p>
+    <h2 id="authTitle">로그인</h2>
+    <p class="dlg-sub" id="authSub">아이디와 비밀번호만 입력하면 끝나요.</p>
+
+    <form id="authForm" novalidate>
+      <div class="avatar-pick" id="signupAvatarField" hidden>
+        <span class="avatar avatar-lg avatar-pick-preview" id="signupAvatarPreview"></span>
+        <div class="avatar-pick-copy">
+          <span class="avatar-pick-label">프로필 사진 <em>선택</em></span>
+          <button type="button" class="link-btn" id="avatarPickBtn">사진 선택</button>
+          <p class="avatar-pick-note">정사각형으로 자동 크롭돼요.</p>
+        </div>
+        <input type="file" id="avatarInput" accept="image/*" hidden>
+      </div>
+
+      <label class="field">
+        <span>아이디</span>
+        <input id="authId" name="id" type="text" inputmode="text" autocomplete="username"
+               maxlength="20" placeholder="예: gojo_love" autocapitalize="none" spellcheck="false" required>
+      </label>
+
+      <div id="authNickField" hidden>
+        <label class="field">
+          <span>닉네임 <em>갤러리에 보이는 이름 · 3회까지 변경</em></span>
+          <input id="authNick" name="nickname" type="text" maxlength="20" autocomplete="nickname"
+                 placeholder="예: 고죠사랑" spellcheck="false">
+        </label>
+        <div class="field-pair">
+          <label class="field">
+            <span>X(트위터) 아이디 <em>선택</em></span>
+            <input id="authX" name="xHandle" type="text" maxlength="30" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" placeholder="@gojo_love">
+          </label>
+          <label class="field">
+            <span>인스타그램 아이디 <em>선택</em></span>
+            <input id="authIg" name="igHandle" type="text" maxlength="60" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" placeholder="@gojo_love">
+          </label>
+        </div>
+        <div class="field-pair">
+          <label class="field">
+            <span>블루스카이 <em>선택</em></span>
+            <input id="authBluesky" type="text" maxlength="200" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" placeholder="@handle.bsky.social 또는 URL">
+          </label>
+          <label class="field">
+            <span>유튜브 <em>선택</em></span>
+            <input id="authYoutube" type="text" maxlength="200" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" placeholder="@channel 또는 채널 URL">
+          </label>
+        </div>
+        <div class="field-pair">
+          <label class="field">
+            <span>틱톡 <em>선택</em></span>
+            <input id="authTiktok" type="text" maxlength="200" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" placeholder="@handle 또는 URL">
+          </label>
+          <label class="field">
+            <span>블로그 <em>선택</em></span>
+            <input id="authBlog" type="text" maxlength="200" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" placeholder="네이버·티스토리 등 URL">
+          </label>
+        </div>
+        <div class="field-pair">
+          <label class="field">
+            <span>포스타입 <em>선택</em></span>
+            <input id="authPostype" type="text" maxlength="200" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" placeholder="포스타입 URL">
+          </label>
+          <label class="field">
+            <span>개인 사이트 <em>선택</em></span>
+            <input id="authWebsite" type="text" maxlength="200" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" placeholder="릿링크·카드로 등 URL">
+          </label>
+        </div>
+        <label class="field">
+          <span>기본 첫 화면 <em>로그인하면 이 탭으로 시작</em></span>
+          <select id="authDefaultCat">
+            <option value="all">전체</option>
+            <option value="bjd">구관인형</option>
+            <option value="doll">인형</option>
+            <option value="plush">솜인형</option>
+            <option value="lookup">룩업</option>
+            <option value="mixed">혼합</option>
+            <option value="event">행사</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>비밀번호</span>
+        <span class="pw-wrap">
+          <input id="authPw" name="password" type="password" autocomplete="current-password"
+                 maxlength="64" placeholder="4자 이상" required>
+          <button type="button" class="pw-toggle" id="pwToggle" aria-label="비밀번호 보기">보기</button>
+        </span>
+      </label>
+      <p class="form-error" id="authError" role="alert" hidden></p>
+      <label class="switch-line switch-compact">
+        <input type="checkbox" id="rememberMe" checked>
+        <span class="switch-copy"><b>로그인 상태 유지</b><em>해제하면 이 탭을 닫을 때 로그아웃돼요.</em></span>
+      </label>
+      <button type="submit" class="btn-primary" id="authSubmit">로그인</button>
+    </form>
+
+    <p class="dlg-switch">
+      <span id="authSwitchText">처음이신가요?</span>
+      <button type="button" class="link-btn" id="authSwitch">회원가입</button>
+    </p>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 사진 올리기 ───────────────────────────── -->
+<div class="modal" id="uploadModal" hidden>
+  <div class="modal-backdrop" data-close="upload"></div>
+  <div class="dialog dialog-upload" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+    <button type="button" class="dlg-x" data-close="upload" aria-label="닫기">×</button>
+    <p class="dlg-kicker">NEW DOLL PHOTO</p>
+    <h2 id="uploadTitle">인형 사진 · 동영상 올리기</h2>
+    <p class="dlg-sub">고른 그대로의 비율로 올라가요. 사진은 긴 변에 맞춰 가볍게 압축되고, 동영상은 20MB 이하만 올릴 수 있어요.</p>
+
+    <form id="uploadForm" novalidate>
+      <input type="file" id="fileInput" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>
+
+      <div class="drop" id="drop">
+        <button type="button" class="pick-btn" id="pickBtn">사진 · 동영상 선택</button>
+        <p>또는 여기로 끌어다 놓으세요 · JPG · PNG · HEIC · MP4 · WEBM</p>
+      </div>
+
+      <div class="preview" id="preview" hidden>
+        <div class="preview-frame"><img id="previewImg" alt="선택한 사진 미리보기"></div>
+        <div class="preview-meta">
+          <p class="pv-name" id="pvName"></p>
+          <p class="pv-line" id="pvDims"></p>
+          <ul class="pv-sizes" id="pvSizes"></ul>
+          <p class="pv-save" id="pvSave"></p>
+        </div>
+        <button type="button" class="link-btn" id="rePick">다른 파일 선택</button>
+      </div>
+
+      <div class="video-pick" id="videoPick" hidden>
+        <label class="vp-range" for="videoSeek">
+          <span>썸네일 시점 <b id="vpTime">0.0초</b></span>
+          <input type="range" id="videoSeek" min="0" max="1" step="0.05" value="0">
+        </label>
+        <div class="vp-actions">
+          <button type="button" class="btn-outline btn-sm" id="thumbPick">별도 썸네일 이미지 선택</button>
+          <button type="button" class="link-btn" id="thumbReset">첫 프레임부터 다시</button>
+        </div>
+        <p class="vp-note" id="vpNote">슬라이더를 움직이면 그 장면이 피드 썸네일로 바로 잡혀요.</p>
+        <input type="file" id="thumbInput" accept="image/*" hidden>
+      </div>
+
+      <div class="progress" id="uploadProgress" hidden><span></span></div>
+
+      <div class="field field-cat">
+        <span>카테고리 <em>필수</em></span>
+        <div class="chips" id="catChips" role="radiogroup" aria-label="카테고리 선택">
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="bjd">구관인형</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="doll">인형</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="plush">솜인형</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="lookup">룩업</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="mixed">혼합</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="event">행사</button>
+        </div>
+      </div>
+
+      <label class="switch-line">
+        <input type="checkbox" id="uploadHidden">
+        <span class="switch-copy"><b>숨김(나만 보기)</b><em>체크하면 내 갤러리에서만 보이고, 전체 피드에는 나오지 않아요.</em></span>
+      </label>
+
+      <div class="field field-tags">
+        <span>태그 <em>선택 · 여러 개 가능</em></span>
+        <div class="tag-editor" id="tagEditor">
+          <span class="tag-list" id="uploadTagList"></span>
+          <input id="tagInput" type="text" maxlength="30" autocomplete="off" placeholder="#고죠사토루, #20cm (엔터·쉼표로 추가)">
+        </div>
+        <div class="suggest-tags" id="suggestTags">
+          <span class="suggest-label">추천</span>
+          <!-- 추천 태그는 관리자 페이지 설정에 따라 스크립트가 채웁니다. -->
+        </div>
+      </div>
+
+      <label class="field field-text">
+        <span>설명 <em>선택</em></span>
+        <textarea id="uploadText" maxlength="500" rows="3" placeholder="이 사진에 대해 짧게 남겨보세요."></textarea>
+      </label>
+      <div class="char-count"><span id="textCount">0</span> / 500</div>
+
+      <p class="form-error" id="uploadError" role="alert" hidden></p>
+
+      <div class="dlg-actions">
+        <button type="button" class="btn-ghost" data-close="upload">취소</button>
+        <button type="submit" class="btn-primary" id="uploadSubmit" disabled>올리기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 태그 필터 ───────────────────────────── -->
+<div class="modal" id="tagModal" hidden>
+  <div class="modal-backdrop" data-close="tag"></div>
+  <div class="dialog dialog-tags" role="dialog" aria-modal="true" aria-labelledby="tagTitle">
+    <button type="button" class="dlg-x" data-close="tag" aria-label="닫기">×</button>
+    <p class="dlg-kicker">MY FILTER</p>
+    <h2 id="tagTitle">태그 필터</h2>
+    <p class="dlg-sub">보고 싶은 태그만 골라 보거나, 원치 않는 태그를 꺼두세요. 이 브라우저에만 저장됩니다.</p>
+
+    <div class="tag-group">
+      <div class="tag-group-head">
+        <h3>포함해서 보기</h3><span>하나라도 있으면 보여요</span>
+      </div>
+      <div class="tag-pool" id="includePool"></div>
+    </div>
+
+    <div class="tag-group">
+      <div class="tag-group-head">
+        <h3>숨기기</h3><span>하나라도 있으면 가려요</span>
+      </div>
+      <div class="tag-pool" id="excludePool"></div>
+    </div>
+
+    <p class="tag-pool-empty" id="tagPoolEmpty" hidden>아직 모은 태그가 없어요.</p>
+
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" id="tagReset">모두 해제</button>
+      <button type="button" class="btn-primary" data-close="tag">완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 내 프로필 ───────────────────────────── -->
+<div class="modal" id="profileModal" hidden>
+  <div class="modal-backdrop" data-close="profile"></div>
+  <div class="dialog dialog-profile" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <button type="button" class="dlg-x" data-close="profile" aria-label="닫기">×</button>
+    <p class="dlg-kicker">MY PROFILE</p>
+    <h2 id="profileTitle">내 프로필</h2>
+    <div class="profile-id-row">
+      <span class="profile-label">아이디</span>
+      <span class="profile-id-value" id="profileId"></span>
+      <span class="profile-lock">변경 불가</span>
+    </div>
+
+    <div class="profile-row">
+      <span class="avatar avatar-lg" id="profileAvatar"></span>
+      <div class="profile-copy">
+        <button type="button" class="btn-outline btn-sm" id="profilePick">프로필 사진 바꾸기</button>
+        <button type="button" class="link-btn" id="profileRemove">기본 이미지로</button>
+        <p class="avatar-pick-note">정사각형 160px로 저장돼요.</p>
+      </div>
+    </div>
+
+    <div class="nick-field">
+      <label class="field" for="nickInput">
+        <span>닉네임 <em class="nick-limit" id="nickLimitText">3회 남음 / 총 3회</em></span>
+        <span class="nick-line">
+          <input id="nickInput" name="nickname" type="text" maxlength="20" autocomplete="nickname"
+                 autocapitalize="none" spellcheck="false">
+          <button type="button" class="btn-outline btn-sm" id="nickSave">변경</button>
+        </span>
+      </label>
+      <p class="nick-note" id="nickNote" hidden>닉네임 변경 횟수(총 3회)를 모두 사용했습니다.</p>
+      <p class="form-error" id="nickError" role="alert" hidden></p>
+    </div>
+
+    <div class="social-field">
+      <label class="field">
+        <span>한 줄 소개 <em>30자 이내 · 언제든 수정</em></span>
+        <input id="profileIntro" type="text" maxlength="30" autocomplete="off"
+               placeholder="예: 흑장미 BJD를 모으는 방">
+      </label>
+      <label class="field">
+        <span>기본 첫 화면 카테고리 <em>로그인하면 이 탭으로 시작</em></span>
+        <select id="profileDefaultCat">
+          <option value="all">전체</option>
+          <option value="bjd">구관인형</option>
+          <option value="doll">인형</option>
+          <option value="plush">솜인형</option>
+          <option value="lookup">룩업</option>
+          <option value="mixed">혼합</option>
+          <option value="event">행사</option>
+        </select>
+      </label>
+      <div class="field-pair">
+        <label class="field">
+          <span>X(트위터) 아이디 <em>선택</em></span>
+          <input id="profileX" type="text" maxlength="30" autocomplete="off"
+                 autocapitalize="none" spellcheck="false" placeholder="@gojo_love">
+        </label>
+        <label class="field">
+          <span>인스타그램 아이디 <em>선택</em></span>
+          <input id="profileIg" type="text" maxlength="60" autocomplete="off"
+                 autocapitalize="none" spellcheck="false" placeholder="@gojo_love">
+        </label>
+      </div>
+      <div class="field-pair">
+        <label class="field">
+          <span>블루스카이 <em>선택</em></span>
+          <input id="profileBluesky" type="text" maxlength="200" autocomplete="off"
+                 autocapitalize="none" spellcheck="false" placeholder="@handle.bsky.social 또는 URL">
+        </label>
+        <label class="field">
+          <span>유튜브 <em>선택</em></span>
+          <input id="profileYoutube" type="text" maxlength="200" autocomplete="off"
+                 autocapitalize="none" spellcheck="false" placeholder="@channel 또는 채널 URL">
+        </label>
+      </div>
+      <div class="field-pair">
+        <label class="field">
+          <span>틱톡 <em>선택</em></span>
+          <input id="profileTiktok" type="text" maxlength="200" autocomplete="off"
+                 autocapitalize="none" spellcheck="false" placeholder="@handle 또는 URL">
+        </label>
+        <label class="field">
+          <span>블로그 <em>선택</em></span>
+          <input id="profileBlog" type="text" maxlength="200" autocomplete="off"
+                 autocapitalize="none" spellcheck="false" placeholder="네이버·티스토리 등 URL">
+        </label>
+      </div>
+      <div class="field-pair">
+        <label class="field">
+          <span>포스타입 <em>선택</em></span>
+          <input id="profilePostype" type="text" maxlength="200" autocomplete="off"
+                 autocapitalize="none" spellcheck="false" placeholder="포스타입 URL">
+        </label>
+        <label class="field">
+          <span>개인 사이트 <em>선택</em></span>
+          <input id="profileWebsite" type="text" maxlength="200" autocomplete="off"
+                 autocapitalize="none" spellcheck="false" placeholder="릿링크·카드로 등 URL">
+        </label>
+      </div>
+      <div class="social-save-row">
+        <button type="button" class="btn-outline btn-sm" id="socialSave">프로필 저장</button>
+        <span class="inline-status" id="socialStatus" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <p class="form-error" id="profileError" role="alert" hidden></p>
+
+    <div class="danger-zone">
+      <p>탈퇴하면 계정과 작성한 게시물이 7일간 유예된 뒤 영구 삭제됩니다.</p>
+      <button type="button" class="btn-outline btn-sm btn-danger-outline" id="accountDelete">회원 탈퇴</button>
+    </div>
+
+    <div class="dlg-actions">
+      <button type="button" class="btn-primary" data-close="profile">완료</button>
+    </div>
+    <input type="file" id="profileInput" accept="image/*" hidden>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 삭제 확인 ───────────────────────────── -->
+<div class="modal" id="confirmModal" hidden>
+  <div class="modal-backdrop" data-close="confirm"></div>
+  <div class="dialog dialog-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+    <h2 id="confirmTitle">사진을 삭제할까요?</h2>
+    <p class="confirm-body" id="confirmBody">삭제한 사진은 되돌릴 수 없어요.</p>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" id="confirmCancel">취소</button>
+      <button type="button" class="btn-primary btn-danger" id="confirmOk">삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 내 사진 수정 ───────────────────────────── -->
+<div class="modal" id="editModal" hidden>
+  <div class="modal-backdrop" data-close="edit"></div>
+  <div class="dialog dialog-edit" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <button type="button" class="dlg-x" data-close="edit" aria-label="닫기">×</button>
+    <p class="dlg-kicker">EDIT PHOTO</p>
+    <h2 id="editTitle">사진 정보 수정</h2>
+    <p class="dlg-sub">카테고리·태그·설명을 고칠 수 있어요. 사진 파일은 바뀌지 않습니다.</p>
+
+    <div class="field field-cat">
+      <span>카테고리 <em>필수</em></span>
+      <div class="chips" id="editChips" role="radiogroup" aria-label="카테고리 수정">
+        <button type="button" class="chip" role="radio" aria-checked="false" data-cat="bjd">구관인형</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-cat="doll">인형</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-cat="plush">솜인형</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-cat="lookup">룩업</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-cat="mixed">혼합</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-cat="event">행사</button>
+      </div>
+    </div>
+
+      <label class="switch-line">
+        <input type="checkbox" id="editHidden">
+        <span class="switch-copy"><b>숨김(나만 보기)</b><em>체크하면 내 갤러리에서만 보여요.</em></span>
+      </label>
+
+      <label class="field">
+        <span>태그 <em>선택 · 여러 개 가능</em></span>
+        <input id="editTags" type="text" maxlength="160" autocomplete="off" placeholder="#고죠사토루, #10cm">
+      </label>
+
+    <label class="field">
+      <span>설명 <em>선택</em></span>
+      <textarea id="editText" rows="3" maxlength="500" placeholder="이 사진에 대해 짧게 남겨보세요."></textarea>
+    </label>
+
+    <p class="form-error" id="editError" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="edit">취소</button>
+      <button type="button" class="btn-primary" id="editSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 회원 탈퇴 ───────────────────────────── -->
+<div class="modal" id="withdrawModal" hidden>
+  <div class="modal-backdrop" data-close="withdraw"></div>
+  <div class="dialog dialog-confirm" role="alertdialog" aria-modal="true" aria-labelledby="withdrawTitle">
+    <button type="button" class="dlg-x" data-close="withdraw" aria-label="닫기">×</button>
+    <h2 id="withdrawTitle">회원 탈퇴</h2>
+    <p class="confirm-body">탈퇴 시 계정과 작성한 게시물이 모두 삭제되며 복구할 수 없습니다.<br>
+      탈퇴 후 <b>7일 동안</b>은 같은 아이디·비밀번호로 다시 로그인하면 계정을 복구할 수 있습니다.</p>
+    <label class="field">
+      <span>비밀번호 확인</span>
+      <input id="withdrawPw" type="password" autocomplete="current-password" maxlength="64" placeholder="현재 비밀번호">
+    </label>
+    <p class="form-error" id="withdrawError" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="withdraw">취소</button>
+      <button type="button" class="btn-primary btn-danger" id="withdrawOk">탈퇴하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 탈퇴 계정 복구 ───────────────────────────── -->
+<div class="modal" id="restoreModal" hidden>
+  <div class="modal-backdrop" data-close="restore"></div>
+  <div class="dialog dialog-confirm" role="dialog" aria-modal="true" aria-labelledby="restoreTitle">
+    <h2 id="restoreTitle">탈퇴 유예 중인 계정입니다</h2>
+    <p class="confirm-body" id="restoreBody"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="restore">닫기</button>
+      <button type="button" class="btn-primary" id="restoreOk">계정 복구하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 관리자 로그인 (숨김 경로 #admin) ───────────────────────────── -->
+<div class="modal" id="adminLoginModal" hidden>
+  <div class="modal-backdrop" data-close="adminLogin"></div>
+  <div class="dialog dialog-admin-login" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+    <button type="button" class="dlg-x" data-close="adminLogin" aria-label="닫기">×</button>
+    <p class="dlg-kicker">ADMIN ONLY</p>
+    <h2 id="adminLoginTitle">관리자 로그인</h2>
+    <p class="dlg-sub">관리자만 들어갈 수 있는 페이지입니다.</p>
+
+    <form id="adminForm" novalidate>
+      <label class="field">
+        <span>관리자 아이디</span>
+        <input id="adminId" name="adminId" type="text" maxlength="20" autocomplete="off"
+               autocapitalize="none" spellcheck="false" placeholder="admin">
+      </label>
+      <label class="field">
+        <span>PIN</span>
+        <input id="adminPin" name="adminPin" type="password" inputmode="numeric" maxlength="12"
+               autocomplete="off" placeholder="PIN 4자리">
+      </label>
+      <p class="form-error" id="adminError" role="alert" hidden></p>
+      <button type="submit" class="btn-primary" id="adminSubmit">관리자로 들어가기</button>
+    </form>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 관리자 페이지 ───────────────────────────── -->
+<section class="admin" id="adminPanel" hidden aria-label="관리자 페이지">
+  <header class="admin-head">
+    <div class="admin-title">
+      <p class="admin-kicker">ADMIN CONSOLE</p>
+      <h2>관리자 페이지</h2>
+    </div>
+    <div class="admin-head-actions">
+      <button type="button" class="btn-outline btn-sm" id="adminClose">사이트로</button>
+      <button type="button" class="btn-text" id="adminLogout">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="admin-body">
+    <section class="admin-card">
+      <div class="admin-card-head">
+        <h3>기본 추천 태그</h3>
+        <p>업로드 화면의 추천 태그입니다. 추가·이름 수정·삭제·순서 이동 후 <b>저장</b>을 누르면 바로 반영됩니다.</p>
+      </div>
+      <div class="admin-taglist" id="adminTagList"></div>
+      <p class="admin-empty" id="adminTagEmpty" hidden>추천 태그가 없습니다. 아래에서 추가하세요.</p>
+      <div class="admin-add">
+        <input id="adminTagInput" type="text" maxlength="20" autocomplete="off" placeholder="새 추천 태그 (예: 행사)">
+        <button type="button" class="btn-outline btn-sm" id="adminTagAdd">추가</button>
+      </div>
+      <div class="admin-actions">
+        <span class="admin-status" id="adminTagStatus" role="status" aria-live="polite"></span>
+        <button type="button" class="btn-outline btn-sm" id="adminTagReset">기본값으로</button>
+        <button type="button" class="btn-primary btn-sm" id="adminTagSave">저장</button>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-card-head">
+        <h3>회원별 관리</h3>
+        <p>회원의 사진·동영상을 ZIP으로 한 번에 내려받을 수 있습니다. 탈퇴 유예 중인 계정은 7일 뒤 영구 삭제됩니다.</p>
+      </div>
+      <div class="admin-members" id="adminMembers"></div>
+      <p class="admin-empty" id="adminMembersEmpty" hidden>아직 가입한 회원이 없습니다.</p>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-card-head">
+        <h3>문의함</h3>
+        <p>회원이 보낸 문의입니다. 확인한 문의는 상태를 <b>확인됨</b>으로 바꿔 두세요.</p>
+      </div>
+      <div class="admin-inquiries" id="adminInquiries"></div>
+      <p class="admin-empty" id="adminInquiriesEmpty" hidden>아직 들어온 문의가 없습니다.</p>
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-card-head">
+        <h3>게시물 관리</h3>
+        <p>모든 사진의 태그를 고치거나 사진을 삭제할 수 있습니다. 샘플 사진을 지우면 갤러리에서 숨겨집니다.</p>
+      </div>
+      <div class="admin-posts" id="adminPosts"></div>
+      <p class="admin-empty" id="adminPostsEmpty" hidden>표시할 사진이 없습니다.</p>
+      <div class="admin-actions">
+        <span class="admin-status" id="adminPostStatus" role="status" aria-live="polite"></span>
+        <button type="button" class="btn-outline btn-sm" id="adminSeedRestore" hidden>샘플 사진 복원</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<div class="modal" id="inquiryModal" hidden>
+  <div class="modal-backdrop" data-close="inquiry"></div>
+  <div class="dialog dialog-inquiry" role="dialog" aria-modal="true" aria-labelledby="inquiryTitle">
+    <button type="button" class="dlg-x" data-close="inquiry" aria-label="닫기">×</button>
+    <p class="dlg-kicker">CONTACT</p>
+    <h2 id="inquiryTitle">문의</h2>
+    <p class="dlg-sub">운영자에게 보내는 문의입니다. 로그인하지 않아도 보낼 수 있어요.</p>
+
+    <p class="inquiry-direct">직접 메일 문의 <a href="mailto:11dd11@naver.com">11dd11@naver.com</a></p>
+
+    <form id="inquiryForm">
+      <p class="inquiry-sender" id="inquirySender"></p>
+      <label class="field" id="inquiryContactField" hidden>
+        <span>연락처 <em>선택</em></span>
+        <input id="inquiryContact" type="text" maxlength="60" autocomplete="off"
+               placeholder="이메일 또는 X 아이디 (비워도 돼요)">
+      </label>
+      <label class="field">
+        <span>제목</span>
+        <input id="inquirySubject" type="text" maxlength="60" autocomplete="off" placeholder="문의 제목">
+      </label>
+      <label class="field">
+        <span>내용</span>
+        <textarea id="inquiryBody" rows="4" maxlength="1000" placeholder="궁금한 점이나 불편한 점을 적어주세요 (1000자 이내)"></textarea>
+      </label>
+      <p class="form-error" id="inquiryError" role="alert" hidden></p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-primary" id="inquirySubmit">문의 보내기</button>
+      </div>
+    </form>
+
+    <div class="inquiry-history" id="inquiryHistoryBox" hidden>
+      <div class="inquiry-history-head">
+        <h3>내 문의 내역</h3>
+      </div>
+      <div class="inquiry-list" id="inquiryList"></div>
+      <p class="user-empty" id="inquiryEmpty" hidden>아직 보낸 문의가 없어요.</p>
+    </div>
+
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="inquiry">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 홈 화면 설치 안내 ───────────────────────────── -->
+<div class="modal" id="installModal" hidden>
+  <div class="modal-backdrop" id="installBackdrop"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <button type="button" class="dlg-x" id="installClose" aria-label="닫기">×</button>
+    <p class="dlg-kicker">APP INSTALL</p>
+    <h2 id="installTitle">폰 홈 화면에 추가하기</h2>
+    <p class="dlg-sub" id="installDesc"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn-primary" id="installOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  /* 저장소 선택: 프로토타입은 local. R2 준비가 끝나면 mode:'r2' + endpoint만 채우면 됩니다. */
+  window.MOSAIC_CONFIG = {
+    mode: 'local',
+    r2: { endpoint: '' }
+  };
+  (function () {
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+    var deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    var btn = document.getElementById('installBtn');
+    var modal = document.getElementById('installModal');
+    var desc = document.getElementById('installDesc');
+    var closeModal = function () { if (modal) modal.hidden = true; };
+    if (document.getElementById('installBackdrop')) document.getElementById('installBackdrop').addEventListener('click', closeModal);
+    if (document.getElementById('installClose')) document.getElementById('installClose').addEventListener('click', closeModal);
+    if (document.getElementById('installOk')) document.getElementById('installOk').addEventListener('click', closeModal);
+    if (btn) {
+      btn.addEventListener('click', function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(function () { deferredPrompt = null; });
+          return;
+        }
+        var ua = navigator.userAgent || '';
+        var isIOS = /iPhone|iPad|iPod/i.test(ua);
+        var isInApp = /KAKAOTALK|Twitter|NAVER|Instagram|FBAN|FBAV/i.test(ua);
+        if (isInApp) {
+          desc.textContent = '지금은 앱 안 브라우저예요. 오른쪽 위 또는 아래 메뉴에서 "기본 브라우저(Safari / Chrome)로 열기"를 누른 뒤 홈 화면에 추가해 주세요.';
+        } else if (isIOS) {
+          desc.textContent = 'Safari 하단의 공유 버튼(□↑)을 누른 뒤 "홈 화면에 추가"를 선택하면 앱처럼 바로 실행할 수 있어요.';
+        } else {
+          desc.textContent = '브라우저 오른쪽 위 메뉴(⋮)에서 "홈 화면에 추가" 또는 "앱 설치"를 누르면 휴대폰 바탕화면에 바로 추가돼요.';
+        }
+        if (modal) modal.hidden = false;
+      });
+    }
+  })();
+</script>
+<script src="storage.js"></script>
+<script src="app.js"></script>
+<script src="classroom.js"></script>
+</body>
+</html>

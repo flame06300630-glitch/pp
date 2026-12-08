@@ -1,0 +1,1167 @@
+/* =========================================================================
+   MOSAIC — classroom.js
+   주술고전 가상 교실 (갤러리 상단 `교실` 탭)
+
+   · 5×5 = 25석 × 기본 3반(1·2·3반) = 75석. 가득 차면 다음 반을 자동으로 만듭니다.
+   · 가입한 아이디(userId)는 교실 전체에서 오직 1석만 차지합니다(이동 시 기존 자리 즉시 비움).
+   · 저장 키: mosaic.classroom.v1 (갤러리의 mosaic.posts/users/... 키와 분리)
+   · 좌석 한 칸: { userId | seedId, nick, skin, msg, at }
+       userId  — 가입 회원의 아이디. 이름표는 항상 계정 닉네임(displayId)으로 동기화.
+       seedId  — 시드 갤러리 작성자(계정 없음). 갤러리 보기는 displayId로 이동.
+   · app.js가 교실 탭 진입/이탈과 가입·탈퇴·닉네임 변경 시 이 모듈을 호출합니다.
+   ========================================================================= */
+(function (global) {
+  'use strict';
+
+  var STORE_KEY = 'mosaic.classroom.v1';
+  var ADMIN_KEY = 'mosaic.admin.session.v1';
+  var SEATS_PER_CLASS = 25;
+  var BASE_CLASSES = 3;
+
+  /* 5행 × 5열 실측 좌표 (%) — 1024×1024 교실 이미지 기준 */
+  var ROW_Y = [34.5, 47.3, 60.2, 74.6, 89.2];
+  var ROW_X = [
+    [22.1, 35.4, 48.6, 61.9, 75.2],
+    [20.8, 34.7, 48.6, 62.5, 76.4],
+    [19.4, 34.0, 48.6, 63.2, 77.8],
+    [18.1, 33.3, 48.6, 63.8, 79.1],
+    [16.8, 32.6, 48.6, 64.5, 80.4]
+  ];
+  var SEATS = [];
+  for (var r = 0; r < 5; r++) {
+    for (var c = 0; c < 5; c++) {
+      SEATS.push({ id: r * 5 + c, row: r, col: c, x: ROW_X[r][c], y: ROW_Y[r] });
+    }
+  }
+
+  var SKINS = [
+    { id: 'mint', name: '민트', body: '#74d6b5', cheek: '#ff9eb5', glasses: false, hair: '' },
+    { id: 'pink', name: '핑크', body: '#ff9ec7', cheek: '#ff66a3', glasses: false, hair: '' },
+    { id: 'gold', name: '골드', body: '#f7c948', cheek: '#ff9070', glasses: false, hair: '' },
+    { id: 'violet', name: '라일락', body: '#b592f7', cheek: '#ffa6c9', glasses: false, hair: '' },
+    { id: 'blue', name: '블루', body: '#60a8ff', cheek: '#ffb0c8', glasses: false, hair: '' },
+    { id: 'coral', name: '코랄', body: '#ff7f73', cheek: '#ffd0b8', glasses: false, hair: '' }
+  ];
+
+  var TEACHERS = {
+    gojo: {
+      id: 'gojo', name: '고죠 사토루', body: '#e8eef8', cheek: '#b9d3ff', glasses: true, hair: '#f7fbff',
+      lines: ['자, 오늘 수업 시작할까~', '다들 집중 잘 하고 있네!', '질문 있는 사람 손 들어 봐', '조금만 더 하면 쉬는 시간~', '이 반 분위기 최고네!']
+    },
+    geto: {
+      id: 'geto', name: '게토 스구루', body: '#f7ece6', cheek: '#f2b8b5', glasses: false, hair: '#181822',
+      lines: ['사토루, 또 애들 두고 어디 간 건 아니지?', '자, 2반도 수업 시작할까', '다들 오늘 컨디션 어때?', '차 한 잔 마시면서 천천히 하자', '훌륭한 마음가짐이네']
+    },
+    shoko: {
+      id: 'shoko', name: '이에이리 쇼코', body: '#f7ece6', cheek: '#e8b6b3', glasses: false, hair: '#7d563f',
+      lines: ['다치면 바로 보건실로 와', '사토루랑 스구루, 또 말썽 피우지 마', '오늘 야근은 사양할게...', '다들 무리하지 말고 쉬면서 해', '반전술식은 만능이 아니라고']
+    }
+  };
+
+  function teacherForClass(cls, index) {
+    if (cls && cls.id === 'c2') return TEACHERS.geto;
+    if (cls && cls.id === 'c3') return TEACHERS.shoko;
+    var order = [TEACHERS.gojo, TEACHERS.geto, TEACHERS.shoko];
+    return order[(index || 0) % order.length];
+  }
+
+  /* 첫 화면이 휑하지 않도록 1반에 미리 앉아 있는 시드 갤러리 회원 7명 */
+  var SEED_MEMBERS = {
+    2: { seedId: 'bjd.atelier', nick: '흑장미 아뜰리에', skin: 'coral', msg: '흑장미 컨셉 준비 중' },
+    6: { seedId: 'gojo.archive', nick: '고죠 아카이브', skin: 'blue', msg: '눈가리는 다음 컷에' },
+    8: { seedId: 'plush.sukuna', nick: '솜쿠나', skin: 'gold', msg: '솜인형은 이불 위가 최고' },
+    12: { seedId: 'doll.room', nick: '돌룸', skin: 'violet', msg: '새 BJD 첫 촬영 중' },
+    14: { seedId: 'joint.diary', nick: '관절 일기', skin: 'mint', msg: '관절 라인 집중 관찰' },
+    16: { seedId: 'yuji_doll', nick: '이타도리 덕질방', skin: 'blue', msg: '액션 포즈 연습 중' },
+    22: { seedId: 'doll.bag', nick: '가방 속 친구들', skin: 'mint', msg: '키링 두 개 데리고 등교' }
+  };
+
+  var TEACHER_LINES = [
+    '자, 오늘 수업 시작할까~',
+    '다들 집중 잘 하고 있네!',
+    '질문 있는 사람 손 들어 봐',
+    '조금만 더 하면 쉬는 시간~',
+    '이 반 분위기 최고네!'
+  ];
+  var CHAT_LINES = [
+    '오늘도 열공 중!',
+    '고죠 쌤 수업 재밌다',
+    '매점 같이 가실 분~',
+    '방금 출석 체크 완료!',
+    '교실 분위기 너무 좋다',
+    '잠깐 물 마시고 올게요',
+    '새로 들어왔어요 👋'
+  ];
+  var TEACHER_SPOTS = [
+    { x: 47.6, y: 21.6 }, { x: 36.0, y: 23.0 }, { x: 59.5, y: 23.0 },
+    { x: 42.0, y: 24.4 }, { x: 54.0, y: 24.4 }, { x: 28.0, y: 23.4 }, { x: 67.0, y: 23.4 }
+  ];
+
+  var state = null;
+  var activeId = 'c1';
+  var chat = true;
+  var entered = false;
+  var sheetMode = null;
+  var sheetSeat = null;
+  var draftSkin = null;
+  var chatTimer = null;
+  var teacherTimer = null;
+  var els = {};
+
+  /* ------------------------------------------------------------------ utils */
+  function $(id) { return document.getElementById(id); }
+
+  function safeParse(raw) {
+    try {
+      var value = JSON.parse(raw);
+      return value == null ? null : value;
+    } catch (err) { return null; }
+  }
+
+  function randomOf(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  function hashStr(text) {
+    var h = 5381;
+    for (var i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  function skinFor(key) {
+    return SKINS[hashStr(String(key || 'guest')) % SKINS.length].id;
+  }
+
+  function skinById(id) {
+    for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i];
+    return SKINS[0];
+  }
+
+  function skinName(id) {
+    var s = skinById(id);
+    return s ? s.name : '민트';
+  }
+
+  function seatKey(seat) {
+    if (!seat) return '';
+    return seat.userId ? 'u:' + seat.userId : seat.seedId ? 's:' + seat.seedId : '';
+  }
+
+  function memberKey(seat) {
+    return seat && seat.userId ? seat.userId : seat && seat.seedId ? seat.seedId : '';
+  }
+
+  function isAdmin() {
+    try {
+      if (global.MosaicAuth) {
+        var me = global.MosaicAuth.currentUser();
+        if (me && me.role === 'admin') return true;
+      }
+      return Boolean(JSON.parse(global.localStorage.getItem(ADMIN_KEY) || 'null'));
+    } catch (err) { return false; }
+  }
+
+  /* ------------------------------------------------------------------ store */
+  function makeClass(number) {
+    return { id: 'c' + number, name: number + '반', label: number + '반', seats: new Array(SEATS_PER_CLASS).fill(null) };
+  }
+
+  function defaultStore() {
+    var classes = [];
+    for (var n = 1; n <= BASE_CLASSES; n++) classes.push(makeClass(n));
+    Object.keys(SEED_MEMBERS).forEach(function (key) {
+      var index = Number(key);
+      var member = SEED_MEMBERS[key];
+      classes[0].seats[index] = {
+        seedId: member.seedId,
+        nick: member.nick,
+        skin: member.skin,
+        msg: member.msg,
+        at: 0
+      };
+    });
+    return { v: 1, classes: classes, activeClassId: classes[0].id, chat: true, updatedAt: 0 };
+  }
+
+  function cleanSeat(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var seat = {};
+    if (raw.userId) {
+      seat.userId = String(raw.userId);
+      seat.nick = String(raw.nick || raw.userId).slice(0, 20);
+    } else if (raw.seedId) {
+      seat.seedId = String(raw.seedId);
+      seat.nick = String(raw.nick || raw.seedId).slice(0, 20);
+    } else {
+      return null;
+    }
+    seat.skin = skinById(raw.skin).id;
+    var list = [];
+    if (Array.isArray(raw.msgs)) {
+      list = raw.msgs.map(function (m) { return String(m || '').trim().slice(0, 30); }).filter(Boolean).slice(0, 3);
+    } else if (raw.msg) {
+      var single = String(raw.msg || '').trim().slice(0, 30);
+      if (single) list = [single];
+    }
+    seat.msgs = list;
+    seat.msg = list[0] || '';
+    seat.at = Number(raw.at) || 0;
+    return seat;
+  }
+
+  function seatMsgs(seat) {
+    if (!seat) return [];
+    if (Array.isArray(seat.msgs) && seat.msgs.length) return seat.msgs.filter(Boolean).slice(0, 3);
+    return seat.msg ? [seat.msg] : [];
+  }
+
+  function pickSeatMsg(seat) {
+    var list = seatMsgs(seat);
+    if (!list.length) return '';
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function dedupeSeats() {
+    var seen = {};
+    var changed = false;
+    state.classes.forEach(function (cls) {
+      cls.seats.forEach(function (seat, index) {
+        if (!seat) return;
+        var key = seatKey(seat);
+        if (!key) { cls.seats[index] = null; changed = true; return; }
+        if (seen[key]) { cls.seats[index] = null; changed = true; return; }
+        seen[key] = true;
+      });
+    });
+    return changed;
+  }
+
+  function normalizeStore(raw) {
+    if (!raw || !Array.isArray(raw.classes) || !raw.classes.length) raw = defaultStore();
+    var classes = [];
+    raw.classes.forEach(function (entry, i) {
+      if (!entry || typeof entry !== 'object') return;
+      var seats = new Array(SEATS_PER_CLASS).fill(null);
+      var source = Array.isArray(entry.seats) ? entry.seats : [];
+      for (var j = 0; j < SEATS_PER_CLASS; j++) seats[j] = cleanSeat(source[j]);
+      var name = String(entry.name || (i + 1) + '반').slice(0, 12);
+      classes.push({
+        id: String(entry.id || 'c' + (i + 1)),
+        name: name,
+        label: String(entry.label || name).slice(0, 16),
+        seats: seats
+      });
+    });
+    while (classes.length < BASE_CLASSES) classes.push(makeClass(classes.length + 1));
+
+    var ids = {};
+    classes.forEach(function (cls, i) {
+      if (ids[cls.id]) cls.id = cls.id + '_' + i;
+      ids[cls.id] = true;
+    });
+
+    var active = raw.activeClassId;
+    if (!classes.some(function (cls) { return cls.id === active; })) active = classes[0].id;
+
+    return {
+      v: 1,
+      classes: classes,
+      activeClassId: active,
+      chat: raw.chat !== false,
+      updatedAt: Number(raw.updatedAt) || 0
+    };
+  }
+
+  function load() {
+    state = normalizeStore(safeParse(global.localStorage.getItem(STORE_KEY)));
+    activeId = state.activeClassId;
+    chat = state.chat;
+    dedupeSeats();
+    save();
+  }
+
+  function save() {
+    if (!state) return;
+    state.activeClassId = activeId;
+    state.chat = chat;
+    state.updatedAt = Date.now();
+    try { global.localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (err) { /* 저장 실패는 무시 */ }
+  }
+
+  function currentClass() {
+    for (var i = 0; i < state.classes.length; i++) {
+      if (state.classes[i].id === activeId) return state.classes[i];
+    }
+    return state.classes[0];
+  }
+
+  function allEmptySeats() {
+    var out = [];
+    state.classes.forEach(function (cls) {
+      cls.seats.forEach(function (seat, index) {
+        if (!seat) out.push({ cls: cls, index: index });
+      });
+    });
+    return out;
+  }
+
+  function findUserSeat(userId) {
+    for (var i = 0; i < state.classes.length; i++) {
+      var cls = state.classes[i];
+      for (var j = 0; j < cls.seats.length; j++) {
+        var seat = cls.seats[j];
+        if (seat && seat.userId === userId) return { cls: cls, index: j, seat: seat };
+      }
+    }
+    return null;
+  }
+
+  function occupiedCount(cls) {
+    var n = 0;
+    cls.seats.forEach(function (seat) { if (seat) n++; });
+    return n;
+  }
+
+  function totalOccupied() {
+    var n = 0;
+    state.classes.forEach(function (cls) { n += occupiedCount(cls); });
+    return n;
+  }
+
+  function addClass() {
+    var number = state.classes.length + 1;
+    var id = 'c' + number;
+    while (state.classes.some(function (cls) { return cls.id === id; })) {
+      number += 1;
+      id = 'c' + number;
+    }
+    var cls = makeClass(number);
+    cls.id = id;
+    state.classes.push(cls);
+    return cls;
+  }
+
+  function removeUserEverywhere(userId) {
+    var removed = false;
+    state.classes.forEach(function (cls) {
+      cls.seats.forEach(function (seat, index) {
+        if (seat && seat.userId === userId) { cls.seats[index] = null; removed = true; }
+      });
+    });
+    return removed;
+  }
+
+  /* 빈 좌석 중 무작위 1석. 자리가 없으면 다음 반을 만들고 그 반에서 고릅니다. */
+  function assignUser(user) {
+    var existing = findUserSeat(user.id);
+    if (existing) {
+      if (existing.seat.nick !== user.displayId) {
+        existing.seat.nick = user.displayId;
+        save();
+      }
+      return existing;
+    }
+    var empties = allEmptySeats();
+    if (!empties.length) {
+      addClass();
+      empties = allEmptySeats();
+    }
+    var pick = randomOf(empties);
+    var seat = {
+      userId: user.id,
+      nick: user.displayId,
+      skin: skinFor(user.id),
+      msg: '',
+      at: Date.now()
+    };
+    pick.cls.seats[pick.index] = seat;
+    return { cls: pick.cls, index: pick.index, seat: seat };
+  }
+
+  function syncUsers() {
+    var auth = global.MosaicAuth;
+    if (!auth || !state) return Promise.resolve(state);
+    return Promise.resolve(auth.listUsers()).then(function (users) {
+      var list = Array.isArray(users) ? users : [];
+      var active = {};
+      list.forEach(function (user) {
+        if (!user || !user.id || user.deletedAt || user.banned) return;
+        if (Number(user.suspendedUntil) > Date.now()) return;
+        active[user.id] = user;
+      });
+
+      var changed = false;
+      state.classes.forEach(function (cls) {
+        cls.seats.forEach(function (seat, index) {
+          if (!seat || !seat.userId) return;
+          var user = active[seat.userId];
+          if (!user) { cls.seats[index] = null; changed = true; return; }
+          if (seat.nick !== user.displayId) { seat.nick = user.displayId; changed = true; }
+        });
+      });
+      if (dedupeSeats()) changed = true;
+
+      Object.keys(active).forEach(function (id) {
+        if (!findUserSeat(id)) { assignUser(active[id]); changed = true; }
+      });
+
+      if (changed) {
+        save();
+        if (entered) render();
+      }
+      return state;
+    }).catch(function () { return state; });
+  }
+
+  function releaseUser(userId) {
+    if (!state || !userId) return;
+    if (removeUserEverywhere(userId)) {
+      save();
+      if (entered) render();
+    }
+  }
+
+  function moveUserTo(user, cls, index) {
+    if (!user || !cls || cls.seats[index]) return false;
+    var existing = findUserSeat(user.id);
+    var skin = existing ? existing.seat.skin : skinFor(user.id);
+    var msgs = existing ? seatMsgs(existing.seat) : [];
+    var msg = msgs[0] || '';
+    removeUserEverywhere(user.id);
+    cls.seats[index] = {
+      userId: user.id,
+      nick: user.displayId,
+      skin: skin,
+      msgs: msgs,
+      msg: msg,
+      at: Date.now()
+    };
+    activeId = cls.id;
+    save();
+    return true;
+  }
+
+  /* ------------------------------------------------------------------- svg */
+  function skinSvg(skinId) {
+    var skin = TEACHERS[skinId] || skinById(skinId);
+    var isGeto = skinId === 'geto';
+    var isShoko = skinId === 'shoko';
+
+    var backHair = isShoko
+      ? '<path d="M8 14 Q6 32 9 43 L39 43 Q42 32 40 14 Q36 5 24 6 Q12 5 8 14 Z" fill="#6b3e2e"/>'
+      : (isGeto
+        ? '<circle cx="24" cy="6" r="4.8" fill="#181822"/>' +
+          '<path d="M9 17 Q8 30 12 36 L36 36 Q40 30 39 17 Z" fill="#181822"/>'
+        : '');
+
+    var outfit = '';
+    if (isGeto) {
+      /* 검은 원형 귀 피어싱만 유지 (입 아래 옷은 제거) */
+      outfit = '<circle cx="9.2" cy="24" r="2.1" fill="#111116" stroke="#ffffff" stroke-width="0.5"/>' +
+        '<circle cx="38.8" cy="24" r="2.1" fill="#111116" stroke="#ffffff" stroke-width="0.5"/>';
+    } else if (isShoko) {
+      /* 하얀 의사 가운(백의)만 깔끔하게 */
+      outfit = '<path d="M10 32 Q24 42 38 32 L36 40 Q24 43 12 40 Z" fill="#ffffff" stroke="#d4d4d8" stroke-width="0.8"/>';
+    }
+
+    var glasses = skin.glasses
+      ? '<rect x="11" y="18" width="10" height="6" fill="#171c26"/>' +
+        '<rect x="27" y="18" width="10" height="6" fill="#171c26"/>' +
+        '<line x1="21" y1="21" x2="27" y2="21" stroke="#171c26" stroke-width="2"/>'
+      : (isGeto
+        ? '<path d="M13 21 Q16.5 19.2 20 21" fill="none" stroke="#181822" stroke-width="2" stroke-linecap="round"/>' +
+          '<path d="M28 21 Q31.5 19.2 35 21" fill="none" stroke="#181822" stroke-width="2" stroke-linecap="round"/>'
+        : (isShoko
+          ? '<path d="M14 23.8 Q17 25 20 23.8" fill="none" stroke="#9e8780" stroke-width="1" opacity="0.7"/>' +
+            '<path d="M28 23.8 Q31 25 34 23.8" fill="none" stroke="#9e8780" stroke-width="1" opacity="0.7"/>' +
+            '<path d="M14.2 20.5 L19.8 20.5 A2.8 2.6 0 0 1 14.2 20.5 Z" fill="#1e1b18"/>' +
+            '<path d="M28.2 20.5 L33.8 20.5 A2.8 2.6 0 0 1 28.2 20.5 Z" fill="#1e1b18"/>' +
+            '<line x1="13.5" y1="20.5" x2="20.5" y2="20.5" stroke="#1e1b18" stroke-width="1.4" stroke-linecap="round"/>' +
+            '<line x1="27.5" y1="20.5" x2="34.5" y2="20.5" stroke="#1e1b18" stroke-width="1.4" stroke-linecap="round"/>' +
+            '<circle cx="17.6" cy="21.4" r="0.65" fill="#ffffff"/>' +
+            '<circle cx="31.6" cy="21.4" r="0.65" fill="#ffffff"/>'
+          : '<circle cx="17" cy="21" r="2.6" fill="#1e1b18"/>' +
+            '<circle cx="31" cy="21" r="2.6" fill="#1e1b18"/>' +
+            '<circle cx="17.8" cy="20" r="0.9" fill="#ffffff"/>' +
+            '<circle cx="31.8" cy="20" r="0.9" fill="#ffffff"/>'));
+
+    var hair = '';
+    if (isGeto) {
+      /* 올백 흑발 + 화면 오른쪽(오른쪽 눈 바깥쪽 위)으로 뚝 떨어지는 게토 특유 S자 앞머리 가닥 */
+      hair = '<path d="M9 17 Q14 7 24 8 Q34 7 39 17 Q32 11 24 11 Q16 11 9 17 Z" fill="' + skin.hair + '"/>' +
+        '<path d="M32.5 11.5 Q36.2 17.5 34.4 23.8 Q33.2 26.2 35.0 27.2 Q31.8 25.8 31.8 21.5 Q32.5 16.5 30.5 11.5 Z" fill="' + skin.hair + '"/>';
+    } else if (isShoko) {
+      /* 사진 기준: 중앙 가르마로 이마가 드러나고, 화면 왼쪽(오른쪽 눈 위)에만 뾰족한 앞머리 가닥 3줄 + 긴 갈색 옆머리 */
+      hair = '<path d="M8.5 17 Q11 5 24 6.5 Q37 5 39.5 17 Q37 11 33 10 Q28 9.5 24 10.5 Q20 9.5 15 10 Q11 11 8.5 17 Z" fill="#7c4734"/>' +
+        '<path d="M13 10.5 Q12 16 14 20 Q15 15 15.5 10 Z" fill="#7c4734"/>' +
+        '<path d="M16.2 10 Q15.8 15.5 17.5 19.5 Q18.2 14.5 18.2 9.8 Z" fill="#7c4734"/>' +
+        '<path d="M19.2 9.8 Q19.2 14 20.6 17.2 Q21.2 13.5 21 9.8 Z" fill="#7c4734"/>';
+    } else if (skin.hair) {
+      hair = '<path d="M10 15 Q16 4 24 8 Q32 4 38 15 Q31 11 24 12 Q17 11 10 15 Z" fill="' + skin.hair + '"/>';
+    } else {
+      hair = '<circle cx="24" cy="7" r="3" fill="' + skin.body + '"/>';
+    }
+
+    var faceExtra = '';
+    if (isShoko) {
+      /* 오른쪽 눈(화면 왼쪽 눈) 밑 눈물점 + 나른한 입 */
+      faceExtra = '<circle cx="15.5" cy="24.5" r="1" fill="#2b211c"/>' +
+        '<path d="M21 27.5 Q24 26.8 27 27.5" fill="none" stroke="#1e1b18" stroke-width="1.6" stroke-linecap="round"/>';
+    } else {
+      faceExtra = '<path d="M21 26.5 Q24 29 27 26.5" fill="none" stroke="#1e1b18" stroke-width="1.8" stroke-linecap="round"/>';
+    }
+
+    var gradientId = 'crg_' + skin.id;
+    return '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<defs><radialGradient id="' + gradientId + '" cx="35%" cy="30%" r="70%">' +
+      '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>' +
+      '<stop offset="100%" stop-color="' + skin.body + '" stop-opacity="0"/>' +
+      '</radialGradient></defs>' +
+      backHair +
+      '<rect x="9" y="8" width="30" height="33" rx="15" fill="' + skin.body + '" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>' +
+      '<rect x="9" y="8" width="30" height="33" rx="15" fill="url(#' + gradientId + ')"/>' +
+      outfit + hair + glasses +
+      '<ellipse cx="13" cy="25.5" rx="2.8" ry="1.6" fill="' + skin.cheek + '" opacity="0.75"/>' +
+      '<ellipse cx="35" cy="25.5" rx="2.8" ry="1.6" fill="' + skin.cheek + '" opacity="0.75"/>' +
+      faceExtra +
+      '</svg>';
+  }
+
+  /* ------------------------------------------------------------------ render */
+  function render() {
+    if (!state) return;
+    renderNav();
+    renderStage();
+    renderNote();
+  }
+
+  function renderNav() {
+    var cls = currentClass();
+    els.nav.textContent = '';
+    state.classes.forEach(function (item) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cr-classbtn';
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-selected', String(item.id === cls.id));
+      button.dataset.classId = item.id;
+      button.textContent = item.name;
+      button.title = item.name + ' · ' + occupiedCount(item) + '/25석';
+      button.addEventListener('click', function () { switchClass(item.id); });
+      els.nav.appendChild(button);
+    });
+    if (isAdmin()) {
+      var add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'cr-classadd';
+      add.textContent = '+ 반';
+      add.title = '관리자: 빈 반을 하나 더 만듭니다';
+      add.addEventListener('click', function () {
+        var made = addClass();
+        save();
+        switchClass(made.id);
+      });
+      els.nav.appendChild(add);
+    }
+  }
+
+  function renderStage() {
+    var cls = currentClass();
+    var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
+    els.chalk.textContent = cls.name;
+    els.seats.textContent = '';
+    els.avatars.textContent = '';
+    teacherNode = null;
+
+    SEATS.forEach(function (def) {
+      var seat = cls.seats[def.id];
+      var mine = Boolean(seat && seat.userId && me && seat.userId === me.id);
+
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cr-seat' + (mine ? ' is-mine' : '');
+      button.dataset.seat = String(def.id);
+      button.style.left = def.x + '%';
+      button.style.top = def.y + '%';
+      button.title = cls.name + ' ' + (def.id + 1) + '번 자리';
+      button.setAttribute('aria-label',
+        cls.name + ' ' + (def.id + 1) + '번 자리, ' + (seat ? seat.nick : '빈 자리'));
+      button.addEventListener('click', function () { onSeatClick(def.id); });
+      els.seats.appendChild(button);
+
+      if (seat) els.avatars.appendChild(makeAvatar(cls, def, seat, mine));
+    });
+
+    els.avatars.appendChild(makeTeacher());
+    els.count.textContent = occupiedCount(cls) + ' / 25석 · 전체 ' + totalOccupied() + '석';
+  }
+
+  function makeAvatar(cls, def, seat, mine) {
+    var node = document.createElement('button');
+    node.type = 'button';
+    node.className = 'cr-avatar' + (mine ? ' is-mine' : '');
+    node.dataset.seat = String(def.id);
+    node.dataset.member = memberKey(seat);
+    node.style.left = def.x + '%';
+    node.style.top = def.y + '%';
+    node.setAttribute('aria-label', seat.nick + ' 캐릭터 · ' + cls.name + ' ' + (def.id + 1) + '번');
+
+    var bubble = document.createElement('span');
+    bubble.className = 'cr-bubble';
+    bubble.textContent = pickSeatMsg(seat) || CHAT_LINES[0];
+
+    var body = document.createElement('span');
+    body.className = 'cr-avatar-body';
+    body.innerHTML = skinSvg(seat.skin);
+
+    var nick = document.createElement('span');
+    nick.className = 'cr-nick';
+    nick.textContent = seat.nick;
+
+    node.appendChild(bubble);
+    node.appendChild(body);
+    node.appendChild(nick);
+    node.addEventListener('click', function (event) {
+      event.stopPropagation();
+      onSeatClick(def.id);
+    });
+    return node;
+  }
+
+  var teacherNode = null;
+
+  function makeTeacher() {
+    var cls = currentClass();
+    var idx = state.classes.indexOf(cls);
+    var teacher = teacherForClass(cls, idx);
+    var node = document.createElement('button');
+    node.type = 'button';
+    node.className = 'cr-avatar is-teacher';
+    node.dataset.teacher = teacher.id;
+    node.style.left = TEACHER_SPOTS[0].x + '%';
+    node.style.top = TEACHER_SPOTS[0].y + '%';
+    node.setAttribute('aria-label', teacher.name + ' · 누르면 한마디');
+
+    var bubble = document.createElement('span');
+    bubble.className = 'cr-bubble';
+    bubble.textContent = teacher.lines[0];
+
+    var body = document.createElement('span');
+    body.className = 'cr-avatar-body';
+    body.innerHTML = skinSvg(teacher.id);
+
+    node.appendChild(bubble);
+    node.appendChild(body);
+    node.addEventListener('click', function (event) {
+      event.stopPropagation();
+      showBubble(node, randomOf(teacher.lines));
+    });
+    teacherNode = node;
+    return node;
+  }
+
+  function renderNote() {
+    var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
+    if (!els.note) return;
+    if (!me) {
+      els.note.textContent = '로그인하면 빈 책상에 앉아 캐릭터와 한마디를 남길 수 있어요.';
+      return;
+    }
+    var found = findUserSeat(me.id);
+    els.note.textContent = found
+      ? '내 자리 · ' + found.cls.name + ' ' + (found.index + 1) + '번 · 빈 책상을 누르면 그 자리로 옮겨 앉아요.'
+      : '빈 책상을 누르면 내 자리로 정해져요.';
+  }
+
+  function showBubble(node, text, ms) {
+    if (!node) return;
+    var bubble = node.querySelector('.cr-bubble');
+    if (!bubble) return;
+    bubble.textContent = text;
+    bubble.classList.add('is-on');
+    global.clearTimeout(node._bubbleTimer);
+    node._bubbleTimer = global.setTimeout(function () { bubble.classList.remove('is-on'); }, ms || 3200);
+  }
+
+  /* ------------------------------------------------------------------ sheet */
+  function openSheet(mode, index) {
+    sheetMode = mode;
+    sheetSeat = typeof index === 'number' ? index : null;
+    els.sheet.hidden = false;
+    if (mode === 'chalk') renderChalkSheet();
+    else if (mode === 'own') renderOwnSheet(sheetSeat);
+    else renderOtherSheet(sheetSeat);
+  }
+
+  function closeSheet() {
+    els.sheet.hidden = true;
+    sheetMode = null;
+    sheetSeat = null;
+    draftSkin = null;
+  }
+
+  function bodyStart(kicker, name, sub) {
+    els.sheetKicker.textContent = kicker;
+    els.body.textContent = '';
+    var title = document.createElement('h3');
+    title.className = 'cr-sh-name';
+    title.textContent = name;
+    els.body.appendChild(title);
+    if (sub) {
+      var subline = document.createElement('p');
+      subline.className = 'cr-sh-sub';
+      subline.textContent = sub;
+      els.body.appendChild(subline);
+    }
+  }
+
+  function addMessage(text) {
+    var quote = document.createElement('p');
+    quote.className = 'cr-sh-msg';
+    quote.textContent = text || '아직 한마디가 없어요.';
+    els.body.appendChild(quote);
+  }
+
+  function addSkinPicker(selected) {
+    var label = document.createElement('p');
+    label.className = 'cr-sh-label';
+    label.textContent = '캐릭터';
+    els.body.appendChild(label);
+
+    var preview = document.createElement('div');
+    preview.className = 'cr-sh-preview';
+    var previewBody = document.createElement('span');
+    previewBody.className = 'cr-avatar-body';
+    previewBody.style.width = '64px';
+    previewBody.style.height = '64px';
+    previewBody.innerHTML = skinSvg(selected);
+    preview.appendChild(previewBody);
+    els.body.appendChild(preview);
+
+    var grid = document.createElement('div');
+    grid.className = 'cr-skins';
+    grid.setAttribute('role', 'radiogroup');
+    grid.setAttribute('aria-label', '캐릭터 선택');
+    SKINS.forEach(function (skin) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'cr-skin' + (skin.id === selected ? ' is-on' : '');
+      chip.dataset.skin = skin.id;
+      chip.setAttribute('role', 'radio');
+      chip.setAttribute('aria-checked', String(skin.id === selected));
+      chip.innerHTML = skinSvg(skin.id) + '<span>' + skin.name + '</span>';
+      chip.addEventListener('click', function () {
+        draftSkin = skin.id;
+        Array.prototype.forEach.call(grid.children, function (child) {
+          var on = child.dataset.skin === skin.id;
+          child.classList.toggle('is-on', on);
+          child.setAttribute('aria-checked', String(on));
+        });
+        previewBody.innerHTML = skinSvg(skin.id);
+      });
+      grid.appendChild(chip);
+    });
+    els.body.appendChild(grid);
+    draftSkin = selected;
+  }
+
+  function addMessageField(msgsOrValue, id) {
+    var list = Array.isArray(msgsOrValue) ? msgsOrValue : (msgsOrValue ? [msgsOrValue] : []);
+    var label = document.createElement('p');
+    label.className = 'cr-sh-label';
+    label.textContent = '한마디 (최대 3개 · 클릭할 때 랜덤 표시)';
+    els.body.appendChild(label);
+    var wrap = document.createElement('div');
+    wrap.className = 'cr-sh-inputs';
+    var inputs = [];
+    var placeholders = ['예: 오늘도 파이팅!', '두 번째 한마디 (선택)', '세 번째 한마디 (선택)'];
+    for (var i = 0; i < 3; i++) {
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.id = i === 0 ? id : id + '_' + (i + 1);
+      input.className = 'cr-sh-input';
+      input.dataset.field = 'msg';
+      input.maxLength = 30;
+      input.autocomplete = 'off';
+      input.placeholder = placeholders[i];
+      input.value = list[i] || '';
+      wrap.appendChild(input);
+      inputs.push(input);
+    }
+    els.body.appendChild(wrap);
+    return {
+      getValues: function () {
+        return inputs.map(function (el) { return String(el.value || '').trim().slice(0, 30); }).filter(Boolean).slice(0, 3);
+      }
+    };
+  }
+
+  function addActions(actions) {
+    var row = document.createElement('div');
+    row.className = 'cr-sh-actions';
+    actions.forEach(function (item) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cr-btn' + (item.kind ? ' cr-btn-' + item.kind : '') + (item.wide ? ' cr-btn-wide' : '');
+      button.id = item.id || '';
+      button.textContent = item.label;
+      if (item.onClick) button.addEventListener('click', item.onClick);
+      row.appendChild(button);
+    });
+    els.body.appendChild(row);
+  }
+
+  function addHint(text) {
+    var hint = document.createElement('p');
+    hint.className = 'cr-sh-hint';
+    hint.textContent = text;
+    els.body.appendChild(hint);
+  }
+
+  function renderOwnSheet(index) {
+    var cls = currentClass();
+    var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
+    if (!me) { closeSheet(); return; }
+    var seat = cls.seats[index];
+    if (!seat || seat.userId !== me.id) { closeSheet(); return; }
+
+    bodyStart('MY SEAT', '내 자리 · ' + cls.name + ' ' + (index + 1) + '번',
+      '@' + me.id + ' · 이름표는 계정 닉네임(' + me.displayId + ')으로 고정돼요.');
+    addMessage(pickSeatMsg(seat));
+    addSkinPicker(seat.skin);
+    var msgField = addMessageField(seatMsgs(seat), 'crMsgInput');
+
+    addActions([
+      {
+        id: 'crSaveSeat', label: '저장', kind: 'primary', onClick: function () {
+          var live = currentClass().seats[index];
+          if (!live || live.userId !== me.id) { closeSheet(); return; }
+          live.skin = draftSkin || live.skin;
+          var nextMsgs = msgField.getValues();
+          live.msgs = nextMsgs;
+          live.msg = nextMsgs[0] || '';
+          live.nick = me.displayId;
+          save();
+          render();
+          if (global.MosaicApp && MosaicApp.toast) MosaicApp.toast('내 자리를 저장했어요.');
+        }
+      },
+      {
+        id: 'crMyGallery', label: '내 갤러리 보기', kind: 'wide', onClick: function () {
+          closeSheet();
+          if (global.MosaicApp) MosaicApp.openMine();
+        }
+      },
+      {
+        id: 'crLeaveSeat', label: '자리 비우기', kind: 'ghost', onClick: function () {
+          if (removeUserEverywhere(me.id)) {
+            save();
+            render();
+            closeSheet();
+            if (global.MosaicApp && MosaicApp.toast) MosaicApp.toast('자리를 비웠어요. 빈 책상을 눌러 다시 앉을 수 있어요.');
+          }
+        }
+      }
+    ]);
+    addHint('이름표는 프로필 닉네임으로만 바뀌어요(총 3회 제한). 캐릭터와 한마디, 자리 이동만 여기서 고칠 수 있어요.');
+  }
+
+  function renderOtherSheet(index) {
+    var cls = currentClass();
+    var seat = cls.seats[index];
+    if (!seat) { closeSheet(); return; }
+    var key = memberKey(seat);
+    var admin = isAdmin();
+
+    bodyStart(admin ? 'MEMBER SEAT · ADMIN' : 'CLASSMATE',
+      seat.nick,
+      '@' + key + ' · ' + cls.name + ' ' + (index + 1) + '번');
+    addMessage(pickSeatMsg(seat));
+
+    if (!admin) {
+      addActions([
+        {
+          id: 'crUserGallery', label: '갤러리 보기 →', kind: 'primary', wide: true, onClick: function () {
+            closeSheet();
+            if (global.MosaicApp) MosaicApp.openUser(key);
+          }
+        }
+      ]);
+      addHint('이 자리는 ' + seat.nick + ' 님 자리예요. 수정은 본인만 할 수 있어요.');
+      return;
+    }
+
+    addSkinPicker(seat.skin);
+    var msgField = addMessageField(seatMsgs(seat), 'crAdminMsgInput');
+    addActions([
+      {
+        id: 'crUserGallery', label: '갤러리 보기 →', kind: 'primary', wide: true, onClick: function () {
+          closeSheet();
+          if (global.MosaicApp) MosaicApp.openUser(key);
+        }
+      },
+      {
+        id: 'crAdminSave', label: '관리자 저장', onClick: function () {
+          var live = currentClass().seats[index];
+          if (!live) { closeSheet(); return; }
+          live.skin = draftSkin || live.skin;
+          var nextMsgs = msgField.getValues();
+          live.msgs = nextMsgs;
+          live.msg = nextMsgs[0] || '';
+          save();
+          render();
+          if (global.MosaicApp && MosaicApp.toast) MosaicApp.toast('좌석을 수정했어요.');
+        }
+      },
+      {
+        id: 'crAdminClear', label: '자리 비우기', kind: 'ghost', onClick: function () {
+          var live = currentClass().seats[index];
+          if (live) {
+            currentClass().seats[index] = null;
+            save();
+            render();
+            closeSheet();
+            if (global.MosaicApp && MosaicApp.toast) MosaicApp.toast('좌석을 비웠어요.');
+          }
+        }
+      }
+    ]);
+    addHint('관리자 모드: 캐릭터·한마디 수정과 자리 비우기가 가능해요. 이름표는 회원 계정 닉네임으로 고정됩니다.');
+  }
+
+  function renderChalkSheet() {
+    var cls = currentClass();
+    bodyStart('CHALKBOARD', '칠판 문구', cls.name + ' 칠판에만 저장돼요. 반을 바꾸면 그 반의 칠판이 보여요.');
+    var label = document.createElement('p');
+    label.className = 'cr-sh-label';
+    label.textContent = '칠판에 쓸 이름';
+    els.body.appendChild(label);
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'crChalkInput';
+    input.className = 'cr-sh-input';
+    input.maxLength = 16;
+    input.autocomplete = 'off';
+    input.value = cls.label || cls.name;
+    els.body.appendChild(input);
+
+    addActions([
+      {
+        id: 'crChalkSave', label: '칠판에 쓰기', kind: 'primary', onClick: function () {
+          var live = currentClass();
+          live.label = String(input.value || '').trim().slice(0, 16) || live.name;
+          save();
+          render();
+          closeSheet();
+          if (global.MosaicApp && MosaicApp.toast) MosaicApp.toast(live.name + ' 칠판을 고쳤어요.');
+        }
+      }
+    ]);
+    addHint('반을 전환하면 각 반에 저장된 칠판 문구가 그대로 나타나요.');
+  }
+
+  /* ----------------------------------------------------------------- events */
+  function onSeatClick(index) {
+    var cls = currentClass();
+    var seat = cls.seats[index];
+    var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
+
+    if (seat) {
+      if (seat.userId && me && seat.userId === me.id) openSheet('own', index);
+      else openSheet('other', index);
+      return;
+    }
+
+    if (!me) {
+      closeSheet();
+      if (global.MosaicApp) {
+        if (MosaicApp.toast) MosaicApp.toast('로그인하면 빈 책상에 앉을 수 있어요.');
+        if (MosaicApp.openAuth) MosaicApp.openAuth('signup');
+      }
+      return;
+    }
+
+    var moved = moveUserTo(me, cls, index);
+    if (moved) {
+      closeSheet();
+      render();
+      renderNote();
+      if (global.MosaicApp && MosaicApp.toast) {
+        MosaicApp.toast(me.displayId + ' 님, ' + cls.name + ' ' + (index + 1) + '번 자리로 옮겼어요.');
+      }
+    }
+  }
+
+  function switchClass(id) {
+    if (!state.classes.some(function (cls) { return cls.id === id; })) return;
+    activeId = id;
+    save();
+    closeSheet();
+    render();
+  }
+
+  function mySeatAction() {
+    var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
+    if (!me) {
+      if (global.MosaicApp) {
+        if (MosaicApp.toast) MosaicApp.toast('로그인하면 내 자리를 볼 수 있어요.');
+        if (MosaicApp.openAuth) MosaicApp.openAuth('login');
+      }
+      return;
+    }
+    syncUsers().then(function () {
+      var found = findUserSeat(me.id);
+      if (!found) {
+        if (global.MosaicApp && MosaicApp.toast) MosaicApp.toast('아직 자리가 없어요. 빈 책상을 눌러 앉아 보세요.');
+        return;
+      }
+      activeId = found.cls.id;
+      save();
+      render();
+      openSheet('own', found.index);
+      if (els.stageWrap && els.stageWrap.scrollIntoView) {
+        els.stageWrap.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    });
+  }
+
+  function bind() {
+    els.sheetClose.addEventListener('click', closeSheet);
+    els.mySeatBtn.addEventListener('click', mySeatAction);
+    els.chatBtn.addEventListener('click', function () {
+      chat = !chat;
+      state.chat = chat;
+      save();
+      updateChatButton();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      if (!els.sheet.hidden) { closeSheet(); }
+    });
+  }
+
+  function updateChatButton() {
+    els.chatBtn.setAttribute('aria-pressed', String(chat));
+    els.chatBtn.textContent = chat ? '수다 ON' : '수다 OFF';
+  }
+
+  /* --------------------------------------------------------------- chat loop */
+  function startLoops() {
+    if (!chatTimer) {
+      chatTimer = global.setInterval(function () {
+        if (!entered || chat !== true || !els.view || els.view.hidden) return;
+        var nodes = els.avatars.querySelectorAll('.cr-avatar:not(.is-teacher)');
+        if (!nodes.length) return;
+        var node = nodes[Math.floor(Math.random() * nodes.length)];
+        var seat = currentClass().seats[Number(node.dataset.seat)];
+        var picked = pickSeatMsg(seat);
+        showBubble(node, picked || randomOf(CHAT_LINES));
+      }, 4200);
+    }
+    if (!teacherTimer) {
+      teacherTimer = global.setInterval(function () {
+        if (!entered || !teacherNode || !els.view || els.view.hidden) return;
+        var spot = randomOf(TEACHER_SPOTS);
+        teacherNode.style.left = spot.x + '%';
+        teacherNode.style.top = spot.y + '%';
+        var cls = currentClass();
+        var teacher = teacherForClass(cls, state.classes.indexOf(cls));
+        if (chat && Math.random() < 0.5) showBubble(teacherNode, randomOf(teacher.lines));
+      }, 5600);
+    }
+  }
+
+  /* ------------------------------------------------------------------- init */
+  function cacheEls() {
+    els.view = $('classroomView');
+    els.stage = $('crStage');
+    els.stageWrap = document.querySelector('.cr-stage-wrap');
+    els.chalk = $('crChalk');
+    els.seats = $('crSeats');
+    els.avatars = $('crAvatars');
+    els.nav = $('crClassNav');
+    els.count = $('crSeatCount');
+    els.note = $('crNote');
+    els.sheet = $('crSheet');
+    els.sheetKicker = $('crSheetKicker');
+    els.sheetClose = $('crSheetClose');
+    els.body = $('crSheetBody');
+    els.mySeatBtn = $('crMySeatBtn');
+    els.chatBtn = $('crChatBtn');
+    return Boolean(els.view && els.stage && els.seats && els.avatars);
+  }
+
+  function init() {
+    if (!cacheEls()) return;
+    load();
+    bind();
+    updateChatButton();
+    render();
+    startLoops();
+    syncUsers();
+  }
+
+  function enter() {
+    entered = true;
+    render();
+    syncUsers();
+  }
+
+  function leave() {
+    entered = false;
+    closeSheet();
+  }
+
+  function seatLabelOf(userId) {
+    var found = state && findUserSeat(userId);
+    return found ? found.cls.name + ' ' + (found.index + 1) + '번' : '';
+  }
+
+  function debug() {
+    if (!state) return null;
+    var seen = {};
+    var duplicates = [];
+    var map = state.classes.map(function (cls) {
+      return {
+        id: cls.id,
+        name: cls.name,
+        label: cls.label,
+        seats: cls.seats.map(function (seat) {
+          if (!seat) return null;
+          var key = seatKey(seat);
+          if (seen[key]) duplicates.push(key);
+          seen[key] = true;
+          return { key: memberKey(seat), userId: seat.userId || '', seedId: seat.seedId || '', nick: seat.nick, skin: seat.skin, msg: seat.msg };
+        })
+      };
+    });
+    return {
+      key: STORE_KEY,
+      activeClassId: activeId,
+      classes: map,
+      duplicates: duplicates,
+      occupied: totalOccupied(),
+      chat: chat
+    };
+  }
+
+  global.MosaicClassroom = {
+    init: init,
+    enter: enter,
+    leave: leave,
+    refresh: function () { if (entered) render(); },
+    syncUsers: syncUsers,
+    releaseUser: releaseUser,
+    seatLabelOf: seatLabelOf,
+    openSeat: function (index) { openSheet('own', index); },
+    openClassroom: function () { if (global.MosaicApp) MosaicApp.openClassroom(); },
+    debug: debug,
+    storeKey: STORE_KEY
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(window);

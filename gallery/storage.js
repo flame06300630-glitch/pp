@@ -1,0 +1,1050 @@
+/* =========================================================================
+   MOSAIC — storage.js (데이터 어댑터)
+   -------------------------------------------------------------------------
+   앱(app.js)은 아래 두 네임스페이스만 사용합니다. 저장소를 바꿔도 앱은 그대로입니다.
+
+     MosaicStore.init()                 저장소 준비
+     MosaicStore.listPosts()            전체 사진 목록 (최신순)
+     MosaicStore.addPost(input)         사진 1장 저장 → 저장된 레코드 반환
+     MosaicStore.deletePost(id)         사진 1장 삭제
+     MosaicStore.configure({mode})      'local' | 'r2' 전환
+     MosaicStore.mode                   현재 어댑터 이름
+
+     MosaicAuth.signup(id, pw)          회원가입 (+ 자동 로그인)
+     MosaicAuth.login(id, pw)           로그인
+     MosaicAuth.logout()                로그아웃
+     MosaicAuth.currentUser()           현재 로그인 사용자 {id, displayId} | null
+
+   ── 어댑터 2종 ───────────────────────────────────────────────────────────
+   1) local  : 지금 바로 동작. 게시물 IndexedDB(Blob) → 실패 시 localStorage(dataURL),
+               회원/세션 localStorage. 서버 없이 프로토타입 검수용.
+   2) r2     : Cloudflare R2(이미지) + Worker/D1(메타데이터·인증)용 어댑터.
+               업로드할 때 이미 만들어진 thumb/full WebP Blob 2종을 그대로 받아
+               multipart로 보내고, 서버가 돌려준 공개 URL + 메타데이터를 레코드로 사용.
+
+   ── R2 어댑터가 기대하는 Worker API 계약 ────────────────────────────────
+   Base: MOSAIC_CONFIG.r2.endpoint (예: https://mosaic-api.example.workers.dev)
+
+   POST   /posts                 multipart/form-data
+          thumb : Blob(image/webp)   썸네일 (가로 ≤600)
+          full  : Blob(image/webp)   고화질 (긴 변 ≤1800)
+          meta  : JSON 문자열 {category,tags,text,width,height,thumbWidth,thumbHeight,
+                               fullWidth,fullHeight,bytes:{original,thumb,full}}
+          → 201 {post:{id,userId,displayId,avatar,category,tags,text,width,height,
+                       createdAt,thumbUrl,fullUrl,bytes}}
+   GET    /posts?limit=20&cursor=...   → 200 {posts:[...], nextCursor}
+   DELETE /posts/:id                    → 204
+   POST   /auth/signup {id,password,avatar} → 200 {token, user:{id,displayId,avatar}}
+   POST   /auth/login  {id,password}       → 200 {token, user:{id,displayId,avatar}}
+   PATCH  /auth/me     {avatar}            → 200 {user:{id,displayId,avatar}}
+   POST   /auth/logout                     → 204
+   GET    /auth/me                         → 200 {user:{id,displayId,avatar}}
+
+   R2 오브젝트 키 규칙(권장):
+     mosaic/{userId}/{postId}/thumb.webp
+     mosaic/{userId}/{postId}/full.webp
+   thumbUrl/fullUrl 은 R2 커스텀 도메인(또는 Worker 프록시)의 공개 URL.
+
+   서버 연동 시 app.js는 손대지 않습니다. 아래 configure만 호출하세요.
+     MosaicStore.configure({mode:'r2', r2:{endpoint:'https://...'}})
+   ========================================================================= */
+(function (global) {
+  'use strict';
+
+  var DB_NAME = 'mosaic-gallery';
+  var DB_VERSION = 1;
+  var STORE = 'posts';
+  var LS_POSTS = 'mosaic.posts.v1';
+  var LS_USERS = 'mosaic.users.v1';
+  var LS_SESSION = 'mosaic.session.v1';
+  var LS_CONFIG = 'mosaic.config.v1';
+  var LS_REMOTE_SESSION = 'mosaic.remote.session.v1';
+  var LS_SETTINGS = 'mosaic.settings.v1';
+  var NICKNAME_LIMIT = 3;
+  var CATEGORY_IDS = ['all', 'bjd', 'doll', 'plush', 'lookup', 'mixed', 'event'];
+
+  function cleanCategory(raw) {
+    var value = String(raw || 'all');
+    return CATEGORY_IDS.indexOf(value) !== -1 ? value : 'all';
+  }
+
+  function cleanHandle(raw) {
+    return String(raw || '').trim().replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30);
+  }
+
+  /* ------------------------------------------------------------------ utils */
+  function uid() {
+    return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function toHex(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) out += ('0' + bytes[i].toString(16)).slice(-2);
+    return out;
+  }
+
+  function blobToDataURL(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result)); };
+      reader.onerror = function () { reject(reader.error || new Error('파일을 읽지 못했어요.')); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function safeParse(raw, fallback) {
+    try {
+      var value = JSON.parse(raw);
+      return value == null ? fallback : value;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function merge(base, extra) {
+    var out = {};
+    var key;
+    for (key in base) if (Object.prototype.hasOwnProperty.call(base, key)) out[key] = base[key];
+    for (key in extra) if (Object.prototype.hasOwnProperty.call(extra, key)) out[key] = extra[key];
+    return out;
+  }
+
+  /* ======================================================================
+     LocalAdapter — 브라우저 저장소 (지금 바로 동작)
+     ====================================================================== */
+
+  var dbPromise = null;
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      if (!global.indexedDB) { reject(new Error('IndexedDB를 쓸 수 없어요.')); return; }
+      var request = global.indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = function () {
+        var db = request.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          var store = db.createObjectStore(STORE, { keyPath: 'id' });
+          store.createIndex('createdAt', 'createdAt', { unique: false });
+        }
+      };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { reject(request.error || new Error('IndexedDB를 열지 못했어요.')); };
+      request.onblocked = function () { reject(new Error('IndexedDB가 다른 탭에서 사용 중이에요.')); };
+    }).catch(function (err) {
+      dbPromise = null;
+      throw err;
+    });
+    return dbPromise;
+  }
+
+  function idbGetAll() {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, 'readonly');
+        var request = tx.objectStore(STORE).getAll();
+        request.onsuccess = function () { resolve(request.result || []); };
+        request.onerror = function () { reject(request.error); };
+      });
+    });
+  }
+
+  function idbPut(record) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(record);
+        tx.oncomplete = function () { resolve(record); };
+        tx.onerror = function () { reject(tx.error); };
+        tx.onabort = function () { reject(tx.error); };
+      });
+    });
+  }
+
+  function idbDelete(id) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+
+  function LocalAdapter() {
+    this.kind = 'local';
+    this._mode = null;
+  }
+
+  LocalAdapter.prototype._detect = function () {
+    if (this._mode) return Promise.resolve(this._mode);
+    var self = this;
+    return openDB().then(function () {
+      self._mode = 'idb';
+      return self._mode;
+    }).catch(function () {
+      self._mode = 'ls';
+      return self._mode;
+    });
+  };
+
+  LocalAdapter.prototype.init = function () { return this._detect(); };
+
+  LocalAdapter.prototype.listPosts = function () {
+    return this._detect().then(function (kind) {
+      if (kind === 'idb') {
+        return idbGetAll().then(function (rows) {
+          return rows.sort(function (a, b) { return b.createdAt - a.createdAt; });
+        });
+      }
+      var rows = safeParse(global.localStorage.getItem(LS_POSTS), []);
+      rows = Array.isArray(rows) ? rows : [];
+      return rows.sort(function (a, b) { return b.createdAt - a.createdAt; });
+    });
+  };
+
+  LocalAdapter.prototype.addPost = function (input) {
+    return this._detect().then(function (kind) {
+      var post = {
+        id: uid(),
+        userId: input.userId,
+        accountId: input.accountId || input.userId,
+        displayId: input.displayId,
+        nickname: input.nickname || input.displayId,
+        avatar: input.avatar || '',
+        xHandle: input.xHandle || '',
+        igHandle: input.igHandle || '',
+        category: input.category || 'doll',
+        tags: Array.isArray(input.tags) ? input.tags : [],
+        text: input.text || '',
+        mediaType: input.mediaType === 'video' ? 'video' : 'image',
+        hidden: Boolean(input.hidden),
+        width: input.width,
+        height: input.height,
+        thumbWidth: input.thumbWidth || input.width,
+        thumbHeight: input.thumbHeight || input.height,
+        thumb: input.thumb,
+        full: input.full || null,
+        video: input.video || null,
+        thumbType: input.thumbType || 'image/webp',
+        fullType: input.fullType || 'image/webp',
+        videoType: input.videoType || '',
+        bytes: input.bytes || {},
+        createdAt: Date.now()
+      };
+
+      if (kind === 'idb') {
+        return idbPut(post).then(function () { return post; });
+      }
+
+      var jobs = [blobToDataURL(post.thumb)];
+      jobs.push(post.full ? blobToDataURL(post.full) : Promise.resolve(''));
+      jobs.push(post.video ? blobToDataURL(post.video) : Promise.resolve(''));
+
+      return Promise.all(jobs).then(function (urls) {
+        var record = {
+          id: post.id,
+          userId: post.userId,
+          accountId: post.accountId,
+          displayId: post.displayId,
+          nickname: post.nickname,
+          avatar: post.avatar,
+          xHandle: post.xHandle,
+          igHandle: post.igHandle,
+          category: post.category,
+          tags: post.tags,
+          text: post.text,
+          mediaType: post.mediaType,
+          hidden: post.hidden,
+          width: post.width,
+          height: post.height,
+          thumbWidth: post.thumbWidth,
+          thumbHeight: post.thumbHeight,
+          thumbDataUrl: urls[0],
+          fullDataUrl: urls[1],
+          videoDataUrl: urls[2],
+          thumbType: post.thumbType,
+          fullType: post.fullType,
+          videoType: post.videoType,
+          bytes: post.bytes,
+          createdAt: post.createdAt
+        };
+        var rows = safeParse(global.localStorage.getItem(LS_POSTS), []);
+        if (!Array.isArray(rows)) rows = [];
+        rows.push(record);
+        try {
+          global.localStorage.setItem(LS_POSTS, JSON.stringify(rows));
+        } catch (err) {
+          throw new Error('브라우저 저장 공간이 가득 찼어요. 오래된 사진을 정리하거나 R2 모드로 전환해 주세요.');
+        }
+        return record;
+      });
+    });
+  };
+
+  LocalAdapter.prototype.updatePost = function (id, patch) {
+    return this._detect().then(function (kind) {
+      if (kind === 'idb') {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction(STORE, 'readwrite');
+            var store = tx.objectStore(STORE);
+            var request = store.get(id);
+            request.onsuccess = function () {
+              var row = request.result;
+              if (!row) { reject(new Error('사진을 찾지 못했어요.')); return; }
+              Object.assign(row, patch || {});
+              store.put(row);
+            };
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { reject(tx.error); };
+            tx.onabort = function () { reject(tx.error); };
+          });
+        });
+      }
+      var rows = safeParse(global.localStorage.getItem(LS_POSTS), []);
+      rows = Array.isArray(rows) ? rows : [];
+      var found = rows.filter(function (row) { return row.id === id; })[0];
+      if (!found) return Promise.reject(new Error('사진을 찾지 못했어요.'));
+      Object.assign(found, patch || {});
+      global.localStorage.setItem(LS_POSTS, JSON.stringify(rows));
+      return true;
+    });
+  };
+
+  LocalAdapter.prototype.getSettings = function () {
+    var saved = safeParse(global.localStorage.getItem(LS_SETTINGS), null);
+    return Promise.resolve(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {});
+  };
+
+  LocalAdapter.prototype.saveSettings = function (patch) {
+    var current = safeParse(global.localStorage.getItem(LS_SETTINGS), {});
+    if (!current || typeof current !== 'object' || Array.isArray(current)) current = {};
+    var next = merge(current, patch || {});
+    try {
+      global.localStorage.setItem(LS_SETTINGS, JSON.stringify(next));
+    } catch (err) {
+      return Promise.reject(new Error('설정을 저장하지 못했어요.'));
+    }
+    return Promise.resolve(next);
+  };
+
+  LocalAdapter.prototype.deletePost = function (id) {
+    return this._detect().then(function (kind) {
+      if (kind === 'idb') return idbDelete(id);
+      var rows = safeParse(global.localStorage.getItem(LS_POSTS), []);
+      rows = (Array.isArray(rows) ? rows : []).filter(function (row) { return row.id !== id; });
+      global.localStorage.setItem(LS_POSTS, JSON.stringify(rows));
+    });
+  };
+
+  /* ------------------------------------------------------------------ auth */
+  var ID_RE = /^[A-Za-z0-9._-]{4,20}$/;
+
+  function readUsers() {
+    var users = safeParse(global.localStorage.getItem(LS_USERS), []);
+    return Array.isArray(users) ? users : [];
+  }
+
+  function writeUsers(users) {
+    global.localStorage.setItem(LS_USERS, JSON.stringify(users));
+  }
+
+  function cleanHandle(raw) {
+    return String(raw || '').trim().replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30);
+  }
+
+  function cleanIntro(raw) {
+    return String(raw || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 30);
+  }
+
+  var LINK_KEYS = ['bluesky', 'youtube', 'tiktok', 'blog', 'postype', 'website'];
+
+  function cleanLinkValue(raw) {
+    var value = String(raw || '').trim();
+    if (!value) return '';
+    if (/^(javascript|data|vbscript|file):/i.test(value)) return '';
+    if (!/^https?:\/\//i.test(value)) value = 'https://' + value.replace(/^\/+/, '');
+    try {
+      var url = new global.URL(value);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+      return url.href;
+    } catch (err) { return ''; }
+  }
+
+  function cleanLinks(raw) {
+    var out = {};
+    LINK_KEYS.forEach(function (key) {
+      if (!raw || !raw[key]) return;
+      var value = cleanLinkValue(raw[key]);
+      if (value) out[key] = value;
+    });
+    return out;
+  }
+
+  function publicUser(user) {
+    var used = Math.max(0, Number(user.nicknameChangesUsed) || 0);
+    return {
+      id: user.id,
+      displayId: user.displayId,
+      nickname: user.displayId,
+      avatar: user.avatar || '',
+      intro: String(user.intro || '').slice(0, 30),
+      role: user.role === 'admin' ? 'admin' : 'member',
+      banned: Boolean(user.banned),
+      suspendedUntil: Number(user.suspendedUntil) || 0,
+      xHandle: user.xHandle || '',
+      igHandle: user.igHandle || '',
+      links: cleanLinks(user.links),
+      defaultCategory: cleanCategory(user.defaultCategory),
+      nicknameChangesUsed: used,
+      nicknameChangesLeft: Math.max(0, NICKNAME_LIMIT - used),
+      deletedAt: Number(user.deletedAt) || 0,
+      restoreUntil: Number(user.restoreUntil) || 0
+    };
+  }
+
+  var RESTORE_DAYS = 7;
+  var RESTORE_MS = RESTORE_DAYS * 24 * 60 * 60 * 1000;
+
+  function deleteAllPostsOf(userId) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, 'readwrite');
+        var store = tx.objectStore(STORE);
+        var request = store.getAll();
+        request.onsuccess = function () {
+          (request.result || []).forEach(function (row) {
+            if (row.userId === userId) store.delete(row.id);
+          });
+        };
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { reject(tx.error); };
+        tx.onabort = function () { reject(tx.error); };
+      });
+    }).catch(function () {
+      var rows = safeParse(global.localStorage.getItem(LS_POSTS), []);
+      rows = (Array.isArray(rows) ? rows : []).filter(function (row) { return row.userId !== userId; });
+      global.localStorage.setItem(LS_POSTS, JSON.stringify(rows));
+    });
+  }
+
+  function normalizeId(id) { return String(id || '').trim().toLowerCase(); }
+
+  function randomSalt() {
+    var bytes = new Uint8Array(16);
+    if (global.crypto && global.crypto.getRandomValues) global.crypto.getRandomValues(bytes);
+    else for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    return toHex(bytes.buffer);
+  }
+
+  function fallbackHash(message) {
+    var h = 5381;
+    for (var i = 0; i < message.length; i++) h = ((h * 33) ^ message.charCodeAt(i)) >>> 0;
+    return 'fnv1:' + h.toString(16);
+  }
+
+  function hashPassword(password, salt) {
+    var message = salt + ':' + password;
+    if (global.crypto && global.crypto.subtle && global.crypto.subtle.digest) {
+      return global.crypto.subtle.digest('SHA-256', new TextEncoder().encode(message))
+        .then(function (digest) { return 'sha256:' + toHex(digest); })
+        .catch(function () { return fallbackHash(message); });
+    }
+    return Promise.resolve(fallbackHash(message));
+  }
+
+  function setLocalSession(user, remember) {
+    var payload = JSON.stringify({
+      userId: user.id, displayId: user.displayId, avatar: user.avatar || '', at: Date.now()
+    });
+    if (remember === false) {
+      global.sessionStorage.setItem(LS_SESSION, payload);
+      global.localStorage.removeItem(LS_SESSION);
+    } else {
+      global.localStorage.setItem(LS_SESSION, payload);
+      global.sessionStorage.removeItem(LS_SESSION);
+    }
+  }
+
+  function readLocalSession() {
+    return safeParse(global.localStorage.getItem(LS_SESSION), null) ||
+      safeParse(global.sessionStorage.getItem(LS_SESSION), null);
+  }
+
+  function clearLocalSession() {
+    global.localStorage.removeItem(LS_SESSION);
+    global.sessionStorage.removeItem(LS_SESSION);
+  }
+
+  LocalAdapter.prototype.currentUser = function () {
+    var session = readLocalSession();
+    if (!session || !session.userId) return null;
+    var user = readUsers().filter(function (u) { return u.id === session.userId; })[0];
+    if (!user || user.deletedAt || user.banned) return null;
+    if (Number(user.suspendedUntil) > Date.now()) return null;
+    return publicUser(user);
+  };
+
+  LocalAdapter.prototype.signup = function (rawId, password, profile) {
+    var id = normalizeId(rawId);
+    var nickname = String((profile && profile.nickname) || '').trim();
+    if (!ID_RE.test(String(rawId || '').trim())) {
+      return Promise.reject(new Error('아이디는 영문·숫자·._- 4~20자로 입력해 주세요. (가입 후 변경 불가)'));
+    }
+    if (!nickname) {
+      return Promise.reject(new Error('닉네임을 입력해 주세요.'));
+    }
+    if (nickname.length > 20) {
+      return Promise.reject(new Error('닉네임은 20자 이하로 입력해 주세요.'));
+    }
+    if (String(password || '').length < 4) {
+      return Promise.reject(new Error('비밀번호는 4자 이상이어야 해요.'));
+    }
+    var users = readUsers();
+    if (users.some(function (u) { return u.id === id && u.banned; })) {
+      return Promise.reject(new Error('강퇴된 아이디입니다. 다시 가입할 수 없어요. 운영자에게 문의해 주세요.'));
+    }
+    if (users.some(function (u) { return u.id === id; })) {
+      return Promise.reject(new Error('이미 사용 중인 아이디예요.'));
+    }
+
+    var salt = randomSalt();
+    return hashPassword(password, salt).then(function (hash) {
+      var user = {
+        id: id,
+        displayId: nickname,
+        role: users.length === 0 ? 'admin' : 'member',
+        nicknameChangesUsed: 0,
+        salt: salt,
+        hash: hash,
+        avatar: (profile && profile.avatar) || '',
+        intro: cleanIntro(profile && profile.intro),
+        links: cleanLinks(profile && profile.links),
+        xHandle: cleanHandle(profile && profile.xHandle),
+        igHandle: cleanHandle(profile && profile.igHandle),
+        defaultCategory: cleanCategory(profile && profile.defaultCategory),
+        createdAt: Date.now()
+      };
+      users.push(user);
+      writeUsers(users);
+      setLocalSession(user, !(profile && profile.rememberMe === false));
+      return publicUser(user);
+    });
+  };
+
+  function dayLabel(ts) {
+    var d = new Date(Number(ts) || Date.now());
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+  }
+
+  LocalAdapter.prototype.login = function (rawId, password, remember) {
+    var id = normalizeId(rawId);
+    var user = readUsers().filter(function (u) { return u.id === id; })[0];
+    if (!user) return Promise.reject(new Error('아이디 또는 비밀번호가 맞지 않아요.'));
+    return hashPassword(password, user.salt).then(function (hash) {
+      if (hash !== user.hash) throw new Error('아이디 또는 비밀번호가 맞지 않아요.');
+      if (user.banned) {
+        var bannedErr = new Error('강퇴된 계정입니다. 운영자에게 문의해 주세요.');
+        bannedErr.code = 'banned';
+        throw bannedErr;
+      }
+      if (Number(user.suspendedUntil) > Date.now()) {
+        var suspendedErr = new Error('정지된 계정입니다. ' + dayLabel(user.suspendedUntil) + '까지 이용할 수 없어요.');
+        suspendedErr.code = 'suspended';
+        suspendedErr.suspendedUntil = Number(user.suspendedUntil);
+        throw suspendedErr;
+      }
+      if (user.deletedAt) {
+        if (Number(user.restoreUntil) <= Date.now()) {
+          return deleteAllPostsOf(user.id).then(function () {
+            writeUsers(readUsers().filter(function (u) { return u.id !== user.id; }));
+            throw new Error('탈퇴 후 7일이 지나 계정이 영구 삭제됐어요.');
+          });
+        }
+        var err = new Error('탈퇴 유예 중인 계정입니다.');
+        err.code = 'soft_deleted';
+        err.restoreUntil = Number(user.restoreUntil);
+        err.userId = user.id;
+        throw err;
+      }
+      setLocalSession(user, remember !== false);
+      return publicUser(user);
+    });
+  };
+
+  LocalAdapter.prototype.updateProfile = function (patch) {
+    var session = readLocalSession();
+    if (!session || !session.userId) return Promise.reject(new Error('로그인이 필요해요.'));
+    var users = readUsers();
+    var user = users.filter(function (u) { return u.id === session.userId; })[0];
+    if (!user) return Promise.reject(new Error('계정을 찾지 못했어요.'));
+    var remember = Boolean(global.localStorage.getItem(LS_SESSION));
+
+    patch = patch || {};
+    if (Object.prototype.hasOwnProperty.call(patch, 'avatar')) {
+      user.avatar = patch.avatar || '';
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'intro')) {
+      user.intro = cleanIntro(patch.intro);
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'links')) {
+      user.links = cleanLinks(patch.links);
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'xHandle')) {
+      user.xHandle = cleanHandle(patch.xHandle);
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'igHandle')) {
+      user.igHandle = cleanHandle(patch.igHandle);
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'defaultCategory')) {
+      user.defaultCategory = cleanCategory(patch.defaultCategory);
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'nickname')) {
+      var nickname = String(patch.nickname || '').trim();
+      if (!nickname) return Promise.reject(new Error('닉네임을 입력해 주세요.'));
+      if (nickname.length > 20) return Promise.reject(new Error('닉네임은 20자 이하로 입력해 주세요.'));
+      if (nickname !== user.displayId) {
+        var used = Math.max(0, Number(user.nicknameChangesUsed) || 0);
+        if (used >= NICKNAME_LIMIT) {
+          return Promise.reject(new Error('닉네임 변경 횟수(총 ' + NICKNAME_LIMIT + '회)를 모두 사용했습니다.'));
+        }
+        user.displayId = nickname;
+        user.nicknameChangesUsed = used + 1;
+      }
+    }
+    writeUsers(users);
+    setLocalSession(user, remember);
+    return Promise.resolve(publicUser(user));
+  };
+
+  LocalAdapter.prototype.logout = function () {
+    clearLocalSession();
+  };
+
+  LocalAdapter.prototype.setBanned = function (userId, banned) {
+    var users = readUsers();
+    var target = users.filter(function (u) { return u.id === userId; })[0];
+    if (!target) return Promise.reject(new Error('회원을 찾지 못했어요.'));
+    if (target.role === 'admin') return Promise.reject(new Error('관리자는 강퇴할 수 없어요.'));
+    target.banned = Boolean(banned);
+    if (target.banned) target.suspendedUntil = 0;
+    writeUsers(users);
+    var session = readLocalSession();
+    if (target.banned && session && session.userId === userId) clearLocalSession();
+    return Promise.resolve(publicUser(target));
+  };
+
+  LocalAdapter.prototype.setSuspended = function (userId, days) {
+    var users = readUsers();
+    var target = users.filter(function (u) { return u.id === userId; })[0];
+    if (!target) return Promise.reject(new Error('회원을 찾지 못했어요.'));
+    if (target.role === 'admin') return Promise.reject(new Error('관리자는 정지할 수 없어요.'));
+    var span = Math.max(0, Math.min(365, Math.floor(Number(days) || 0)));
+    target.suspendedUntil = span > 0 ? Date.now() + span * 24 * 60 * 60 * 1000 : 0;
+    if (span > 0) target.banned = false;
+    writeUsers(users);
+    var session = readLocalSession();
+    if (span > 0 && session && session.userId === userId) clearLocalSession();
+    return Promise.resolve(publicUser(target));
+  };
+
+  LocalAdapter.prototype.deleteAccount = function (password) {
+    var session = readLocalSession();
+    if (!session || !session.userId) return Promise.reject(new Error('로그인이 필요해요.'));
+    var user = readUsers().filter(function (u) { return u.id === session.userId; })[0];
+    if (!user) return Promise.reject(new Error('계정을 찾지 못했어요.'));
+    return hashPassword(password, user.salt).then(function (hash) {
+      if (hash !== user.hash) throw new Error('비밀번호가 맞지 않아요.');
+      var users = readUsers();
+      var target = users.filter(function (u) { return u.id === user.id; })[0];
+      var now = Date.now();
+      target.deletedAt = now;
+      target.restoreUntil = now + RESTORE_MS;
+      writeUsers(users);
+      clearLocalSession();
+      return { restoreUntil: target.restoreUntil };
+    });
+  };
+
+  LocalAdapter.prototype.restoreAccount = function (rawId, password, remember) {
+    var id = normalizeId(rawId);
+    var user = readUsers().filter(function (u) { return u.id === id; })[0];
+    if (!user) return Promise.reject(new Error('아이디 또는 비밀번호가 맞지 않아요.'));
+    return hashPassword(password, user.salt).then(function (hash) {
+      if (hash !== user.hash) throw new Error('아이디 또는 비밀번호가 맞지 않아요.');
+      if (user.banned) {
+        var bannedErr = new Error('강퇴된 계정입니다. 운영자에게 문의해 주세요.');
+        bannedErr.code = 'banned';
+        throw bannedErr;
+      }
+      if (Number(user.suspendedUntil) > Date.now()) {
+        var suspendedErr = new Error('정지된 계정입니다. ' + dayLabel(user.suspendedUntil) + '까지 이용할 수 없어요.');
+        suspendedErr.code = 'suspended';
+        suspendedErr.suspendedUntil = Number(user.suspendedUntil);
+        throw suspendedErr;
+      }
+      if (user.deletedAt) {
+        if (Number(user.restoreUntil) <= Date.now()) {
+          return deleteAllPostsOf(user.id).then(function () {
+            writeUsers(readUsers().filter(function (u) { return u.id !== user.id; }));
+            throw new Error('복구 기한(7일)이 지나 계정이 영구 삭제됐어요.');
+          });
+        }
+        delete user.deletedAt;
+        delete user.restoreUntil;
+        writeUsers(readUsers().map(function (u) { return u.id === user.id ? user : u; }));
+      }
+      setLocalSession(user, remember !== false);
+      return publicUser(user);
+    });
+  };
+
+  LocalAdapter.prototype.purgeExpired = function () {
+    var users = readUsers();
+    var expired = users.filter(function (u) {
+      return u.deletedAt && Number(u.restoreUntil) <= Date.now();
+    });
+    if (!expired.length) return Promise.resolve([]);
+    writeUsers(users.filter(function (u) { return expired.indexOf(u) === -1; }));
+    return Promise.all(expired.map(function (u) { return deleteAllPostsOf(u.id); }))
+      .then(function () { return expired.map(function (u) { return u.id; }); });
+  };
+
+  LocalAdapter.prototype.deletedUserIds = function () {
+    return readUsers().filter(function (u) { return u.deletedAt; }).map(function (u) { return u.id; });
+  };
+
+  LocalAdapter.prototype.listUsers = function () {
+    return Promise.resolve(readUsers().map(publicUser));
+  };
+
+  /* ======================================================================
+     R2Adapter — Cloudflare R2 + Worker(D1) + 인증
+     ----------------------------------------------------------------------
+     · 이미지 2종(thumb/full WebP)은 브라우저에서 만들어 그대로 업로드합니다.
+     · 서버는 R2에 저장하고 공개 URL을 돌려줍니다.
+     · 인증 토큰은 localStorage에 보관하고 Authorization 헤더로 보냅니다.
+     · 서버가 401을 돌려주면 세션을 지우고 로그인 화면으로 돌아갑니다.
+     ====================================================================== */
+
+  function R2Adapter(config) {
+    this.kind = 'r2';
+    this.config = config || {};
+    this.base = String(this.config.endpoint || '').replace(/\/+$/, '');
+    this.token = null;
+    this.user = null;
+    this._restoreSession();
+  }
+
+  R2Adapter.prototype._restoreSession = function () {
+    var saved = safeParse(global.localStorage.getItem(LS_REMOTE_SESSION), null) ||
+      safeParse(global.sessionStorage.getItem(LS_REMOTE_SESSION), null);
+    if (saved && saved.token) {
+      this.token = saved.token;
+      this.user = saved.user || null;
+    }
+  };
+
+  R2Adapter.prototype._storeSession = function (token, user, remember) {
+    this.token = token || null;
+    this.user = user || null;
+    if (token) {
+      var payload = JSON.stringify({ token: token, user: user });
+      if (remember === false) {
+        global.sessionStorage.setItem(LS_REMOTE_SESSION, payload);
+        global.localStorage.removeItem(LS_REMOTE_SESSION);
+      } else {
+        global.localStorage.setItem(LS_REMOTE_SESSION, payload);
+        global.sessionStorage.removeItem(LS_REMOTE_SESSION);
+      }
+    } else {
+      global.localStorage.removeItem(LS_REMOTE_SESSION);
+      global.sessionStorage.removeItem(LS_REMOTE_SESSION);
+    }
+  };
+
+  R2Adapter.prototype._ready = function () {
+    if (!this.base) {
+      return Promise.reject(new Error('R2 Adapter: MOSAIC_CONFIG.r2.endpoint 가 설정되지 않았어요.'));
+    }
+    return Promise.resolve();
+  };
+
+  R2Adapter.prototype._request = function (path, options) {
+    var self = this;
+    return this._ready().then(function () {
+      var opts = options || {};
+      var headers = merge({ Accept: 'application/json' }, opts.headers || {});
+      if (self.token) headers.Authorization = 'Bearer ' + self.token;
+
+      var init = { method: opts.method || 'GET', headers: headers };
+      if (opts.body !== undefined) init.body = opts.body;
+
+      return fetch(self.base + path, init).then(function (response) {
+        if (response.status === 401) {
+          self._storeSession(null, null);
+          throw new Error('로그인이 만료됐어요. 다시 로그인해 주세요.');
+        }
+        if (response.status === 204) return null;
+        return response.json().catch(function () { return null; }).then(function (data) {
+          if (!response.ok) {
+            var message = data && (data.message || data.error);
+            var error = new Error(message || '서버 요청에 실패했어요. (' + response.status + ')');
+            if (data && data.code) {
+              error.code = data.code;
+              error.restoreUntil = data.restoreUntil;
+            }
+            throw error;
+          }
+          return data;
+        });
+      }).catch(function (err) {
+        if (err && err.name === 'TypeError') {
+          throw new Error('이미지 서버에 연결하지 못했어요. 네트워크를 확인해 주세요.');
+        }
+        throw err;
+      });
+    });
+  };
+
+  R2Adapter.prototype.init = function () {
+    // 서버가 준비되기 전에는 local을 그대로 쓰면 되므로 init은 연결 확인만 합니다.
+    return this._ready().catch(function () { return 'r2'; });
+  };
+
+  R2Adapter.prototype.listPosts = function () {
+    return this._request('/posts?limit=500').then(function (data) {
+      var list = (data && data.posts) || [];
+      return list.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+    });
+  };
+
+  /**
+   * 업로드: 앱에서 만든 썸네일/고화질 WebP Blob 두 개를 한 번의 multipart로 보냅니다.
+   * 서버 응답의 thumbUrl/fullUrl(+메타데이터)이 그대로 피드 레코드가 됩니다.
+   */
+  R2Adapter.prototype.addPost = function (input) {
+    var form = new FormData();
+    form.append('thumb', input.thumb, 'thumb.webp');
+    if (input.full) form.append('full', input.full, 'full.webp');
+    if (input.video) form.append('video', input.video, 'video.mp4');
+    form.append('meta', JSON.stringify({
+      category: input.category || 'doll',
+      tags: Array.isArray(input.tags) ? input.tags : [],
+      text: input.text || '',
+      mediaType: input.mediaType === 'video' ? 'video' : 'image',
+      hidden: Boolean(input.hidden),
+      width: input.width,
+      height: input.height,
+      thumbType: input.thumbType,
+      fullType: input.fullType,
+      bytes: input.bytes || {}
+    }));
+
+    return this._request('/posts', { method: 'POST', body: form }).then(function (data) {
+      if (!data || !data.post) throw new Error('서버가 사진 정보를 돌려주지 않았어요.');
+      return data.post;
+    });
+  };
+
+  R2Adapter.prototype.deletePost = function (id) {
+    return this._request('/posts/' + encodeURIComponent(id), { method: 'DELETE' });
+  };
+
+  R2Adapter.prototype.updatePost = function (id, patch) {
+    return this._request('/posts/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch || {})
+    }).then(function (data) { return (data && data.post) || null; });
+  };
+
+  R2Adapter.prototype.getSettings = function () {
+    return this._request('/settings').then(function (data) { return (data && data.settings) || {}; });
+  };
+
+  R2Adapter.prototype.saveSettings = function (patch) {
+    return this._request('/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch || {})
+    }).then(function (data) { return (data && data.settings) || patch || {}; });
+  };
+
+  R2Adapter.prototype.deleteAccount = function (password) {
+    var self = this;
+    return this._request('/auth/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: password })
+    }).then(function (data) {
+      self._storeSession(null, null);
+      return data || {};
+    });
+  };
+
+  R2Adapter.prototype.restoreAccount = function (id, password, remember) {
+    var self = this;
+    return this._request('/auth/restore', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: id, password: password })
+    }).then(function (data) {
+      self._storeSession(data && data.token, data && data.user, remember !== false);
+      return data && data.user;
+    });
+  };
+
+  R2Adapter.prototype.purgeExpired = function () { return Promise.resolve([]); };
+  R2Adapter.prototype.deletedUserIds = function () { return []; };
+
+  R2Adapter.prototype.listUsers = function () {
+    return this._request('/admin/users').then(function (data) {
+      return Array.isArray(data && data.users) ? data.users : [];
+    });
+  };
+
+  R2Adapter.prototype.currentUser = function () { return this.user; };
+
+  R2Adapter.prototype.signup = function (id, password, profile) {
+    var self = this;
+    return this._request('/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: id,
+        password: password,
+        avatar: (profile && profile.avatar) || '',
+        nickname: (profile && profile.nickname) || '',
+        intro: (profile && profile.intro) || '',
+        links: cleanLinks(profile && profile.links),
+        xHandle: (profile && profile.xHandle) || '',
+        igHandle: (profile && profile.igHandle) || '',
+        defaultCategory: (profile && profile.defaultCategory) || 'all'
+      })
+    }).then(function (data) {
+      self._storeSession(data.token, data.user, !(profile && profile.rememberMe === false));
+      return data.user;
+    });
+  };
+
+  R2Adapter.prototype.login = function (id, password, remember) {
+    var self = this;
+    return this._request('/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: id, password: password, rememberMe: remember !== false })
+    }).then(function (data) {
+      self._storeSession(data.token, data.user, remember !== false);
+      return data.user;
+    });
+  };
+
+  R2Adapter.prototype.logout = function () {
+    var self = this;
+    if (this.token) {
+      this._request('/auth/logout', { method: 'POST' }).catch(function () {});
+    }
+    self._storeSession(null, null);
+  };
+
+  R2Adapter.prototype.setBanned = function (userId, banned) {
+    return this._request('/admin/users/' + encodeURIComponent(userId) + '/ban', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ banned: Boolean(banned) })
+    }).then(function (data) { return data && data.user ? data.user : null; });
+  };
+
+  R2Adapter.prototype.setSuspended = function (userId, days) {
+    return this._request('/admin/users/' + encodeURIComponent(userId) + '/suspend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ days: Number(days) || 0 })
+    }).then(function (data) { return data && data.user ? data.user : null; });
+  };
+
+  R2Adapter.prototype.updateProfile = function (patch) {
+    var self = this;
+    return this._request('/auth/me', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch || {})
+    }).then(function (data) {
+      if (data && data.user) self._storeSession(self.token, data.user);
+      return data && data.user ? data.user : self.user;
+    });
+  };
+
+  /* ======================================================================
+     Facade — 앱이 쓰는 유일한 창구
+     ====================================================================== */
+
+  var savedConfig = safeParse(global.localStorage.getItem(LS_CONFIG), {});
+  var config = merge(
+    { mode: 'local', r2: { endpoint: '' } },
+    merge(window.MOSAIC_CONFIG || {}, savedConfig || {})
+  );
+  // endpoint 없이 r2로 저장돼 있으면 local로 안전하게 되돌립니다.
+  if (config.mode === 'r2' && !(config.r2 && config.r2.endpoint)) config.mode = 'local';
+
+  var adapters = {
+    local: new LocalAdapter(),
+    r2: new R2Adapter(config.r2 || {})
+  };
+  var active = adapters[config.mode] ? adapters[config.mode] : adapters.local;
+
+  var MosaicStore = {
+    init: function () { return active.init(); },
+
+    listPosts: function () { return active.listPosts(); },
+
+    addPost: function (input) { return active.addPost(input); },
+
+    deletePost: function (id) { return active.deletePost(id); },
+
+    updatePost: function (id, patch) { return active.updatePost(id, patch); },
+
+    getSettings: function () { return active.getSettings(); },
+
+    saveSettings: function (patch) { return active.saveSettings(patch); },
+
+    /** 런타임 전환: MosaicStore.configure({mode:'r2', r2:{endpoint:'https://...'}}) */
+    configure: function (options) {
+      var next = merge({}, options || {});
+      if (next.r2 && next.r2.endpoint) {
+        adapters.r2 = new R2Adapter(merge(config.r2 || {}, next.r2));
+        config.r2 = next.r2;
+      }
+      if (next.mode && adapters[next.mode]) {
+        active = adapters[next.mode];
+        config.mode = next.mode;
+      }
+      global.localStorage.setItem(LS_CONFIG, JSON.stringify({ mode: config.mode, r2: config.r2 }));
+      return active.kind;
+    },
+
+    get mode() { return active.kind; }
+  };
+
+  var MosaicAuth = {
+    signup: function (id, password, profile) { return active.signup(id, password, profile); },
+    login: function (id, password, remember) { return active.login(id, password, remember); },
+    logout: function () { return active.logout(); },
+    currentUser: function () { return active.currentUser(); },
+    updateProfile: function (patch) { return active.updateProfile(patch); },
+    deleteAccount: function (password) { return active.deleteAccount(password); },
+    restoreAccount: function (id, password, remember) { return active.restoreAccount(id, password, remember); },
+    purgeExpired: function () { return active.purgeExpired(); },
+    deletedUserIds: function () { return active.deletedUserIds(); },
+    listUsers: function () { return active.listUsers(); },
+    setBanned: function (userId, banned) { return active.setBanned(userId, banned); },
+    setSuspended: function (userId, days) { return active.setSuspended(userId, days); }
+  };
+
+  global.MosaicStore = MosaicStore;
+  global.MosaicAuth = MosaicAuth;
+})(window);
