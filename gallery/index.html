@@ -53,6 +53,9 @@
   <div class="nb-head">
     <p class="nb-kicker">NOTICE</p>
     <h2 class="nb-title">공지사항</h2>
+    <div class="nb-admin" id="noticeAdminTools" hidden>
+      <button type="button" class="btn-outline btn-sm" id="noticeAddBtn">＋ 새 공지</button>
+    </div>
   </div>
   <div class="nb-list" id="noticeList">
     <article class="nb-item is-pinned">
@@ -76,6 +79,7 @@
       <h2 class="cr-title">주술고전 1학년 교실</h2>
     </div>
     <div class="cr-head-actions">
+      <button type="button" class="cr-btn" id="crTeacherBtn" hidden>선생님 말풍선</button>
       <button type="button" class="cr-btn" id="crChalkBtn" hidden>칠판 문구</button>
       <button type="button" class="cr-btn" id="crMySeatBtn">내 자리</button>
       <button type="button" class="cr-btn" id="crChatBtn" aria-pressed="true">수다 ON</button>
@@ -889,6 +893,31 @@
       </div>
     </section>
 
+    <section class="admin-card" id="adminNoticeCard">
+      <div class="admin-card-head">
+        <h3>공지사항 관리</h3>
+        <p>공지 탭에 보이는 글을 추가·수정·삭제합니다. 저장하면 모든 방문자 화면에 바로 반영됩니다.</p>
+      </div>
+      <div class="admin-notices" id="adminNotices"></div>
+      <p class="admin-empty" id="adminNoticesEmpty" hidden>등록된 공지가 없습니다. 아래에서 새 공지를 써 주세요.</p>
+      <form class="admin-notice-form" id="adminNoticeForm" autocomplete="off">
+        <p class="admin-notice-form-title" id="adminNoticeFormTitle">새 공지 쓰기</p>
+        <div class="admin-notice-fields">
+          <label class="field"><span>배지</span><input id="adminNoticeBadge" type="text" maxlength="8" placeholder="필독 · 안내 · 이벤트"></label>
+          <label class="field"><span>날짜</span><input id="adminNoticeDate" type="text" maxlength="16" placeholder="2026.12.08"></label>
+        </div>
+        <label class="field"><span>제목</span><input id="adminNoticeTitle" type="text" maxlength="80" placeholder="공지 제목"></label>
+        <label class="field"><span>내용</span><textarea id="adminNoticeBody" rows="4" maxlength="2000" placeholder="공지 내용을 적어 주세요 (2000자 이내)"></textarea></label>
+        <label class="admin-notice-pin"><input type="checkbox" id="adminNoticePinned"> 맨 위에 고정</label>
+        <p class="form-error" id="adminNoticeError" role="alert" hidden></p>
+        <div class="admin-actions">
+          <span class="admin-status" id="adminNoticeStatus" role="status" aria-live="polite"></span>
+          <button type="button" class="btn-outline btn-sm" id="adminNoticeCancel" hidden>수정 취소</button>
+          <button type="submit" class="btn-primary btn-sm" id="adminNoticeSave">공지 저장</button>
+        </div>
+      </form>
+    </section>
+
     <section class="admin-card">
       <div class="admin-card-head">
         <h3>예전 브라우저 사진·교실 가져오기</h3>
@@ -994,51 +1023,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-  /* 저장소: Cloudflare R2(이미지) + D1(데이터) + Worker(API) 실서버.
-     endpoint가 비어 있거나 서버에 연결하지 못하면 앱은 local 모드로 되돌아갑니다. */
-  window.MOSAIC_CONFIG = {
-    mode: 'r2',
-    r2: { endpoint: 'https://mosaic-gallery.jjk-doll.workers.dev' }
-  };
-  (function () {
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    }
-    var deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-    var btn = document.getElementById('installBtn');
-    var modal = document.getElementById('installModal');
-    var desc = document.getElementById('installDesc');
-    var closeModal = function () { if (modal) modal.hidden = true; };
-    if (document.getElementById('installBackdrop')) document.getElementById('installBackdrop').addEventListener('click', closeModal);
-    if (document.getElementById('installClose')) document.getElementById('installClose').addEventListener('click', closeModal);
-    if (document.getElementById('installOk')) document.getElementById('installOk').addEventListener('click', closeModal);
-    if (btn) {
-      btn.addEventListener('click', function () {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          deferredPrompt.userChoice.finally(function () { deferredPrompt = null; });
-          return;
-        }
-        var ua = navigator.userAgent || '';
-        var isIOS = /iPhone|iPad|iPod/i.test(ua);
-        var isInApp = /KAKAOTALK|Twitter|NAVER|Instagram|FBAN|FBAV/i.test(ua);
-        if (isInApp) {
-          desc.textContent = '지금은 앱 안 브라우저예요. 오른쪽 위 또는 아래 메뉴에서 "기본 브라우저(Safari / Chrome)로 열기"를 누른 뒤 홈 화면에 추가해 주세요.';
-        } else if (isIOS) {
-          desc.textContent = 'Safari 하단의 공유 버튼(□↑)을 누른 뒤 "홈 화면에 추가"를 선택하면 앱처럼 바로 실행할 수 있어요.';
-        } else {
-          desc.textContent = '브라우저 오른쪽 위 메뉴(⋮)에서 "홈 화면에 추가" 또는 "앱 설치"를 누르면 휴대폰 바탕화면에 바로 추가돼요.';
-        }
-        if (modal) modal.hidden = false;
-      });
-    }
-  })();
-</script>
+<script src="boot.js"></script>
 <script src="storage.js"></script>
 <script src="app.js"></script>
 <script src="classroom.js"></script>

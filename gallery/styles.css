@@ -2722,6 +2722,40 @@ body.is-best .feed-label {
   line-height: 1.5;
 }
 
+/* 선생님 말풍선 대사 편집(관리자) */
+.cr-sh-block {
+  margin: 14px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+.cr-sh-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: calc(14px * var(--fs, 1));
+}
+.cr-sh-block-head b { font-weight: 700; }
+.cr-sh-count { font-size: calc(11px * var(--fs, 1)); color: var(--muted); }
+.cr-sh-lines { display: flex; flex-direction: column; gap: 6px; }
+.cr-sh-line { display: flex; align-items: center; gap: 6px; }
+.cr-sh-line .cr-sh-input { flex: 1 1 auto; min-width: 0; }
+.cr-sh-del {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cr-sh-del:hover { background: var(--ink); color: #fff; }
+.cr-sh-block .cr-btn-wide { margin-top: 8px; }
+
 @media (max-width: 480px) {
   .catbar-inner { padding: 0 6px; }
   .cat-tab { padding: 0 7px; font-size: calc(11.5px * var(--fs, 1)); }
@@ -3130,6 +3164,48 @@ body.is-best .feed-label {
   overflow-wrap: anywhere;
 }
 .admin-inquiry-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+/* 관리자 공지사항 관리 */
+.admin-notices { display: flex; flex-direction: column; gap: 10px; }
+.admin-notice { padding: 12px 14px; border: 1px solid var(--line); }
+.admin-notice.is-pinned { border-color: var(--ink); }
+.admin-notice-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.admin-notice-head b { font-size: calc(13px * var(--fs, 1)); }
+.admin-notice-head time { margin-left: auto; font-size: calc(10.5px * var(--fs, 1)); color: var(--muted); }
+.admin-notice-badge {
+  padding: 1px 6px;
+  font-size: calc(10.5px * var(--fs, 1));
+  background: var(--ink);
+  color: #fff;
+}
+.admin-notice-body {
+  margin: 6px 0 0;
+  font-size: calc(12.5px * var(--fs, 1));
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.admin-notice-actions { display: flex; gap: 8px; margin-top: 8px; }
+.admin-notice-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.admin-notice-form-title { margin: 0; font-size: calc(13px * var(--fs, 1)); font-weight: 700; }
+.admin-notice-fields { display: flex; gap: 10px; flex-wrap: wrap; }
+.admin-notice-fields .field { flex: 1 1 140px; }
+.admin-notice-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(12px * var(--fs, 1));
+  color: var(--muted-dark);
+}
+.nb-admin { margin-top: 10px; }
+.nb-item-admin { display: flex; gap: 8px; margin-top: 10px; }
 
 @media (max-width: 600px) {
   .foot-inquiry { margin-left: 4px; }

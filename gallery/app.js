@@ -253,6 +253,9 @@
   var classroomMode = false;
   var noticeView = $('#noticeView');
   var noticeMode = false;
+  var noticeList = $('#noticeList');
+  var noticeAdminTools = $('#noticeAdminTools');
+  var noticeAddBtn = $('#noticeAddBtn');
 
   var tagStatus = $('#tagStatus');
   var tagClear = $('#tagClear');
@@ -494,6 +497,20 @@
   var adminTagStatus = $('#adminTagStatus');
   var adminPosts = $('#adminPosts');
   var adminPostsEmpty = $('#adminPostsEmpty');
+  var adminNotices = $('#adminNotices');
+  var adminNoticesEmpty = $('#adminNoticesEmpty');
+  var adminNoticeCard = $('#adminNoticeCard');
+  var adminNoticeForm = $('#adminNoticeForm');
+  var adminNoticeFormTitle = $('#adminNoticeFormTitle');
+  var adminNoticeBadge = $('#adminNoticeBadge');
+  var adminNoticeDate = $('#adminNoticeDate');
+  var adminNoticeTitle = $('#adminNoticeTitle');
+  var adminNoticeBody = $('#adminNoticeBody');
+  var adminNoticePinned = $('#adminNoticePinned');
+  var adminNoticeError = $('#adminNoticeError');
+  var adminNoticeStatus = $('#adminNoticeStatus');
+  var adminNoticeCancel = $('#adminNoticeCancel');
+  var adminNoticeSave = $('#adminNoticeSave');
   var adminPostStatus = $('#adminPostStatus');
   var adminSeedRestore = $('#adminSeedRestore');
   var adminMembers = $('#adminMembers');
@@ -1363,8 +1380,9 @@
     favStore.byUser[key] = data.favoriteUserIds || [];
     if (data.adminInquiries) inquiryStore.items = data.adminInquiries;
     else if (data.inquiries) inquiryStore.items = data.inquiries;
+    if (Array.isArray(data.notices)) setNotices(data.notices);
     saveLikes(); saveFavs(); saveSaves(); saveComments(); saveInquiries();
-    if (window.MosaicClassroom && data.classroom) MosaicClassroom.applyServerState(data.classroom);
+    if (window.MosaicClassroom && data.classroom) MosaicClassroom.applyServerState(data.classroom, data.teacherLines);
     return data;
   }
 
@@ -1841,9 +1859,118 @@
     if (next === noticeMode) return;
     noticeMode = next;
     syncClassroomModeUI();
+    if (next) renderNoticeBoard();
     if (!options || options.scroll !== false) {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
+  }
+
+  /* --------------------------------------------------------------- notices */
+  /* 공지사항은 서버(D1 notices)가 단일 원본입니다. 서버에 닿지 못하면 로컬 캐시,
+     그것도 없으면 index.html의 기본 공지 2건을 그대로 보여줍니다. */
+  var NOTICE_STORE_KEY = 'mosaic.notices.v1';
+  var noticeStore = { items: [] };
+  var noticeDraftId = '';
+
+  function normalizeNotice(raw) {
+    var item = raw && typeof raw === 'object' ? raw : {};
+    return {
+      id: String(item.id || ''),
+      badge: String(item.badge || '안내').slice(0, 8),
+      date: String(item.date || '').slice(0, 16),
+      title: String(item.title || '').slice(0, 80),
+      body: String(item.body || '').slice(0, 2000),
+      pinned: Boolean(item.pinned),
+      at: Number(item.at) || 0
+    };
+  }
+
+  function loadNotices() {
+    var raw = null;
+    try { raw = JSON.parse(window.localStorage.getItem(NOTICE_STORE_KEY) || 'null'); } catch (err) { raw = null; }
+    noticeStore.items = (Array.isArray(raw) ? raw : []).filter(function (n) { return n && n.id; }).map(normalizeNotice);
+  }
+
+  function saveNotices() {
+    try { window.localStorage.setItem(NOTICE_STORE_KEY, JSON.stringify(noticeStore.items)); } catch (err) { /* 무시 */ }
+  }
+
+  function setNotices(list) {
+    noticeStore.items = (Array.isArray(list) ? list : []).filter(function (n) { return n && n.id; }).map(normalizeNotice);
+    saveNotices();
+    renderNoticeBoard();
+    renderAdminNotices();
+  }
+
+  function sortedNotices() {
+    return noticeStore.items.slice().sort(function (a, b) {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      return (b.at || 0) - (a.at || 0);
+    });
+  }
+
+  function syncNoticeAdminUI() {
+    if (!noticeAdminTools) return;
+    noticeAdminTools.hidden = !isAdminAccount(MosaicAuth.currentUser());
+  }
+
+  function noticeItemEl(item) {
+    var article = document.createElement('article');
+    article.className = 'nb-item' + (item.pinned ? ' is-pinned' : '');
+    article.dataset.noticeId = item.id;
+
+    var top = document.createElement('div');
+    top.className = 'nb-item-top';
+    var badge = document.createElement('span');
+    badge.className = 'nb-badge' + (item.badge === '필독' ? '' : ' nb-badge-sub');
+    badge.textContent = item.badge || '안내';
+    var date = document.createElement('span');
+    date.className = 'nb-date';
+    date.textContent = item.date || '';
+    top.appendChild(badge);
+    if (item.date) top.appendChild(date);
+    article.appendChild(top);
+
+    var title = document.createElement('h3');
+    title.className = 'nb-item-title';
+    title.textContent = item.title;
+    article.appendChild(title);
+
+    var body = document.createElement('p');
+    body.className = 'nb-item-body';
+    body.textContent = item.body;
+    article.appendChild(body);
+
+    if (isAdminAccount(MosaicAuth.currentUser())) {
+      var tools = document.createElement('div');
+      tools.className = 'nb-item-admin';
+      var edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'btn-outline btn-sm';
+      edit.textContent = '수정';
+      edit.addEventListener('click', function () { startNoticeEdit(item.id); });
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn-text btn-sm';
+      del.textContent = '삭제';
+      del.addEventListener('click', function () { deleteNotice(item.id); });
+      tools.appendChild(edit);
+      tools.appendChild(del);
+      article.appendChild(tools);
+    }
+    return article;
+  }
+
+  function renderNoticeBoard() {
+    syncNoticeAdminUI();
+    if (!noticeList) return;
+    var items = sortedNotices();
+    if (!items.length) {
+      /* 저장된 공지가 없으면 index.html의 정적 기본 공지를 그대로 둡니다. */
+      return;
+    }
+    noticeList.textContent = '';
+    items.forEach(function (item) { noticeList.appendChild(noticeItemEl(item)); });
   }
 
   function setClassroomMode(on, options) {
@@ -3069,6 +3196,7 @@
       authArea.appendChild(login);
       authArea.appendChild(signup);
     }
+    syncNoticeAdminUI();
   }
 
   function openAuth(mode, options) {
@@ -4770,6 +4898,181 @@
     el.classList.toggle('is-error', Boolean(isError));
   }
 
+  /* --------------------------------------------------------- notice admin */
+  function setNoticeError(message) {
+    if (!adminNoticeError) return;
+    adminNoticeError.textContent = message || '';
+    adminNoticeError.hidden = !message;
+  }
+
+  function resetNoticeForm() {
+    noticeDraftId = '';
+    if (adminNoticeFormTitle) adminNoticeFormTitle.textContent = '새 공지 쓰기';
+    if (adminNoticeBadge) adminNoticeBadge.value = '';
+    if (adminNoticeDate) adminNoticeDate.value = '';
+    if (adminNoticeTitle) adminNoticeTitle.value = '';
+    if (adminNoticeBody) adminNoticeBody.value = '';
+    if (adminNoticePinned) adminNoticePinned.checked = false;
+    if (adminNoticeCancel) adminNoticeCancel.hidden = true;
+    setNoticeError('');
+    setAdminStatus(adminNoticeStatus, '');
+  }
+
+  function fillNoticeForm(item) {
+    if (!item) return;
+    noticeDraftId = item.id;
+    if (adminNoticeFormTitle) adminNoticeFormTitle.textContent = '공지 수정';
+    if (adminNoticeBadge) adminNoticeBadge.value = item.badge || '';
+    if (adminNoticeDate) adminNoticeDate.value = item.date || '';
+    if (adminNoticeTitle) adminNoticeTitle.value = item.title || '';
+    if (adminNoticeBody) adminNoticeBody.value = item.body || '';
+    if (adminNoticePinned) adminNoticePinned.checked = Boolean(item.pinned);
+    if (adminNoticeCancel) adminNoticeCancel.hidden = false;
+    setNoticeError('');
+    setAdminStatus(adminNoticeStatus, '수정할 내용을 고치고 저장을 누르면 바로 반영돼요.');
+  }
+
+  function startNoticeEdit(id) {
+    var item = noticeStore.items.filter(function (n) { return n.id === id; })[0];
+    if (!item) { showToast('공지를 찾지 못했어요.'); return; }
+    if (adminPanel.hidden) openAdminPanel();
+    if (adminPanel.hidden) return;   // 관리자 세션이 없으면 열리지 않음
+    fillNoticeForm(item);
+    if (adminNoticeCard) {
+      adminNoticeCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.setTimeout(function () { if (adminNoticeTitle) adminNoticeTitle.focus({ preventScroll: true }); }, 220);
+    }
+  }
+
+  function renderAdminNotices() {
+    if (!adminNotices) return;
+    var items = sortedNotices();
+    adminNotices.textContent = '';
+    if (adminNoticesEmpty) adminNoticesEmpty.hidden = items.length > 0;
+    items.forEach(function (item) {
+      var row = document.createElement('article');
+      row.className = 'admin-notice' + (item.pinned ? ' is-pinned' : '');
+      row.dataset.noticeId = item.id;
+
+      var head = document.createElement('div');
+      head.className = 'admin-notice-head';
+      var badge = document.createElement('span');
+      badge.className = 'admin-notice-badge';
+      badge.textContent = item.badge || '안내';
+      var title = document.createElement('b');
+      title.textContent = item.title;
+      var date = document.createElement('time');
+      date.textContent = (item.date || '') + (item.pinned ? ' · 고정' : '');
+      head.appendChild(badge);
+      head.appendChild(title);
+      head.appendChild(date);
+
+      var body = document.createElement('p');
+      body.className = 'admin-notice-body';
+      body.textContent = item.body;
+
+      var actions = document.createElement('div');
+      actions.className = 'admin-notice-actions';
+      var edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'btn-outline btn-sm';
+      edit.textContent = '수정';
+      edit.addEventListener('click', function () { fillNoticeForm(item); });
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn-text btn-sm';
+      del.textContent = '삭제';
+      del.addEventListener('click', function () { deleteNotice(item.id); });
+      actions.appendChild(edit);
+      actions.appendChild(del);
+
+      row.appendChild(head);
+      row.appendChild(body);
+      row.appendChild(actions);
+      adminNotices.appendChild(row);
+    });
+  }
+
+  async function submitNotice(event) {
+    if (event) event.preventDefault();
+    setNoticeError('');
+    var payload = {
+      badge: String(adminNoticeBadge ? adminNoticeBadge.value : '').trim().slice(0, 8),
+      date: String(adminNoticeDate ? adminNoticeDate.value : '').trim().slice(0, 16),
+      title: String(adminNoticeTitle ? adminNoticeTitle.value : '').trim().slice(0, 80),
+      body: String(adminNoticeBody ? adminNoticeBody.value : '').trim().slice(0, 2000),
+      pinned: Boolean(adminNoticePinned && adminNoticePinned.checked)
+    };
+    if (!payload.title) { setNoticeError('공지 제목을 입력해 주세요.'); return; }
+    if (!payload.body) { setNoticeError('공지 내용을 입력해 주세요.'); return; }
+    if (!payload.date) payload.date = todayLabel();
+
+    var editingId = noticeDraftId;
+    if (adminNoticeSave) adminNoticeSave.disabled = true;
+    setAdminStatus(adminNoticeStatus, '저장 중…');
+    try {
+      if (window.MosaicCloud && MosaicCloud.on) {
+        if (editingId) await MosaicCloud.updateNotice(editingId, payload);
+        else await MosaicCloud.createNotice(payload);
+        var res = await MosaicCloud.notices();
+        setNotices(res && res.notices);
+      } else {
+        /* 로컬 모드: 이 브라우저에만 저장 */
+        if (editingId) {
+          noticeStore.items = noticeStore.items.map(function (n) {
+            return n.id === editingId ? normalizeNotice(Object.assign({}, n, payload)) : n;
+          });
+        } else {
+          noticeStore.items.push(normalizeNotice(Object.assign({
+            id: 'n_' + Date.now() + '_' + Math.random().toString(16).slice(2, 8), at: Date.now()
+          }, payload)));
+        }
+        saveNotices();
+        renderNoticeBoard();
+        renderAdminNotices();
+      }
+      resetNoticeForm();
+      setAdminStatus(adminNoticeStatus, editingId ? '공지를 수정했어요.' : '공지를 저장했어요.');
+      showToast(editingId ? '공지를 수정했어요.' : '새 공지를 올렸어요.');
+    } catch (err) {
+      setNoticeError(err && err.message ? err.message : '공지를 저장하지 못했어요.');
+      setAdminStatus(adminNoticeStatus, '');
+    } finally {
+      if (adminNoticeSave) adminNoticeSave.disabled = false;
+    }
+  }
+
+  async function deleteNotice(id) {
+    var item = noticeStore.items.filter(function (n) { return n.id === id; })[0];
+    if (!item) return;
+    if (!window.confirm('‘' + item.title + '’ 공지를 삭제할까요? 되돌릴 수 없어요.')) return;
+    setAdminStatus(adminNoticeStatus, '삭제 중…');
+    try {
+      if (window.MosaicCloud && MosaicCloud.on) {
+        await MosaicCloud.deleteNotice(id);
+        var res = await MosaicCloud.notices();
+        setNotices(res && res.notices);
+      } else {
+        noticeStore.items = noticeStore.items.filter(function (n) { return n.id !== id; });
+        saveNotices();
+        renderNoticeBoard();
+        renderAdminNotices();
+      }
+      if (noticeDraftId === id) resetNoticeForm();
+      setAdminStatus(adminNoticeStatus, '공지를 삭제했어요.');
+      showToast('공지를 삭제했어요.');
+    } catch (err) {
+      setAdminStatus(adminNoticeStatus, err && err.message ? err.message : '삭제하지 못했어요.', true);
+    }
+  }
+
+  function todayLabel() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate());
+  }
+
+
   function openAdminLogin() {
     if (!adminPanel.hidden) closeAdminPanel();
     adminId.value = '';
@@ -4801,6 +5104,7 @@
     adminPanel.hidden = false;
     adminTagDraft = settings.suggestTags.slice();
     renderAdminTags();
+    renderAdminNotices();
     renderAdminPosts();
     renderAdminMembers();
     renderAdminInquiries();
@@ -4979,6 +5283,20 @@
       adminTagSave.disabled = false;
     }
   });
+
+  /* 공지사항 관리자 — 폼·버튼 연결 */
+  if (adminNoticeForm) adminNoticeForm.addEventListener('submit', submitNotice);
+  if (adminNoticeCancel) adminNoticeCancel.addEventListener('click', function () { resetNoticeForm(); });
+  if (noticeAddBtn) {
+    noticeAddBtn.addEventListener('click', function () {
+      if (!isAdminAccount(MosaicAuth.currentUser())) return;
+      if (adminPanel.hidden) openAdminPanel();
+      if (adminPanel.hidden) return;
+      resetNoticeForm();
+      if (adminNoticeCard) adminNoticeCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.setTimeout(function () { if (adminNoticeTitle) adminNoticeTitle.focus({ preventScroll: true }); }, 220);
+    });
+  }
 
   /* 예전 브라우저(local) 데이터 → 실서버 수동 이관 */
   if (adminMigrate) {
@@ -5457,6 +5775,8 @@
     loadTagPrefs();
     loadPeopleStores();
     loadInquiries();
+    loadNotices();
+    renderNoticeBoard();
     updateTagStatus();
     updateCatTabs();
     renderHeader();

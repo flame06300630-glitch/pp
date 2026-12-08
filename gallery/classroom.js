@@ -138,6 +138,47 @@
     }
   };
 
+  var TEACHER_LINE_KEY = 'mosaic.teacherLines.v1';
+
+  /* 선생님별 말풍선 대사 — 서버(classroom_meta)에 저장된 값이 있으면 그것을,
+     없으면 기본 대사를 씁니다. (로컬 모드는 localStorage) */
+  function normalizeTeacherLines(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(TEACHERS).forEach(function (id) {
+      if (!Array.isArray(raw[id])) return;
+      var lines = [];
+      raw[id].forEach(function (item) {
+        var text = String(item == null ? '' : item).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 60);
+        if (!text || lines.indexOf(text) !== -1 || lines.length >= 10) return;
+        lines.push(text);
+      });
+      out[id] = lines;
+    });
+    return out;
+  }
+
+  function defaultTeacherLines() {
+    var out = {};
+    Object.keys(TEACHERS).forEach(function (id) { out[id] = TEACHERS[id].lines.slice(); });
+    return out;
+  }
+
+  function linesFor(id) {
+    var saved = teacherLines && Array.isArray(teacherLines[id]) ? teacherLines[id] : [];
+    if (saved.length) return saved;
+    var base = TEACHERS[id];
+    return (base && base.lines && base.lines.length) ? base.lines : TEACHER_LINES;
+  }
+
+  function loadTeacherLines() {
+    teacherLines = normalizeTeacherLines(safeParse(global.localStorage.getItem(TEACHER_LINE_KEY)));
+  }
+
+  function saveTeacherLinesLocal() {
+    try { global.localStorage.setItem(TEACHER_LINE_KEY, JSON.stringify(teacherLines || {})); } catch (err) { /* 무시 */ }
+  }
+
   function teacherForClass(cls, index) {
     if (cls && cls.id === 'c2') return TEACHERS.geto;
     if (cls && cls.id === 'c3') return TEACHERS.shoko;
@@ -178,6 +219,7 @@
   ];
 
   var state = null;
+  var teacherLines = null;
   var activeId = 'c1';
   var chat = true;
   var entered = false;
@@ -410,7 +452,12 @@
   }
 
   /* 서버가 준 교실 상태를 그대로 화면·로컬 캐시에 반영합니다. */
-  function applyServerState(classes) {
+  function applyServerState(classes, lines) {
+    if (lines && typeof lines === 'object') {
+      teacherLines = normalizeTeacherLines(lines);
+      saveTeacherLinesLocal();
+      if (entered && state) render();
+    }
     if (!Array.isArray(classes) || !classes.length) return state;
     var list = classes.map(function (entry) {
       var no = Number(entry.classNo) || 0;
@@ -447,7 +494,7 @@
   function refreshFromServer() {
     if (!cloudOn()) return Promise.resolve(state);
     return global.MosaicCloud.classroom().then(function (res) {
-      if (res && Array.isArray(res.classes)) applyServerState(res.classes);
+      if (res && Array.isArray(res.classes)) applyServerState(res.classes, res.teacherLines);
       return state;
     }).catch(function () { return state; });
   }
@@ -947,6 +994,7 @@
   function render() {
     if (!state) return;
     if (els.chalkBtn) els.chalkBtn.hidden = !isAdmin();
+    if (els.teacherBtn) els.teacherBtn.hidden = !isAdmin();
     renderNav();
     renderClassAdmin();
     renderStage();
@@ -1190,7 +1238,7 @@
 
     var bubble = document.createElement('span');
     bubble.className = 'cr-bubble';
-    bubble.textContent = teacher.lines[0];
+    bubble.textContent = linesFor(teacher.id)[0];
 
     var body = document.createElement('span');
     body.className = 'cr-avatar-body';
@@ -1200,7 +1248,7 @@
     node.appendChild(body);
     node.addEventListener('click', function (event) {
       event.stopPropagation();
-      showBubble(node, randomOf(teacher.lines));
+      showBubble(node, randomOf(linesFor(teacher.id)));
     });
     teacherNode = node;
     return node;
@@ -1237,6 +1285,7 @@
     hideSheetPreview();
     resetSheetScroll();
     if (mode === 'chalk') renderChalkSheet();
+    else if (mode === 'teachers') renderTeacherLinesSheet();
     else if (mode === 'own') renderOwnSheet(sheetSeat);
     else renderOtherSheet(sheetSeat);
   }
@@ -1604,6 +1653,149 @@
     addHint('반을 전환하면 각 반에 저장된 칠판 문구가 그대로 나타나요.');
   }
 
+  /* 관리자(dd11dd) 전용 — 고죠·게토·쇼코 말풍선 대사 편집 */
+  function renderTeacherLinesSheet() {
+    var draft = defaultTeacherLines();
+    var current = normalizeTeacherLines(teacherLines || {});
+    Object.keys(draft).forEach(function (id) {
+      if (Array.isArray(current[id]) && current[id].length) draft[id] = current[id].slice(0, 10);
+    });
+
+    bodyStart('TEACHER BUBBLES', '선생님 말풍선',
+      '고죠 · 게토 · 쇼코가 교실에서 건네는 말을 직접 고칩니다. 저장하면 모든 방문자 화면에 바로 보여요.');
+
+    var boxes = {};
+
+    Object.keys(TEACHERS).forEach(function (id) {
+      var teacher = TEACHERS[id];
+      var box = document.createElement('div');
+      box.className = 'cr-sh-block';
+      box.dataset.teacher = id;
+
+      var head = document.createElement('div');
+      head.className = 'cr-sh-block-head';
+      var name = document.createElement('b');
+      name.textContent = teacher.name;
+      var count = document.createElement('span');
+      count.className = 'cr-sh-count';
+      head.appendChild(name);
+      head.appendChild(count);
+      box.appendChild(head);
+
+      var list = document.createElement('div');
+      list.className = 'cr-sh-lines';
+      box.appendChild(list);
+
+      var addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'cr-btn cr-btn-ghost cr-btn-wide';
+      addBtn.textContent = '+ 대사 추가';
+      box.appendChild(addBtn);
+
+      function refresh() {
+        count.textContent = draft[id].length + ' / 10';
+        addBtn.disabled = draft[id].length >= 10;
+      }
+
+      function addRow(value) {
+        if (draft[id].length >= 10) return;
+        var index = draft[id].length;
+        draft[id].push(value || '');
+        var row = document.createElement('div');
+        row.className = 'cr-sh-line';
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'cr-sh-input';
+        input.maxLength = 60;
+        input.autocomplete = 'off';
+        input.placeholder = '예: 자, 오늘 수업 시작할까~';
+        input.value = value || '';
+        input.dataset.teacher = id;
+        input.dataset.index = String(index);
+        input.addEventListener('input', function () {
+          draft[id][index] = String(input.value || '').slice(0, 60);
+        });
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'cr-sh-del';
+        del.setAttribute('aria-label', teacher.name + ' 대사 ' + (index + 1) + ' 삭제');
+        del.textContent = '×';
+        del.addEventListener('click', function () {
+          draft[id].splice(index, 1);
+          repaint();
+        });
+        row.appendChild(input);
+        row.appendChild(del);
+        list.appendChild(row);
+        refresh();
+      }
+
+      function repaint() {
+        list.textContent = '';
+        var values = draft[id].slice();
+        draft[id].length = 0;
+        values.forEach(function (value) { addRow(value); });
+        if (!draft[id].length) {
+          var empty = document.createElement('p');
+          empty.className = 'cr-sh-hint';
+          empty.textContent = '대사가 없으면 기본 대사를 씁니다.';
+          list.appendChild(empty);
+        }
+        refresh();
+      }
+
+      addBtn.addEventListener('click', function () { addRow(''); });
+      boxes[id] = repaint;
+      repaint();
+      els.body.appendChild(box);
+    });
+
+    function cleanedDraft() {
+      var out = {};
+      Object.keys(TEACHERS).forEach(function (id) {
+        out[id] = draft[id].map(function (line) { return String(line || '').trim(); }).filter(Boolean).slice(0, 10);
+      });
+      return normalizeTeacherLines(out);
+    }
+
+    function applyLines(next) {
+      teacherLines = normalizeTeacherLines(next || {});
+      saveTeacherLinesLocal();
+      render();
+    }
+
+    addActions([
+      {
+        id: 'crTeacherSave', label: '말풍선 저장', kind: 'primary', wide: true, onClick: function () {
+          var clean = cleanedDraft();
+          var button = $('crTeacherSave');
+          if (button) button.disabled = true;
+          if (!cloudOn()) {
+            applyLines(clean);
+            closeSheet();
+            if (global.MosaicApp && MosaicApp.toast) MosaicApp.toast('선생님 말풍선을 저장했어요.');
+            return;
+          }
+          global.MosaicCloud.saveTeacherLines(clean).then(function (res) {
+            applyLines(res && res.teacherLines ? res.teacherLines : clean);
+            closeSheet();
+            if (global.MosaicApp && MosaicApp.toast) MosaicApp.toast('선생님 말풍선을 저장했어요. 모든 방문자 화면에 바로 보여요.');
+          }).catch(function (err) {
+            if (button) button.disabled = false;
+            addHint((err && err.message) || '저장하지 못했어요.');
+          });
+        }
+      },
+      {
+        id: 'crTeacherReset', label: '기본 대사 불러오기', kind: 'ghost', onClick: function () {
+          draft = defaultTeacherLines();
+          Object.keys(boxes).forEach(function (id) { boxes[id](); });
+        }
+      }
+    ]);
+    addHint('비우고 저장하면 그 선생님은 기본 대사로 돌아갑니다. 대사는 선생님당 10개, 한 줄 60자까지예요.');
+  }
+
   /* ----------------------------------------------------------------- events */
   function onSeatClick(index) {
     var cls = currentClass();
@@ -1711,7 +1903,7 @@
         teacherNode.style.top = spot.y + '%';
         var cls = currentClass();
         var teacher = teacherForClass(cls, state.classes.indexOf(cls));
-        if (chat && Math.random() < 0.5) showBubble(teacherNode, randomOf(teacher.lines));
+        if (chat && Math.random() < 0.5) showBubble(teacherNode, randomOf(linesFor(teacher.id)));
       }, 5600);
     }
   }
@@ -1739,12 +1931,14 @@
     els.mySeatBtn = $('crMySeatBtn');
     els.chatBtn = $('crChatBtn');
     els.chalkBtn = $('crChalkBtn');
+    els.teacherBtn = $('crTeacherBtn');
     return Boolean(els.view && els.stage && els.seats && els.avatars);
   }
 
   function init() {
     if (!cacheEls()) return;
     load();
+    loadTeacherLines();
     bind();
     updateChatButton();
     render();
@@ -1761,6 +1955,13 @@
       els.chalk.addEventListener('click', function () {
         if (!isAdmin()) return;
         openSheet('chalk');
+      });
+    }
+    /* 선생님 말풍선 대사도 관리자(dd11dd)만 편집합니다. */
+    if (els.teacherBtn) {
+      els.teacherBtn.addEventListener('click', function () {
+        if (!isAdmin()) return;
+        openSheet('teachers');
       });
     }
   }

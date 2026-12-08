@@ -368,3 +368,23 @@ body: { "currentPassword": "현재", "newPassword": "새 비밀번호(4~100자)"
 - 새 파일: `assets/favicon-heart.svg`, `assets/favicon-32.png`, `favicon.ico`(16/32/48), `assets/apple-touch-icon.png`(180, 흰 바탕), `assets/appicon-heart-192.png`·`-512.png`.
 - `<link rel="icon">`(SVG·PNG), `<link rel="shortcut icon">`, `<link rel="apple-touch-icon">`, `manifest.webmanifest` 아이콘을 하늘색 하트(`#38bdf8`)로 교체. 기존 로고 아이콘(`icon-192.png`·`icon-512.png`)은 그대로 보존.
 - 페이지 안의 즐겨찾기(♡/♥) UI는 바꾸지 않았습니다.
+
+## 2026-12-09 3차 — 선생님 말풍선 편집 · 공지사항 관리자 CRUD · 사이트 보안 강화
+
+### 교실 — 선생님(고죠·게토·쇼코) 말풍선 대사 편집
+- 관리자(`dd11dd`)가 교실 상단 **`선생님 말풍선`** 버튼으로 시트를 열어 선생님별 대사를 추가·수정·삭제합니다(선생님당 10개, 한 줄 60자).
+- 저장 위치는 서버 **D1 `classroom_meta`의 `teacher_lines`**(`GET /classroom` 응답의 `teacherLines`)입니다. 저장한 대사는 모든 방문자 화면에 즉시 반영되고, 저장값이 없으면 `classroom.js`의 기본 대사를 그대로 씁니다. 로컬 모드는 `localStorage['mosaic.teacherLines.v1']`.
+- API: `PUT`(또는 `POST`) `/classroom/teachers` — 관리자 전용(비로그인 401 / 비관리자 403), 선생님 일부만 보내면 나머지는 기존 값 유지, 빈 배열은 기본 대사로 복귀.
+
+### 공지사항 — 관리자 추가·수정·삭제
+- 공지는 서버 **D1 `notices`** 가 단일 원본입니다. `GET /notices`(공개)로 목록을 받아 `#noticeView`에 기존 카드 디자인 그대로 렌더링합니다(배지·날짜·제목·내용 모두 `textContent`).
+- 테이블이 비어 있으면 기존 정적 공지 2건(필독 `2026.12.08` 주술회전 인형 갤러리 이용 안내 / 안내 `2026.12.08` 주술고전 1학년 교실 & 즐겨찾기 안내)을 **한 번만 자동 시드**하고 `classroom_meta.notices_seeded`로 표시합니다(관리자가 모두 지워도 되살리지 않음).
+- 관리자 페이지 **공지사항 관리** 카드에서 배지·날짜·제목·내용·맨 위 고정을 편집하고, 공지 탭에서는 관리자에게만 `＋ 새 공지`·`수정`·`삭제`가 보입니다.
+- API: `POST /notices`, `PATCH /notices/:id`, `DELETE /notices/:id` (모두 관리자 전용). 제목 80자 · 내용 2000자 · 배지 8자 · 공지 100개 제한.
+
+### 보안 강화
+- **응답 헤더**: Worker 모든 응답에 `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` 최소화, `Strict-Transport-Security`, `Cross-Origin-Opener-Policy`, `X-Permitted-Cross-Domain-Policies`, API용 `Content-Security-Policy(default-src 'none'; frame-ancestors 'none')`.
+- **정적 사이트 헤더**: 저장소 루트 `vercel.json`이 `/gallery/(.*)`에 위 보안 헤더와 함께 `script-src 'self'` 기반 CSP(허용: 같은 출처, Worker API 도메인, Google Fonts)를 붙입니다. 이를 위해 인라인 부트 스크립트를 `gallery/boot.js`로 분리했습니다.
+- **레이트 리밋**: D1 `rate_limits` 기반 고정 구간 제한 — 로그인 IP 50회/15분·계정 10회/15분, 가입 IP 20회/1시간, 비밀번호 변경 10회/15분, 업로드 60회/10분, 댓글 30회/1분, 문의 20회/1시간, 관리자 공지·대사 저장 60회/1분. 초과 시 `429` + `Retry-After`.
+- **입력 검증**: 새 API 전부 필드·타입·길이 검증, 제어문자 제거. 5xx 응답은 내부 SQL·스택 문구를 노출하지 않습니다. 비밀번호는 가입 시에도 100자 상한을 둡니다.
+- `robots.txt`(Worker)는 API 도메인 전체 크롤링을 막습니다.
