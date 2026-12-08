@@ -27,6 +27,16 @@
     return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
   }
 
+  /* 가입 일시: 기기 시간대와 관계없이 한국 시간(UTC+9) YYYY.MM.DD HH:MM */
+  function formatJoinDate(ts) {
+    var t = Number(ts) || 0;
+    if (t <= 0) return '';
+    var d = new Date(t + 9 * 60 * 60 * 1000);
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    return d.getUTCFullYear() + '.' + pad(d.getUTCMonth() + 1) + '.' + pad(d.getUTCDate()) +
+      ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+  }
+
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
 
   function ratioLabel(w, h) {
@@ -5243,8 +5253,14 @@
       roleTag.textContent = user.role === 'admin' ? '관리자' : '회원';
       var count = document.createElement('span');
       count.textContent = '게시물 ' + minePosts.length + '건';
+      var joined = document.createElement('span');
+      joined.className = 'admin-member-joined';
+      var joinedAt = formatJoinDate(user.createdAt);
+      joined.textContent = '가입 ' + (joinedAt || '-');
+      if (joinedAt) joined.title = '가입 일시 (한국 시간) ' + joinedAt;
       meta.appendChild(state);
       meta.appendChild(roleTag);
+      meta.appendChild(joined);
       meta.appendChild(count);
       copy.appendChild(name);
       copy.appendChild(meta);

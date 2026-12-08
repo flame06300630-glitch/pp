@@ -347,3 +347,24 @@ body: { "currentPassword": "현재", "newPassword": "새 비밀번호(4~100자)"
 - 본문 안에 있던 예전 인라인 미리보기(`.cr-sh-preview`)는 제거(중복 방지).
 - 관리자 모드(다른 회원 좌석 수정)에서도 미리보기 표시, 비관리자가 남의 자리를 볼 때·칠판 문구 시트에서는 숨김.
 - 검증: 390px·1440px에서 본문 끝까지 스크롤해도 미리보기 고정(시트 `scrollTop` 0 / 본문만 스크롤), 옵션 6종 연속 클릭 시 요약 문구·SVG 즉시 반영, 콘솔·페이지 에러 0. 스크린샷 `screenshots-20261209-seatpreview/`.
+
+## 2026-12-09 2차 — 회원별 가입 일시 표시 · 제재 패널 줄바꿈 수정 · 공지 본문 20% 추가 축소 · 하늘색 하트 파비콘
+
+### 관리자 → 회원별 관리
+- 각 회원 `meta` 줄에 **`가입 YYYY.MM.DD HH:MM`(한국 시간, UTC+9)** 표시. 기기 시간대와 무관하게 KST로 계산하며, `createdAt`이 없는 옛 레코드는 `가입 —`.
+- `LocalAdapter.listUsers()`가 `createdAt`을 함께 돌려주도록 보강(실서버 `/admin/users`는 이미 `created_at` 반환).
+
+### 제재 UI 깨짐 수정
+- `.admin-member`에 `flex-wrap: wrap`, `.admin-member-copy`를 `flex: 1 1 200px; min-width: 0`으로 정리.
+- `.admin-sanction`(`flex: 1 1 100%`)이 항상 **다음 줄 전체 너비**로 펼쳐져 제재 버튼을 눌러도 이름·메타가 1글자 폭으로 찌그러지지 않습니다.
+- 검증: 1440/1000/768/600/480/390/360px에서 제재 클릭 전후 `.admin-member-copy` 폭 동일(예: 1440px 763px), 패널 폭 = 행 폭 − 26px, 가로 스크롤 0.
+
+### 공지 본문 글씨 20% 추가 축소
+- PC(기본): `calc(19px * var(--fs, 1) * 0.8)` → 실측 **26.6px → 21.28px**.
+- 모바일(≤720px): `calc(19px * var(--fs, 1) * 0.56)` → 실측 **17.29px → 13.83px**(390px).
+- 390px·1440px 공지 탭 스크린샷 확인.
+
+### 파비콘 — 하늘색 하트
+- 새 파일: `assets/favicon-heart.svg`, `assets/favicon-32.png`, `favicon.ico`(16/32/48), `assets/apple-touch-icon.png`(180, 흰 바탕), `assets/appicon-heart-192.png`·`-512.png`.
+- `<link rel="icon">`(SVG·PNG), `<link rel="shortcut icon">`, `<link rel="apple-touch-icon">`, `manifest.webmanifest` 아이콘을 하늘색 하트(`#38bdf8`)로 교체. 기존 로고 아이콘(`icon-192.png`·`icon-512.png`)은 그대로 보존.
+- 페이지 안의 즐겨찾기(♡/♥) UI는 바꾸지 않았습니다.

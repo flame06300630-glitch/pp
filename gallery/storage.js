@@ -773,7 +773,12 @@
   };
 
   LocalAdapter.prototype.listUsers = function () {
-    return Promise.resolve(readUsers().map(publicUser));
+    // 관리자 '회원별 관리'에서 가입 일시를 보여주려면 createdAt이 필요합니다.
+    return Promise.resolve(readUsers().map(function (user) {
+      var pub = publicUser(user);
+      pub.createdAt = Number(user.createdAt) || 0;
+      return pub;
+    }));
   };
 
   /* ======================================================================

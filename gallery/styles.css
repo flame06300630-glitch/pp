@@ -1910,16 +1910,19 @@ main {
 .admin-members { display: flex; flex-direction: column; gap: 8px; }
 .admin-member {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px 12px;
   padding: 10px 12px;
   border: 1px solid var(--line);
 }
-.admin-member-copy { flex: 1; min-width: 0; }
+.admin-member > .avatar { flex: 0 0 auto; }
+.admin-member-copy { flex: 1 1 200px; min-width: 0; }
 .admin-member-name { margin: 0 0 3px; font-size: calc(13px * var(--fs, 1)); line-height: 1.35; }
 .admin-member-name b { font-weight: 700; }
 .admin-member-id { font-size: calc(11px * var(--fs, 1)); color: var(--muted); }
 .admin-member-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; font-size: calc(11px * var(--fs, 1)); color: var(--muted-dark); }
+.admin-member-joined { white-space: nowrap; }
 .admin-state { padding: 1px 6px; border: 1px solid #cfe3d3; color: #256b36; font-size: calc(10px * var(--fs, 1)); }
 .admin-state.is-deleted { border-color: #f0d5d2; color: var(--danger); }
 .btn-text-danger { color: var(--danger); }
@@ -2123,10 +2126,10 @@ body.is-best .feed-label {
 .nb-badge-sub { background: var(--paper-warm); color: var(--ink); border: 1px solid var(--line); }
 .nb-date { font-size: calc(16px * var(--fs, 1)); color: var(--muted); }
 .nb-item-title { margin: 0 0 8px; font-size: 22px; font-weight: 400; }
-.nb-item-body { margin: 0; font-size: calc(19px * var(--fs, 1)); line-height: 1.55; color: var(--muted-dark); }
+.nb-item-body { margin: 0; font-size: calc(19px * var(--fs, 1) * 0.8); line-height: 1.55; color: var(--muted-dark); }
 /* 모바일: 공지사항 '본문 내용'만 30% 축소 (제목·날짜·배지·다른 탭 글씨는 그대로) */
 @media (max-width: 720px) {
-  .nb-item-body { font-size: calc(19px * var(--fs, 1) * 0.7); }
+  .nb-item-body { font-size: calc(19px * var(--fs, 1) * 0.56); }
 }
 
 #classroomView,
