@@ -688,6 +688,7 @@
     var hairUrl = skin && skin.id ? 'crh_' + skin.id : '';
     if (dark) {
       return {
+        dark: true,
         hairUrl: hairUrl,
         fill: '#4a4a5c',
         rim: '',
@@ -697,6 +698,7 @@
       };
     }
     return {
+      dark: false,
       hairUrl: hairUrl,
       fill: '#26262f',
       rim: '',
@@ -742,36 +744,39 @@
     }
 
     if (id === 'kkaennip') {
-      /* 부드럽게 한쪽으로 넘어오는 깻잎머리 — 둥근 헤어라인 + 도톰한 콤마 가닥 + 옆 잔머리 */
-      var leafBase = 'M9.2 19.2 C8.4 12.8 14.8 5.6 24 5.6 C33.2 5.6 39.6 12.8 38.8 19.2 ' +
-        'C38.4 18.4 37.6 18.6 37.0 19.4 ' +
-        'C36.4 20.2 35.2 20.2 35.2 19.2 ' +
-        'C31.2 15.8 21.4 13.6 14.8 14.6 ' +
-        'C12.0 15.0 9.8 17.0 9.2 19.2 Z';
+      /* 깻잎머리 — 정수리 오른쪽에서 왼쪽 관자까지 사선으로 한 번에 덮는 한 덩어리(꼬리·삐죽 없음) */
+      var leafSweep = 'M8.7 24.4 ' +
+        'C8.5 15.8 14.8 8.0 24.0 8.0 ' +
+        'C28.9 8.0 32.7 9.7 34.9 12.3 ' +
+        'C31.6 14.1 28.6 16.3 24.6 18.7 ' +
+        'C20.3 21.3 15.3 23.3 11.2 24.5 ' +
+        'C10.2 24.8 9.2 24.8 8.7 24.4 Z';
       return open +
-        hairBlob(leafBase, pal) +
-        '<path d="M14.6 11.6 C19.6 9.8 24.6 11.0 27.8 13.8" fill="none" stroke="' + gloss + '" stroke-width="1.2"/>' +
-        '<path d="M27.4 15.8 C30.2 18.2 31.6 20.4 32.0 22.2" fill="none" stroke="' + soft + '" stroke-width="0.8"/>' +
+        hairBlob(leafSweep, pal) +
+        '<path d="M14.9 14.5 C17.1 11.7 19.4 10.6 22.1 10.9" fill="none" stroke="' + gloss + '" stroke-width="1.1"/>' +
+        '<path d="M25.6 12.6 C28.6 12.4 31.4 12.6 33.4 13.4" fill="none" stroke="' + soft + '" stroke-width="0.7"/>' +
         '</g>';
     }
 
     if (id !== 'geto') return '';
-    /* 올백에 가까운 둥근 헤어라인 + 화면 오른쪽으로만 도톰하게 떨어지는 한 가닥 */
-    var getoCrown = 'M8.6 19.8 C7.8 12.8 14.6 6.2 24 6.2 C33.4 6.2 40.2 12.8 39.4 19.8 ' +
-      'C38.8 18.2 37.0 17.2 34.2 16.8 ' +
-      'C30.8 16.2 27.2 16.0 24 16.0 ' +
-      'C20.8 16.0 17.2 16.2 13.8 16.8 ' +
-      'C11.0 17.2 9.2 18.2 8.6 19.8 Z';
-    var getoLock = 'M30.2 11.2 C35.4 14.0 38.8 18.0 38.4 22.2 ' +
-      'C38.2 24.2 37.2 25.4 35.8 25.4 ' +
-      'C34.4 25.4 33.8 23.8 33.8 22.0 ' +
-      'C33.8 18.2 33.2 14.8 28.8 12.6 Z';
+    /* 게토 — 윗머리(정수리 덮개) 없이, 정수리 살짝 오른쪽에서 오른쪽 눈 옆을 스치며
+       아래로 살짝 휘어 끝이 가늘고 뾰족하게 떨어지는 딱 한 가닥 */
+    var getoStrand = 'M26.2 8.3 ' +
+      'C30.0 8.8 34.0 10.6 35.0 13.4 ' +
+      'C35.8 15.8 35.9 18.8 35.6 21.2 ' +
+      'C35.2 24.2 34.6 27.2 34.2 29.2 ' +
+      'C33.9 30.6 33.4 31.5 32.8 32.2 ' +
+      'C33.2 30.6 33.6 28.6 33.8 26.4 ' +
+      'C34.1 23.2 34.0 19.8 33.6 16.6 ' +
+      'C33.0 12.8 30.0 9.7 26.2 8.3 Z';
+    var getoEdge = pal.dark
+      ? '<path d="' + getoStrand + '" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'
+      : '';
     return open +
-      hairBlob(getoCrown, pal) +
-      hairBlob(getoLock, pal) +
-      '<path d="M12.4 14.0 C15.4 10.6 19.4 8.8 23.6 8.6" fill="none" stroke="' + gloss + '" stroke-width="1.3"/>' +
-      '<path d="M36.8 17.8 C37.4 20.2 37.2 22.6 36.6 24.2" fill="none" stroke="' + soft + '" stroke-width="0.9"/>' +
-      '<path d="M29.6 12.8 C32.4 15.2 33.8 18.6 34.0 22.4" fill="none" stroke="' + pal.sep + '" stroke-width="1.0"/>' +
+      getoEdge +
+      hairBlob(getoStrand, pal) +
+      '<path d="M30.6 12.4 C32.8 14.1 33.8 17.0 33.7 20.2" fill="none" stroke="' + gloss + '" stroke-width="0.75"/>' +
+      '<path d="M33.7 23.4 C33.4 26.0 33.1 28.0 32.8 29.4" fill="none" stroke="' + pal.sep + '" stroke-width="0.55"/>' +
       '</g>';
   }
 
