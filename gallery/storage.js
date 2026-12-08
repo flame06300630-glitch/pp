@@ -834,8 +834,17 @@
   };
 
   R2Adapter.prototype.init = function () {
-    // 서버가 준비되기 전에는 local을 그대로 쓰면 되므로 init은 연결 확인만 합니다.
-    return this._ready().catch(function () { return 'r2'; });
+    // 서버 연결 확인 + 저장된 세션이 아직 유효한지(/auth/me) 검사합니다.
+    var self = this;
+    if (!this.base) return Promise.resolve('local');
+    if (!this.token) return Promise.resolve('r2');
+    return this._request('/auth/me').then(function (data) {
+      if (data && data.user) self._storeSession(self.token, data.user);
+      return 'r2';
+    }).catch(function () {
+      self._storeSession(null, null);
+      return 'r2';
+    });
   };
 
   R2Adapter.prototype.listPosts = function () {

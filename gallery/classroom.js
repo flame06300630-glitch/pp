@@ -629,8 +629,9 @@
       button.setAttribute('role', 'tab');
       button.setAttribute('aria-selected', String(item.id === cls.id));
       button.dataset.classId = item.id;
-      button.textContent = item.name;
-      button.title = item.name + ' · ' + occupiedCount(item) + '/25석';
+      var tabName = item.label || item.name;
+      button.textContent = tabName;
+      button.title = tabName + ' · ' + occupiedCount(item) + '/25석';
       button.addEventListener('click', function () { switchClass(item.id); });
       els.nav.appendChild(button);
     });
@@ -652,7 +653,7 @@
   function renderStage() {
     var cls = currentClass();
     var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
-    els.chalk.textContent = cls.name;
+    els.chalk.textContent = cls.label || cls.name;
     els.seats.textContent = '';
     els.avatars.textContent = '';
     teacherNode = null;
