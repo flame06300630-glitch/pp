@@ -3080,8 +3080,8 @@
       var wasSignup = authMode === 'signup';
       closeModal(authModal);
       await loadUsersCache();
-      await syncCloud();
       await runLocalMigration();
+      await syncCloud();
       renderHeader();
       if (!classroomMode) applyDefaultCategory(user);
       if (window.MosaicClassroom) await MosaicClassroom.syncUsers();
@@ -5333,6 +5333,7 @@
     MosaicStore.init()
       .catch(function () { /* 저장소 초기화 실패 시에도 사진 목록은 시도 */ })
       .then(function () { return loadSettings(); })
+      .then(function () { return (MosaicAuth.currentUser() && window.MosaicMigration && MosaicMigration.on && !MosaicMigration.done()) ? runLocalMigration() : null; })
       .then(function () { return syncCloud(); })
       .then(loadUsersCache)
       .then(function () { renderSuggestTags(); })
@@ -5342,9 +5343,6 @@
         renderHeader();
         applyDefaultCategory(MosaicAuth.currentUser());
         if (window.MosaicClassroom) MosaicClassroom.syncUsers();
-        if (MosaicAuth.currentUser() && window.MosaicMigration && MosaicMigration.on && !MosaicMigration.done()) {
-          runLocalMigration();
-        }
         // 첫 배치가 화면에 자리 잡은 뒤에 관찰을 시작해야
         // 초기 레이아웃 때문에 다음 배치가 저절로 당겨지지 않습니다.
         window.setTimeout(setupFeedObserver, 400);

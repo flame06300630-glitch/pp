@@ -1169,6 +1169,27 @@
   var LS_CLASSROOM = 'mosaic.classroom.v1';
   var MIGRATION_SEATS = 25;
 
+  /* 서버 동기화가 로컬 교실·설정을 덮어쓰기 전에 원본을 한 번 떠둡니다. */
+  var MIGRATION_BACKUP = (function () {
+    try {
+      if (global.localStorage.getItem(LS_MIGRATED) === '1') return null;
+      var classroom = global.localStorage.getItem(LS_CLASSROOM);
+      var settings = global.localStorage.getItem(LS_SETTINGS);
+      if (!classroom && !settings) return null;
+      return { classroom: classroom, settings: settings };
+    } catch (err) { return null; }
+  })();
+
+  function localClassroomRaw() {
+    if (MIGRATION_BACKUP && MIGRATION_BACKUP.classroom) return safeParse(MIGRATION_BACKUP.classroom, null);
+    return safeParse(global.localStorage.getItem(LS_CLASSROOM), null);
+  }
+
+  function localSettingsRaw() {
+    if (MIGRATION_BACKUP && MIGRATION_BACKUP.settings) return safeParse(MIGRATION_BACKUP.settings, null);
+    return safeParse(global.localStorage.getItem(LS_SETTINGS), null);
+  }
+
   function dataUrlToBlob(dataUrl) {
     var s = String(dataUrl || '');
     var comma = s.indexOf(',');
@@ -1215,7 +1236,7 @@
   }
 
   function localSettingsPatch() {
-    var saved = safeParse(global.localStorage.getItem(LS_SETTINGS), null);
+    var saved = localSettingsRaw();
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return null;
     var patch = {};
     if (Array.isArray(saved.suggestTags)) patch.suggestTags = saved.suggestTags;
@@ -1229,7 +1250,7 @@
     return readLocalPosts().then(function (rows) {
       var id = normalizeId(rawId);
       var mine = rows.filter(function (row) { return normalizeId(row.userId) === id; });
-      var cls = safeParse(global.localStorage.getItem(LS_CLASSROOM), null);
+      var cls = localClassroomRaw();
       var seatCount = 0;
       if (cls && Array.isArray(cls.classes)) {
         cls.classes.forEach(function (entry) {
@@ -1251,7 +1272,7 @@
 
   /* 교실 로컬 상태 → 서버 PATCH 형식. 서버에 없는 회원의 좌석은 건너뜁니다. */
   function migrateClassroom() {
-    var raw = safeParse(global.localStorage.getItem(LS_CLASSROOM), null);
+    var raw = localClassroomRaw();
     if (!raw || !Array.isArray(raw.classes) || !raw.classes.length) return Promise.resolve(0);
     return MosaicCloud.users('').then(function (res) {
       var known = {};
