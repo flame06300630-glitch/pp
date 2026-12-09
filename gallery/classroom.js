@@ -336,6 +336,7 @@
     seat.msgs = list;
     seat.msg = list[0] || '';
     seat.accessory = cleanAccessory(raw.accessory);
+    seat.hideName = Boolean(raw.hideName);
     seat.at = Number(raw.at) || 0;
     return seat;
   }
@@ -477,7 +478,8 @@
         if (!seat || !seat.userId) continue;
         seats[i] = cleanSeat({
           userId: seat.userId, nick: seat.nick, skin: seat.skin,
-          msgs: seat.msgs, msg: seat.msg, accessory: seat.accessory, at: seat.at
+          msgs: seat.msgs, msg: seat.msg, accessory: seat.accessory,
+          hideName: seat.hideName, at: seat.at
         });
       }
       var label = String(entry.label || (no + '반')).slice(0, 16);
@@ -704,6 +706,30 @@
     movingBusy = false;
     render();
     if (!quiet) adminToast('자리 이동을 취소했어요.');
+  }
+
+  /* 관리자(luce0723) 전용 — 캐릭터 이름표 숨김/보이기 */
+  function toggleHideName(seat) {
+    if (!isAdmin() || !seat || !seat.userId) return;
+    var next = !seat.hideName;
+    var name = seat.nick;
+    var done = function (shown) {
+      render();
+      if (sheetMode === 'other' && sheetSeat != null) openSheet('other', sheetSeat);
+      adminToast(name + ' 님 이름표를 ' + (shown ? '다시 보여요.' : '가렸어요.'));
+    };
+    if (!cloudOn()) {
+      seat.hideName = next;
+      save();
+      done(!next);
+      return;
+    }
+    global.MosaicCloud.classroomHideName(seat.userId, next).then(function (res) {
+      if (res && Array.isArray(res.classes)) applyServerState(res.classes);
+      done(!next);
+    }).catch(function (err) {
+      adminToast((err && err.message) || '이름표 상태를 바꾸지 못했어요.');
+    });
   }
 
   function askMove(cls, index, seat) {
@@ -1356,7 +1382,7 @@
       button.style.top = def.y + '%';
       button.title = cls.name + ' ' + (def.id + 1) + '번 자리';
       button.setAttribute('aria-label',
-        cls.name + ' ' + (def.id + 1) + '번 자리, ' + (seat ? seat.nick : '빈 자리'));
+        cls.name + ' ' + (def.id + 1) + '번 자리, ' + (seat ? (seat.hideName ? '이름 비공개 캐릭터' : seat.nick) : '빈 자리'));
       button.addEventListener('click', function () { onSeatClick(def.id); });
       els.seats.appendChild(button);
 
@@ -1376,7 +1402,9 @@
     node.dataset.member = memberKey(seat);
     node.style.left = def.x + '%';
     node.style.top = def.y + '%';
-    node.setAttribute('aria-label', seat.nick + ' 캐릭터 · ' + cls.name + ' ' + (def.id + 1) + '번');
+    node.setAttribute('aria-label', seat.hideName
+      ? '이름 비공개 캐릭터 · ' + cls.name + ' ' + (def.id + 1) + '번'
+      : seat.nick + ' 캐릭터 · ' + cls.name + ' ' + (def.id + 1) + '번');
 
     var bubble = document.createElement('span');
     bubble.className = 'cr-bubble';
@@ -1392,7 +1420,8 @@
 
     node.appendChild(bubble);
     node.appendChild(body);
-    node.appendChild(nick);
+    /* 관리자가 이름을 숨긴 캐릭터는 이름표를 그리지 않습니다(시트에서 확인·토글) */
+    if (!seat.hideName) node.appendChild(nick);
     node.addEventListener('click', function (event) {
       event.stopPropagation();
       onSeatClick(def.id);
@@ -1739,13 +1768,19 @@
     if (!seat) { closeSheet(); return; }
     var key = memberKey(seat);
     var admin = isAdmin();
+    /* 관리자가 이름을 가린 캐릭터는 다른 회원에게 이름·아이디를 보여 주지 않습니다 */
+    var masked = Boolean(seat.hideName) && !admin;
 
     bodyStart(admin ? 'MEMBER SEAT · ADMIN' : 'CLASSMATE',
-      seat.nick,
-      '@' + key + ' · ' + cls.name + ' ' + (index + 1) + '번');
+      masked ? '이름 비공개 캐릭터' : seat.nick,
+      (masked ? '' : '@' + key + ' · ') + cls.name + ' ' + (index + 1) + '번');
     addMessage(pickSeatMsg(seat));
 
     if (!admin) {
+      if (masked) {
+        addHint('이 자리는 주인이 이름표를 가렸어요. 자리 정보만 볼 수 있습니다.');
+        return;
+      }
       addActions([
         {
           id: 'crUserGallery', label: '갤러리 보기 →', kind: 'primary', wide: true, onClick: function () {
@@ -1775,6 +1810,11 @@
         }
       },
       {
+        id: 'crAdminHideName', label: seat.hideName ? '이름 보이기' : '이름 숨김', onClick: function () {
+          toggleHideName(seat);
+        }
+      },
+      {
         id: 'crAdminSave', label: '관리자 저장', onClick: function () {
           var live = currentClass().seats[index];
           if (!live) { closeSheet(); return; }
@@ -1801,7 +1841,7 @@
         }
       }
     ]);
-    addHint('관리자 모드: 캐릭터·한마디 수정, 자리 이동, 자리 비우기가 가능해요. 이름표는 회원 계정 닉네임으로 고정됩니다.');
+    addHint('관리자 모드: 캐릭터·한마디 수정, 자리 이동, 이름표 숨김, 자리 비우기가 가능해요. 이름표는 회원 계정 닉네임으로 고정됩니다.');
   }
 
   function renderChalkSheet() {

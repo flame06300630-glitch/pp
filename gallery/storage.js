@@ -1350,6 +1350,14 @@
     });
   };
 
+  /* 관리자(luce0723) 전용 — 캐릭터 이름표 숨김 토글 */
+  R2Adapter.prototype.classroomHideName = function (targetUserId, hideName) {
+    return jsonRequest(this, '/classroom/admin/hide-name', 'POST', {
+      targetUserId: targetUserId,
+      hideName: Boolean(hideName)
+    });
+  };
+
   R2Adapter.prototype.notices = function () {
     return this._request('/notices');
   };
@@ -1403,6 +1411,7 @@
     deleteClassroomClass: function (classNo) { return adapterCall('deleteClassroomClass', [classNo]); },
     saveTeacherLines: function (teacherLines) { return adapterCall('saveTeacherLines', [teacherLines]); },
     classroomAdminMove: function (targetUserId, classNo, seatNo, swap) { return adapterCall('classroomAdminMove', [targetUserId, classNo, seatNo, swap]); },
+    classroomHideName: function (targetUserId, hideName) { return adapterCall('classroomHideName', [targetUserId, hideName]); },
     notices: function () { return adapterCall('notices'); },
     createNotice: function (payload) { return adapterCall('createNotice', [payload]); },
     updateNotice: function (id, patch) { return adapterCall('updateNotice', [id, patch]); },
