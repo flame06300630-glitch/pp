@@ -8,9 +8,9 @@
 <meta name="robots" content="index,follow">
 <meta name="author" content="파킹인포">
 <link rel="canonical" href="https://gojo-worldcup-pi.vercel.app/parking/">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/parking/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/parking/assets/style.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="파킹인포">
 <meta property="og:title" content="파킹인포 — 전국 주차장 요금·운영시간·무료주차장 총정리">
@@ -23,30 +23,31 @@
 <meta name="twitter:description" content="전국 공영·민영 주차장 19,283곳의 주차 요금, 운영시간, 주차면수, 위치를 지역별로 정리했습니다. 무료 주차장 13,273곳, 24시간 주차장 15,161곳을 한눈에 확인하세요.">
 <meta name="twitter:image" content="https://gojo-worldcup-pi.vercel.app/parking/assets/og.png">
 <meta name="theme-color" content="#15427a">
+<script>window.SITE_PREFIX="/parking";</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"파킹인포","url":"https://gojo-worldcup-pi.vercel.app/parking/","description":"전국 공영·민영 주차장 19,283곳의 요금·운영시간·주차면수를 지역별로 정리한 정보 사이트","potentialAction":{"@type":"SearchAction","target":"https://gojo-worldcup-pi.vercel.app/parking/search/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"파킹인포","url":"https://gojo-worldcup-pi.vercel.app/parking/","email":"narnnstudio@gmail.com"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"무료로 주차할 수 있는 곳은 얼마나 되나요?","acceptedAnswer":{"@type":"Answer","text":"이 사이트에 정리된 전국 주차장 19,283곳 가운데 13,273곳이 무료 주차장입니다. 지역별로는 무료 주차장 모음에서 확인할 수 있습니다."}},{"@type":"Question","name":"주차 요금은 어떻게 계산해야 하나요?","acceptedAnswer":{"@type":"Answer","text":"주차장마다 기본 시간과 기본 요금, 이후 추가 단위가 다릅니다. 각 주차장 상세 페이지의 요금표에 기본·추가·1일권·월정기권 요금을 정리해 두었고, 2시간·4시간 주차 시 예상 요금 예시도 함께 계산해 보여 줍니다."}},{"@type":"Question","name":"24시간 운영하는 주차장은 어디서 보나요?","acceptedAnswer":{"@type":"Answer","text":"전체 19,283곳 중 15,161곳이 연중무휴 24시간 운영으로 등록되어 있습니다. 24시간 주차장 페이지에서 지역별로 볼 수 있습니다."}},{"@type":"Question","name":"정보가 실제 현장과 다릅니다.","acceptedAnswer":{"@type":"Answer","text":"모든 정보는 지방자치단체가 공공데이터포털에 공개한 표준데이터를 기준으로 하며, 데이터 기준일은 페이지마다 표시되어 있습니다. 요금 인상이나 운영시간 변경은 지자체가 데이터를 갱신한 뒤 반영되므로, 방문 전 관리기관에 확인하시길 권합니다."}}]}</script>
 </head>
 <body><header class="hd">
   <div class="hd-in">
-    <a class="brand" href="/"><span class="mark">P</span><span>파킹인포<small>PARKING INFO</small></span></a>
+    <a class="brand" href="/parking/"><span class="mark">P</span><span>파킹인포<small>PARKING INFO</small></span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">메뉴</button>
-    <nav class="nav" id="nav" aria-label="주요 메뉴"><a href="/" aria-current="page">홈</a><a href="/region/">지역별</a><a href="/free/">무료 주차장</a><a href="/hours24/">24시간</a><a href="/search/">검색</a><a href="/guide/">이용안내</a></nav>
+    <nav class="nav" id="nav" aria-label="주요 메뉴"><a href="/parking/" aria-current="page">홈</a><a href="/parking/region/">지역별</a><a href="/parking/free/">무료 주차장</a><a href="/parking/hours24/">24시간</a><a href="/parking/search/">검색</a><a href="/parking/guide/">이용안내</a></nav>
   </div>
 </header>
 <div class="hero"><div class="hero-in">
   <p class="eyebrow">전국 주차장 정보 · 공공데이터 기반</p>
   <h1>주차 요금과 운영시간,<br>찾아보지 말고 한 번에 확인하세요</h1>
   <p class="lead">전국 19,283곳 주차장의 요금표·운영시간·주차면수·위치를 시군구별로 정리했습니다. 무료 주차장만, 24시간 주차장만 골라 볼 수도 있습니다.</p>
-  <form class="searchbar" action="/search/" method="get" role="search">
+  <form class="searchbar" action="/parking/search/" method="get" role="search">
     <input type="search" name="q" placeholder="지역명이나 주차장 이름으로 검색 (예: 강남역, 제주시청)" aria-label="주차장 검색">
     <button type="submit">검색</button>
   </form>
   <div class="hints">
-    <a href="/free/">무료 주차장 13,273곳</a>
-    <a href="/hours24/">24시간 주차장 15,161곳</a>
-    <a href="/region/seoul/">서울 주차장</a>
-    <a href="/region/gyeonggi/">경기 주차장</a>
+    <a href="/parking/free/">무료 주차장 13,273곳</a>
+    <a href="/parking/hours24/">24시간 주차장 15,161곳</a>
+    <a href="/parking/region/seoul/">서울 주차장</a>
+    <a href="/parking/region/gyeonggi/">경기 주차장</a>
   </div>
 </div></div>
 <div class="stat-strip"><div class="wrap"><div class="stat-grid">
@@ -58,8 +59,8 @@
 
 <div class="wrap">
   <section class="sec">
-    <div class="sec-hd"><h2>시도별로 찾기</h2><a class="more" href="/region/">전체 지역 보기 ›</a></div>
-    <div class="cards"><a href="/region/seoul/"><b>서울특별시</b><span class="n">857곳 · 무료 18곳</span></a><a href="/region/busan/"><b>부산광역시</b><span class="n">650곳 · 무료 40곳</span></a><a href="/region/daegu/"><b>대구광역시</b><span class="n">1,090곳 · 무료 684곳</span></a><a href="/region/incheon/"><b>인천광역시</b><span class="n">1,027곳 · 무료 465곳</span></a><a href="/region/daejeon/"><b>대전광역시</b><span class="n">569곳 · 무료 471곳</span></a><a href="/region/ulsan/"><b>울산광역시</b><span class="n">405곳 · 무료 271곳</span></a><a href="/region/sejong/"><b>세종특별자치시</b><span class="n">102곳 · 무료 63곳</span></a><a href="/region/gyeonggi/"><b>경기도</b><span class="n">3,515곳 · 무료 1,994곳</span></a><a href="/region/gangwon/"><b>강원특별자치도</b><span class="n">1,414곳 · 무료 1,187곳</span></a><a href="/region/chungbuk/"><b>충청북도</b><span class="n">731곳 · 무료 633곳</span></a><a href="/region/chungnam/"><b>충청남도</b><span class="n">1,165곳 · 무료 1,023곳</span></a><a href="/region/jeonbuk/"><b>전북특별자치도</b><span class="n">807곳 · 무료 720곳</span></a><a href="/region/jeonnam-gwangju/"><b>전남광주통합특별시</b><span class="n">1,919곳 · 무료 1,561곳</span></a><a href="/region/gyeongbuk/"><b>경상북도</b><span class="n">1,984곳 · 무료 1,579곳</span></a><a href="/region/gyeongnam/"><b>경상남도</b><span class="n">1,408곳 · 무료 1,070곳</span></a><a href="/region/jeju/"><b>제주특별자치도</b><span class="n">1,640곳 · 무료 1,494곳</span></a></div>
+    <div class="sec-hd"><h2>시도별로 찾기</h2><a class="more" href="/parking/region/">전체 지역 보기 ›</a></div>
+    <div class="cards"><a href="/parking/region/seoul/"><b>서울특별시</b><span class="n">857곳 · 무료 18곳</span></a><a href="/parking/region/busan/"><b>부산광역시</b><span class="n">650곳 · 무료 40곳</span></a><a href="/parking/region/daegu/"><b>대구광역시</b><span class="n">1,090곳 · 무료 684곳</span></a><a href="/parking/region/incheon/"><b>인천광역시</b><span class="n">1,027곳 · 무료 465곳</span></a><a href="/parking/region/daejeon/"><b>대전광역시</b><span class="n">569곳 · 무료 471곳</span></a><a href="/parking/region/ulsan/"><b>울산광역시</b><span class="n">405곳 · 무료 271곳</span></a><a href="/parking/region/sejong/"><b>세종특별자치시</b><span class="n">102곳 · 무료 63곳</span></a><a href="/parking/region/gyeonggi/"><b>경기도</b><span class="n">3,515곳 · 무료 1,994곳</span></a><a href="/parking/region/gangwon/"><b>강원특별자치도</b><span class="n">1,414곳 · 무료 1,187곳</span></a><a href="/parking/region/chungbuk/"><b>충청북도</b><span class="n">731곳 · 무료 633곳</span></a><a href="/parking/region/chungnam/"><b>충청남도</b><span class="n">1,165곳 · 무료 1,023곳</span></a><a href="/parking/region/jeonbuk/"><b>전북특별자치도</b><span class="n">807곳 · 무료 720곳</span></a><a href="/parking/region/jeonnam-gwangju/"><b>전남광주통합특별시</b><span class="n">1,919곳 · 무료 1,561곳</span></a><a href="/parking/region/gyeongbuk/"><b>경상북도</b><span class="n">1,984곳 · 무료 1,579곳</span></a><a href="/parking/region/gyeongnam/"><b>경상남도</b><span class="n">1,408곳 · 무료 1,070곳</span></a><a href="/parking/region/jeju/"><b>제주특별자치도</b><span class="n">1,640곳 · 무료 1,494곳</span></a></div>
   </section>
   <aside class="ad-slot" data-ad-slot="home-mid" aria-label="광고 영역">
   <span class="ad-label">광고</span>
@@ -72,18 +73,18 @@
 </aside>
   <section class="sec">
     <div class="sec-hd"><h2>주차장이 많은 지역</h2><span class="more" style="color:#5a6573;font-weight:500">시군구별 바로가기</span></div>
-    <div class="cards"><a href="/region/jeju/jeju-si/"><b>제주시</b><span class="n">제주 · 1,527곳</span></a><a href="/region/gyeonggi/ansan-si/"><b>안산시</b><span class="n">경기 · 873곳</span></a><a href="/region/gyeongbuk/pohang-si/"><b>포항시</b><span class="n">경북 · 451곳</span></a><a href="/region/chungbuk/cheongju-si/"><b>청주시</b><span class="n">충북 · 434곳</span></a><a href="/region/daegu/buk-gu/"><b>북구</b><span class="n">대구 · 295곳</span></a><a href="/region/jeonnam-gwangju/dong-gu/"><b>동구</b><span class="n">광주·전남 · 292곳</span></a><a href="/region/jeonnam-gwangju/gwangyang-si/"><b>광양시</b><span class="n">광주·전남 · 268곳</span></a><a href="/region/incheon/namdong-gu/"><b>남동구</b><span class="n">인천 · 250곳</span></a></div>
+    <div class="cards"><a href="/parking/region/jeju/jeju-si/"><b>제주시</b><span class="n">제주 · 1,527곳</span></a><a href="/parking/region/gyeonggi/ansan-si/"><b>안산시</b><span class="n">경기 · 873곳</span></a><a href="/parking/region/gyeongbuk/pohang-si/"><b>포항시</b><span class="n">경북 · 451곳</span></a><a href="/parking/region/chungbuk/cheongju-si/"><b>청주시</b><span class="n">충북 · 434곳</span></a><a href="/parking/region/daegu/buk-gu/"><b>북구</b><span class="n">대구 · 295곳</span></a><a href="/parking/region/jeonnam-gwangju/dong-gu/"><b>동구</b><span class="n">광주·전남 · 292곳</span></a><a href="/parking/region/jeonnam-gwangju/gwangyang-si/"><b>광양시</b><span class="n">광주·전남 · 268곳</span></a><a href="/parking/region/incheon/namdong-gu/"><b>남동구</b><span class="n">인천 · 250곳</span></a></div>
   </section>
   <section class="sec">
     <div class="sec-hd"><h2>주차면수가 많은 주차장</h2></div>
-    <div class="rank"><a href="/region/gyeonggi/siheung-si/#5852"><span class="idx">01</span><span><b>시화공단 내 도로</b><span>경기 시흥시 · 4,261면 · 무료</span></span></a><a href="/parking/jeonnam-gwangju/hampyeong-gun/14186/"><span class="idx">02</span><span><b>엑스포공원나비주차장</b><span>광주·전남 함평군 · 2,800면 · 무료</span></span></a><a href="/parking/gyeongbuk/uljin-gun/15525/"><span class="idx">03</span><span><b>덕구온천 민영주차장</b><span>경북 울진군 · 2,200면 · 무료</span></span></a><a href="/parking/gyeonggi/bucheon-si/5493/"><span class="idx">04</span><span><b>종합운동장</b><span>경기 부천시 · 2,116면 · 유료</span></span></a><a href="/parking/seoul/gangdong-gu/90/"><span class="idx">05</span><span><b>천호역</b><span>서울 강동구 · 1,431면 · 5분 360원</span></span></a><a href="/parking/gyeongnam/changnyeong-gun/17136/"><span class="idx">06</span><span><b>온천장 주차장</b><span>경남 창녕군 · 1,360면 · 무료</span></span></a><a href="/parking/seoul/jongro-gu/755/"><span class="idx">07</span><span><b>종묘</b><span>서울 종로구 · 1,317면 · 5분 400원</span></span></a><a href="/parking/seoul/jongro-gu/751/"><span class="idx">08</span><span><b>세종로</b><span>서울 종로구 · 1,260면 · 5분 430원</span></span></a><a href="/parking/chungbuk/cheongju-si/10292/"><span class="idx">09</span><span><b>청주도시첨단문화산업단지 복합 공영주차장</b><span>충북 청주시 · 1,258면 · 30분 500원</span></span></a><a href="/region/gyeonggi/paju-si/#7791"><span class="idx">10</span><span><b>통일동산</b><span>경기 파주시 · 1,248면 · 무료</span></span></a></div>
+    <div class="rank"><a href="/parking/region/gyeonggi/siheung-si/#5852"><span class="idx">01</span><span><b>시화공단 내 도로</b><span>경기 시흥시 · 4,261면 · 무료</span></span></a><a href="/parking/lot/jeonnam-gwangju/hampyeong-gun/14186/"><span class="idx">02</span><span><b>엑스포공원나비주차장</b><span>광주·전남 함평군 · 2,800면 · 무료</span></span></a><a href="/parking/lot/gyeongbuk/uljin-gun/15525/"><span class="idx">03</span><span><b>덕구온천 민영주차장</b><span>경북 울진군 · 2,200면 · 무료</span></span></a><a href="/parking/lot/gyeonggi/bucheon-si/5493/"><span class="idx">04</span><span><b>종합운동장</b><span>경기 부천시 · 2,116면 · 유료</span></span></a><a href="/parking/lot/seoul/gangdong-gu/90/"><span class="idx">05</span><span><b>천호역</b><span>서울 강동구 · 1,431면 · 5분 360원</span></span></a><a href="/parking/lot/gyeongnam/changnyeong-gun/17136/"><span class="idx">06</span><span><b>온천장 주차장</b><span>경남 창녕군 · 1,360면 · 무료</span></span></a><a href="/parking/lot/seoul/jongro-gu/755/"><span class="idx">07</span><span><b>종묘</b><span>서울 종로구 · 1,317면 · 5분 400원</span></span></a><a href="/parking/lot/seoul/jongro-gu/751/"><span class="idx">08</span><span><b>세종로</b><span>서울 종로구 · 1,260면 · 5분 430원</span></span></a><a href="/parking/lot/chungbuk/cheongju-si/10292/"><span class="idx">09</span><span><b>청주도시첨단문화산업단지 복합 공영주차장</b><span>충북 청주시 · 1,258면 · 30분 500원</span></span></a><a href="/parking/region/gyeonggi/paju-si/#7791"><span class="idx">10</span><span><b>통일동산</b><span>경기 파주시 · 1,248면 · 무료</span></span></a></div>
   </section>
   <section class="sec">
     <div class="sec-hd"><h2>자주 묻는 질문</h2></div>
-    <div class="faq"><details><summary>무료로 주차할 수 있는 곳은 얼마나 되나요?</summary><p>이 사이트에 정리된 전국 주차장 19,283곳 가운데 13,273곳이 무료 주차장입니다. 지역별로는 <a href="/free/">무료 주차장 모음</a>에서 확인할 수 있습니다.</p></details><details><summary>주차 요금은 어떻게 계산해야 하나요?</summary><p>주차장마다 기본 시간과 기본 요금, 이후 추가 단위가 다릅니다. 각 주차장 상세 페이지의 요금표에 기본·추가·1일권·월정기권 요금을 정리해 두었고, 2시간·4시간 주차 시 예상 요금 예시도 함께 계산해 보여 줍니다.</p></details><details><summary>24시간 운영하는 주차장은 어디서 보나요?</summary><p>전체 19,283곳 중 15,161곳이 연중무휴 24시간 운영으로 등록되어 있습니다. <a href="/hours24/">24시간 주차장</a> 페이지에서 지역별로 볼 수 있습니다.</p></details><details><summary>정보가 실제 현장과 다릅니다.</summary><p>모든 정보는 지방자치단체가 공공데이터포털에 공개한 표준데이터를 기준으로 하며, 데이터 기준일은 페이지마다 표시되어 있습니다. 요금 인상이나 운영시간 변경은 지자체가 데이터를 갱신한 뒤 반영되므로, 방문 전 관리기관에 확인하시길 권합니다.</p></details></div>
+    <div class="faq"><details><summary>무료로 주차할 수 있는 곳은 얼마나 되나요?</summary><p>이 사이트에 정리된 전국 주차장 19,283곳 가운데 13,273곳이 무료 주차장입니다. 지역별로는 <a href="/parking/free/">무료 주차장 모음</a>에서 확인할 수 있습니다.</p></details><details><summary>주차 요금은 어떻게 계산해야 하나요?</summary><p>주차장마다 기본 시간과 기본 요금, 이후 추가 단위가 다릅니다. 각 주차장 상세 페이지의 요금표에 기본·추가·1일권·월정기권 요금을 정리해 두었고, 2시간·4시간 주차 시 예상 요금 예시도 함께 계산해 보여 줍니다.</p></details><details><summary>24시간 운영하는 주차장은 어디서 보나요?</summary><p>전체 19,283곳 중 15,161곳이 연중무휴 24시간 운영으로 등록되어 있습니다. <a href="/parking/hours24/">24시간 주차장</a> 페이지에서 지역별로 볼 수 있습니다.</p></details><details><summary>정보가 실제 현장과 다릅니다.</summary><p>모든 정보는 지방자치단체가 공공데이터포털에 공개한 표준데이터를 기준으로 하며, 데이터 기준일은 페이지마다 표시되어 있습니다. 요금 인상이나 운영시간 변경은 지자체가 데이터를 갱신한 뒤 반영되므로, 방문 전 관리기관에 확인하시길 권합니다.</p></details></div>
   </section>
   <section class="sec">
-    <div class="notice"><b>데이터 안내</b> — 이 사이트의 모든 정보는 지방자치단체가 공공데이터포털에 공개한 <b>전국주차장정보표준데이터</b>를 기준으로 합니다. 데이터 기준일은 2026-04-08 ~ 2026-12-02이며, 요금·운영시간은 지자체 갱신 주기에 따라 실제와 다를 수 있습니다. 방문 전 관리기관에 확인하세요. <a href="/data/">데이터 출처 보기</a></div>
+    <div class="notice"><b>데이터 안내</b> — 이 사이트의 모든 정보는 지방자치단체가 공공데이터포털에 공개한 <b>전국주차장정보표준데이터</b>를 기준으로 합니다. 데이터 기준일은 2026-04-08 ~ 2026-12-02이며, 요금·운영시간은 지자체 갱신 주기에 따라 실제와 다를 수 있습니다. 방문 전 관리기관에 확인하세요. <a href="/parking/data/">데이터 출처 보기</a></div>
   </section>
 </div><footer class="ft">
   <div class="ft-in">
@@ -91,16 +92,16 @@
       <div class="brand" style="color:#fff;margin-bottom:12px"><span class="mark" style="background:#2a6bb8">P</span>파킹인포</div>
       <p>전국 지방자치단체가 공개한 <b style="color:#e6edf3">전국주차장정보표준데이터</b>를 정리해 주차장의 요금·운영시간·주차면수를 한 화면에서 확인할 수 있게 만든 정보 사이트입니다. 정부나 지자체의 공식 서비스가 아니며, 실제 운영 정보는 각 지자체와 관리기관 고지를 따릅니다.</p>
     </div>
-    <div><h4>지역</h4><a href="/region/seoul/">서울</a><a href="/region/busan/">부산</a><a href="/region/daegu/">대구</a><a href="/region/incheon/">인천</a><a href="/region/daejeon/">대전</a><a href="/region/ulsan/">울산</a><a href="/region/sejong/">세종</a><a href="/region/gyeonggi/">경기</a><a href="/region/gangwon/">강원</a></div>
-    <div><h4>&nbsp;</h4><a href="/region/chungbuk/">충북</a><a href="/region/chungnam/">충남</a><a href="/region/jeonbuk/">전북</a><a href="/region/jeonnam-gwangju/">광주·전남</a><a href="/region/gyeongbuk/">경북</a><a href="/region/gyeongnam/">경남</a><a href="/region/jeju/">제주</a></div>
+    <div><h4>지역</h4><a href="/parking/region/seoul/">서울</a><a href="/parking/region/busan/">부산</a><a href="/parking/region/daegu/">대구</a><a href="/parking/region/incheon/">인천</a><a href="/parking/region/daejeon/">대전</a><a href="/parking/region/ulsan/">울산</a><a href="/parking/region/sejong/">세종</a><a href="/parking/region/gyeonggi/">경기</a><a href="/parking/region/gangwon/">강원</a></div>
+    <div><h4>&nbsp;</h4><a href="/parking/region/chungbuk/">충북</a><a href="/parking/region/chungnam/">충남</a><a href="/parking/region/jeonbuk/">전북</a><a href="/parking/region/jeonnam-gwangju/">광주·전남</a><a href="/parking/region/gyeongbuk/">경북</a><a href="/parking/region/gyeongnam/">경남</a><a href="/parking/region/jeju/">제주</a></div>
     <div>
       <h4>안내</h4>
-      <a href="/guide/">이용 안내</a>
-      <a href="/data/">데이터 출처</a>
-      <a href="/about/">사이트 소개</a>
-      <a href="/contact/">문의</a>
-      <a href="/terms/">이용약관</a>
-      <a href="/privacy/">개인정보처리방침</a>
+      <a href="/parking/guide/">이용 안내</a>
+      <a href="/parking/data/">데이터 출처</a>
+      <a href="/parking/about/">사이트 소개</a>
+      <a href="/parking/contact/">문의</a>
+      <a href="/parking/terms/">이용약관</a>
+      <a href="/parking/privacy/">개인정보처리방침</a>
     </div>
   </div>
   <div class="ft-bottom">
@@ -108,5 +109,5 @@
     <span>본 사이트는 공공데이터를 가공한 정보 제공 사이트이며 주차장 운영 주체가 아닙니다.</span>
   </div>
 </footer>
-<script src="/assets/app.js" defer></script>
+<script src="/parking/assets/app.js" defer></script>
 </body></html>

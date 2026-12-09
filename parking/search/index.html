@@ -8,9 +8,9 @@
 <meta name="robots" content="noindex,follow">
 <meta name="author" content="파킹인포">
 <link rel="canonical" href="https://gojo-worldcup-pi.vercel.app/parking/search/">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/parking/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/parking/assets/style.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="파킹인포">
 <meta property="og:title" content="주차장 검색 — 지역명·주차장 이름으로 찾기">
@@ -23,20 +23,21 @@
 <meta name="twitter:description" content="전국 주차장 19,283곳을 이름이나 주소로 검색합니다. 무료 주차장, 24시간 주차장도 함께 확인하세요.">
 <meta name="twitter:image" content="https://gojo-worldcup-pi.vercel.app/parking/assets/og.png">
 <meta name="theme-color" content="#15427a">
+<script>window.SITE_PREFIX="/parking";</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SearchResultsPage","name":"주차장 검색","url":"https://gojo-worldcup-pi.vercel.app/parking/search/"}</script>
 <script type="application/ld+json">{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://gojo-worldcup-pi.vercel.app/parking/"},{"@type":"ListItem","position":2,"name":"검색","item":"https://gojo-worldcup-pi.vercel.app/parking/search/"}]}</script>
 </head>
 <body><header class="hd">
   <div class="hd-in">
-    <a class="brand" href="/"><span class="mark">P</span><span>파킹인포<small>PARKING INFO</small></span></a>
+    <a class="brand" href="/parking/"><span class="mark">P</span><span>파킹인포<small>PARKING INFO</small></span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">메뉴</button>
-    <nav class="nav" id="nav" aria-label="주요 메뉴"><a href="/">홈</a><a href="/region/">지역별</a><a href="/free/">무료 주차장</a><a href="/hours24/">24시간</a><a href="/search/" aria-current="page">검색</a><a href="/guide/">이용안내</a></nav>
+    <nav class="nav" id="nav" aria-label="주요 메뉴"><a href="/parking/">홈</a><a href="/parking/region/">지역별</a><a href="/parking/free/">무료 주차장</a><a href="/parking/hours24/">24시간</a><a href="/parking/search/" aria-current="page">검색</a><a href="/parking/guide/">이용안내</a></nav>
   </div>
-</header><nav class="crumb wrap" aria-label="현재 위치"><a href="/">홈</a><span>›</span><b>검색</b></nav><div class="wrap"><div class="pg-hd">
+</header><nav class="crumb wrap" aria-label="현재 위치"><a href="/parking/">홈</a><span>›</span><b>검색</b></nav><div class="wrap"><div class="pg-hd">
   <h1>주차장 검색</h1>
   <p class="desc">지역명(예: 강남구, 제주시)이나 주차장 이름, 도로명 주소 일부로 검색할 수 있습니다. 검색 결과에서 주차장을 누르면 요금·운영시간 상세로 이동합니다.</p>
 </div>
-<form class="sr-box" id="search-form" role="search" action="/search/" method="get">
+<form class="sr-box" id="search-form" role="search" action="/parking/search/" method="get">
   <input type="search" id="sq" name="q" placeholder="예: 강남역, 제주시청, 노외주차장" aria-label="검색어" autocomplete="off">
   <button type="submit">검색</button>
 </form>
@@ -51,23 +52,23 @@
   <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   -->
 </aside>
-<script src="/assets/search-data.js"></script>
+<script src="/parking/assets/search-data.js"></script>
 </div><footer class="ft">
   <div class="ft-in">
     <div>
       <div class="brand" style="color:#fff;margin-bottom:12px"><span class="mark" style="background:#2a6bb8">P</span>파킹인포</div>
       <p>전국 지방자치단체가 공개한 <b style="color:#e6edf3">전국주차장정보표준데이터</b>를 정리해 주차장의 요금·운영시간·주차면수를 한 화면에서 확인할 수 있게 만든 정보 사이트입니다. 정부나 지자체의 공식 서비스가 아니며, 실제 운영 정보는 각 지자체와 관리기관 고지를 따릅니다.</p>
     </div>
-    <div><h4>지역</h4><a href="/region/seoul/">서울</a><a href="/region/busan/">부산</a><a href="/region/daegu/">대구</a><a href="/region/incheon/">인천</a><a href="/region/daejeon/">대전</a><a href="/region/ulsan/">울산</a><a href="/region/sejong/">세종</a><a href="/region/gyeonggi/">경기</a><a href="/region/gangwon/">강원</a></div>
-    <div><h4>&nbsp;</h4><a href="/region/chungbuk/">충북</a><a href="/region/chungnam/">충남</a><a href="/region/jeonbuk/">전북</a><a href="/region/jeonnam-gwangju/">광주·전남</a><a href="/region/gyeongbuk/">경북</a><a href="/region/gyeongnam/">경남</a><a href="/region/jeju/">제주</a></div>
+    <div><h4>지역</h4><a href="/parking/region/seoul/">서울</a><a href="/parking/region/busan/">부산</a><a href="/parking/region/daegu/">대구</a><a href="/parking/region/incheon/">인천</a><a href="/parking/region/daejeon/">대전</a><a href="/parking/region/ulsan/">울산</a><a href="/parking/region/sejong/">세종</a><a href="/parking/region/gyeonggi/">경기</a><a href="/parking/region/gangwon/">강원</a></div>
+    <div><h4>&nbsp;</h4><a href="/parking/region/chungbuk/">충북</a><a href="/parking/region/chungnam/">충남</a><a href="/parking/region/jeonbuk/">전북</a><a href="/parking/region/jeonnam-gwangju/">광주·전남</a><a href="/parking/region/gyeongbuk/">경북</a><a href="/parking/region/gyeongnam/">경남</a><a href="/parking/region/jeju/">제주</a></div>
     <div>
       <h4>안내</h4>
-      <a href="/guide/">이용 안내</a>
-      <a href="/data/">데이터 출처</a>
-      <a href="/about/">사이트 소개</a>
-      <a href="/contact/">문의</a>
-      <a href="/terms/">이용약관</a>
-      <a href="/privacy/">개인정보처리방침</a>
+      <a href="/parking/guide/">이용 안내</a>
+      <a href="/parking/data/">데이터 출처</a>
+      <a href="/parking/about/">사이트 소개</a>
+      <a href="/parking/contact/">문의</a>
+      <a href="/parking/terms/">이용약관</a>
+      <a href="/parking/privacy/">개인정보처리방침</a>
     </div>
   </div>
   <div class="ft-bottom">
@@ -75,5 +76,5 @@
     <span>본 사이트는 공공데이터를 가공한 정보 제공 사이트이며 주차장 운영 주체가 아닙니다.</span>
   </div>
 </footer>
-<script src="/assets/app.js" defer></script>
+<script src="/parking/assets/app.js" defer></script>
 </body></html>

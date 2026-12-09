@@ -177,7 +177,7 @@
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var q = input.value;
-        history.replaceState(null, '', '/search/?q=' + encodeURIComponent(q));
+        history.replaceState(null, '', (window.SITE_PREFIX || '') + '/search/?q=' + encodeURIComponent(q));
         run(q);
       });
     }
