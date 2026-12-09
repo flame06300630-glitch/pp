@@ -50,8 +50,8 @@ button,input,select{font:inherit; color:inherit}
 .hero h1{font-size:40px; font-weight:800; letter-spacing:-.045em}
 .hero p.lead{margin-top:14px; font-size:17px; color:var(--sub); max-width:640px}
 .searchbar{margin-top:26px; display:flex; max-width:600px; border:1px solid var(--line2); border-radius:0; background:#fff}
-.searchbar input{flex:1; border:0; padding:14px 16px; font-size:16px; outline:none; border-radius:0; background:transparent}
-.searchbar button{border:0; background:var(--accent); color:#fff; padding:0 22px; font-weight:700; cursor:pointer; border-radius:0}
+.searchbar input{flex:1 1 auto; min-width:0; border:0; padding:14px 16px; font-size:16px; outline:none; border-radius:0; background:transparent}
+.searchbar button{border:0; background:var(--accent); color:#fff; padding:0 18px; font-weight:700; cursor:pointer; border-radius:0; flex:0 0 auto; white-space:nowrap}
 .searchbar button:hover{background:var(--accent-ink)}
 .hints{margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; font-size:13px; color:var(--sub)}
 .hints a{border:1px solid var(--line2); padding:4px 9px; background:#fff; color:#33404e}
@@ -196,8 +196,8 @@ td .ad{display:block; font-size:12.5px; color:var(--sub); margin-top:2px}
 
 /* search page */
 .sr-box{display:flex; border:1px solid var(--line2); margin:22px 0 8px; background:#fff}
-.sr-box input{flex:1; border:0; padding:15px 16px; font-size:17px; outline:none}
-.sr-box button{border:0; background:var(--accent); color:#fff; padding:0 24px; font-weight:700; cursor:pointer}
+.sr-box input{flex:1 1 auto; min-width:0; border:0; padding:15px 16px; font-size:17px; outline:none}
+.sr-box button{border:0; background:var(--accent); color:#fff; padding:0 20px; font-weight:700; cursor:pointer; flex:0 0 auto; white-space:nowrap}
 .sr-meta{font-size:13px; color:var(--sub); margin-bottom:10px}
 .sr-list a{display:block; padding:14px 0; border-bottom:1px solid var(--line); color:var(--ink)}
 .sr-list a:hover{background:var(--soft); text-decoration:none}
