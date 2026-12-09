@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /search/
+
+User-agent: Googlebot
+Allow: /
+
+Sitemap: https://gojo-worldcup-pi.vercel.app/parking/sitemap.xml
