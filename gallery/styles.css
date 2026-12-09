@@ -3092,6 +3092,20 @@ body.is-best .feed-label {
   border: 2px solid #ffd54a;
   background: rgba(255, 213, 74, 0.28);
 }
+/* 앞줄 금지 규칙 회원 — 1~5번 좌석은 회색·클릭 불가 */
+.cr-stage .cr-seat.is-front-blocked,
+.cr-stage.is-move-mode .cr-seat.is-front-blocked {
+  border: 1px dashed rgba(190, 190, 190, 0.55);
+  background: rgba(60, 60, 60, 0.38);
+  cursor: not-allowed;
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.cr-stage .cr-seat.is-front-blocked:hover,
+.cr-stage .cr-seat.is-front-blocked:focus-visible {
+  border-color: rgba(190, 190, 190, 0.55);
+  background: rgba(60, 60, 60, 0.38);
+}
 .cr-avatar.is-moving { z-index: 22; }
 .cr-avatar.is-moving .cr-avatar-body {
   filter: drop-shadow(0 0 6px rgba(255, 213, 74, 0.95)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));

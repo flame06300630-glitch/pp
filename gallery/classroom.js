@@ -291,6 +291,26 @@
     } catch (err) { return false; }
   }
 
+  /* ---------------------------------------------------- 앞줄 금지 규칙(서버) */
+  /* 서버 classroom_user_rules 의 no_front_row 회원은 앞줄(1~5번)에 앉을 수 없습니다.
+     좌석 정보에 실려 오는 noFrontRow 로 판단하고, 규칙을 모르면 막지 않습니다(서버가 다시 거부). */
+  var FRONT_SEATS = 5;
+
+  function isFrontIndex(index) {
+    return index >= 0 && index < FRONT_SEATS;
+  }
+
+  /* 지금 앞줄을 막아야 하는 대상 — 내가 규칙 회원이거나, 관리자가 규칙 회원을 옮기는 중 */
+  function frontBlockFor() {
+    if (isAdmin() && moveMode && moveTarget) {
+      return Boolean(moveTarget.noFrontRow);
+    }
+    var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
+    if (!me || !state) return false;
+    var found = findUserSeat(me.id);
+    return Boolean(found && found.seat && found.seat.noFrontRow);
+  }
+
   /* ------------------------------------------------------------------ store */
   function makeClass(number) {
     return { id: 'c' + number, name: number + '반', label: number + '반', seats: new Array(SEATS_PER_CLASS).fill(null) };
@@ -337,6 +357,8 @@
     seat.msg = list[0] || '';
     seat.accessory = cleanAccessory(raw.accessory);
     seat.hideName = Boolean(raw.hideName);
+    seat.hideNameLocked = Boolean(raw.hideNameLocked);
+    seat.noFrontRow = Boolean(raw.noFrontRow);
     seat.at = Number(raw.at) || 0;
     return seat;
   }
@@ -457,7 +479,15 @@
       var payload = buildPayload();
       global.MosaicCloud.saveClassroom(payload).then(function (res) {
         if (res && Array.isArray(res.classes)) applyServerState(res.classes);
-      }).catch(function () { /* 다음 동기화에서 서버 상태로 돌아갑니다 */ });
+      }).catch(function (err) {
+        /* 앞줄 금지 규칙에 걸린 저장 — 서버 상태로 다시 맞춥니다(화면에 먼저 옮겨진 자리 되돌리기). */
+        if (err && err.code === 'front_row_blocked') {
+          adminToast((err && err.message) || '이 회원은 앞줄에 앉을 수 없어요.');
+          refreshFromServer();
+          return;
+        }
+        /* 다음 동기화에서 서버 상태로 돌아갑니다 */
+      });
     }, 250);
   }
 
@@ -479,7 +509,8 @@
         seats[i] = cleanSeat({
           userId: seat.userId, nick: seat.nick, skin: seat.skin,
           msgs: seat.msgs, msg: seat.msg, accessory: seat.accessory,
-          hideName: seat.hideName, at: seat.at
+          hideName: seat.hideName, hideNameLocked: seat.hideNameLocked,
+          noFrontRow: seat.noFrontRow, at: seat.at
         });
       }
       var label = String(entry.label || (no + '반')).slice(0, 16);
@@ -656,6 +687,10 @@
     var accessory = existing ? cleanAccessory(existing.seat.accessory) : {};
     var msgs = existing ? seatMsgs(existing.seat) : [];
     var msg = msgs[0] || '';
+    /* 이름표 숨김·앞줄 금지 규칙도 함께 옮겨 화면이 깜박이지 않게 합니다. */
+    var hideName = existing ? Boolean(existing.seat.hideName) : false;
+    var hideNameLocked = existing ? Boolean(existing.seat.hideNameLocked) : false;
+    var noFrontRow = existing ? Boolean(existing.seat.noFrontRow) : false;
     removeUserEverywhere(user.id);
     cls.seats[index] = {
       userId: user.id,
@@ -664,6 +699,9 @@
       msgs: msgs,
       msg: msg,
       accessory: accessory,
+      hideName: hideName,
+      hideNameLocked: hideNameLocked,
+      noFrontRow: noFrontRow,
       at: Date.now()
     };
     activeId = cls.id;
@@ -691,7 +729,7 @@
       return;
     }
     moveMode = true;
-    moveTarget = { userId: seat.userId, nick: seat.nick };
+    moveTarget = { userId: seat.userId, nick: seat.nick, noFrontRow: Boolean(seat.noFrontRow) };
     pendingSwap = null;
     closeSheet();
     render();
@@ -711,6 +749,10 @@
   /* 관리자(luce0723) 전용 — 캐릭터 이름표 숨김/보이기 */
   function toggleHideName(seat) {
     if (!isAdmin() || !seat || !seat.userId) return;
+    if (seat.hideNameLocked) {
+      adminToast('이 회원은 이름 숨김이 영구 고정되어 있어요.');
+      return;
+    }
     var next = !seat.hideName;
     var name = seat.nick;
     var done = function (shown) {
@@ -1357,6 +1399,9 @@
     var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
     var moving = isAdmin() && moveMode;
     var targetId = moving && moveTarget ? moveTarget.userId : '';
+    /* 앞줄 금지 규칙 대상이면 1~5번을 회색·클릭 불가로 보여 줍니다. */
+    var frontBlocked = frontBlockFor();
+    var frontNote = '이 회원은 앞줄에 앉을 수 없어요.';
     els.chalk.textContent = cls.label || cls.name;
     els.seats.textContent = '';
     els.avatars.textContent = '';
@@ -1376,13 +1421,16 @@
 
       var button = document.createElement('button');
       button.type = 'button';
-      button.className = 'cr-seat' + (mine ? ' is-mine' : '') + moveCls;
+      var blockedSeat = frontBlocked && isFrontIndex(def.id);
+      button.className = 'cr-seat' + (mine ? ' is-mine' : '') + moveCls + (blockedSeat ? ' is-front-blocked' : '');
       button.dataset.seat = String(def.id);
       button.style.left = def.x + '%';
       button.style.top = def.y + '%';
-      button.title = cls.name + ' ' + (def.id + 1) + '번 자리';
+      button.title = blockedSeat ? frontNote : cls.name + ' ' + (def.id + 1) + '번 자리';
+      if (blockedSeat) button.setAttribute('aria-disabled', 'true');
       button.setAttribute('aria-label',
-        cls.name + ' ' + (def.id + 1) + '번 자리, ' + (seat ? (seat.hideName ? '이름 비공개 캐릭터' : seat.nick) : '빈 자리'));
+        cls.name + ' ' + (def.id + 1) + '번 자리, ' +
+        (blockedSeat ? '앞줄 사용 불가' : seat ? (seat.hideName ? '이름 비공개 캐릭터' : seat.nick) : '빈 자리'));
       button.addEventListener('click', function () { onSeatClick(def.id); });
       els.seats.appendChild(button);
 
@@ -1810,7 +1858,7 @@
         }
       },
       {
-        id: 'crAdminHideName', label: seat.hideName ? '이름 보이기' : '이름 숨김', onClick: function () {
+        id: 'crAdminHideName', label: seat.hideNameLocked ? '이름 숨김 (영구 고정)' : (seat.hideName ? '이름 보이기' : '이름 숨김'), onClick: function () {
           toggleHideName(seat);
         }
       },
@@ -2024,6 +2072,12 @@
     var cls = currentClass();
     var seat = cls.seats[index];
     var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
+
+    /* 앞줄 금지 규칙 대상 — 앞줄 좌석은 눌러도 아무것도 바꾸지 않습니다. */
+    if (frontBlockFor() && isFrontIndex(index)) {
+      adminToast('이 회원은 앞줄에 앉을 수 없어요.');
+      return;
+    }
 
     /* 관리자 자리 이동 모드에서는 책상 클릭이 이동/선택으로 동작합니다. */
     if (moveMode && isAdmin()) {
