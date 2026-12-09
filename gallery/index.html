@@ -387,6 +387,12 @@
           <input id="authNick" name="nickname" type="text" maxlength="20" autocomplete="nickname"
                  placeholder="예: 고죠사랑" spellcheck="false">
         </label>
+        <label class="field">
+          <span>이메일 <em>선택 · 비밀번호를 잊었을 때 인증코드를 받아요</em></span>
+          <input id="authEmail" name="email" type="email" inputmode="email" autocomplete="email"
+                 maxlength="254" autocapitalize="none" spellcheck="false"
+                 placeholder="예: dollfan@example.com">
+        </label>
         <div class="field-pair">
           <label class="field">
             <span>X(트위터) 아이디 <em>선택</em></span>
@@ -464,11 +470,82 @@
         <span class="switch-copy"><b>로그인 상태 유지</b><em>해제하면 이 탭을 닫을 때 로그아웃돼요.</em></span>
       </label>
       <button type="submit" class="btn-primary" id="authSubmit">로그인</button>
+      <p class="auth-forgot" id="authForgotRow">
+        <button type="button" class="link-btn" id="forgotLink">비밀번호를 잊으셨나요?</button>
+      </p>
     </form>
 
     <p class="dlg-switch">
       <span id="authSwitchText">처음이신가요?</span>
       <button type="button" class="link-btn" id="authSwitch">회원가입</button>
+    </p>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 비밀번호 찾기 ───────────────────────────── -->
+<div class="modal" id="resetModal" hidden>
+  <div class="modal-backdrop" data-close="reset"></div>
+  <div class="dialog dialog-auth dialog-reset" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <button type="button" class="dlg-x" data-close="reset" aria-label="닫기">×</button>
+    <p class="dlg-kicker">PASSWORD RESET</p>
+    <h2 id="resetTitle">비밀번호 찾기</h2>
+    <p class="dlg-sub" id="resetSub">가입할 때 등록한 이메일로 인증코드를 보내 드려요.</p>
+
+    <ol class="reset-steps" id="resetSteps">
+      <li data-step="1"><b>1</b><span>메일 받기</span></li>
+      <li data-step="2"><b>2</b><span>코드 · 새 비밀번호</span></li>
+      <li data-step="3"><b>3</b><span>완료</span></li>
+    </ol>
+
+    <div class="reset-step" data-step="1">
+      <label class="field">
+        <span>아이디</span>
+        <input id="resetId" type="text" maxlength="20" autocomplete="username"
+               autocapitalize="none" spellcheck="false" placeholder="예: gojo_love">
+      </label>
+      <label class="field">
+        <span>가입 이메일 <em>프로필에 등록한 주소</em></span>
+        <input id="resetEmail" type="email" maxlength="254" inputmode="email"
+               autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="dollfan@example.com">
+      </label>
+      <p class="form-error" id="resetError1" role="alert" hidden></p>
+      <button type="button" class="btn-primary" id="resetSend">인증코드 받기</button>
+    </div>
+
+    <div class="reset-step" data-step="2" hidden>
+      <p class="reset-sent" id="resetSentTo"></p>
+      <label class="field">
+        <span>인증코드 6자리 <em>15분 안에 입력</em></span>
+        <input id="resetCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+               spellcheck="false" placeholder="123456">
+      </label>
+      <label class="field">
+        <span>새 비밀번호 <em>4자 이상</em></span>
+        <span class="pw-wrap">
+          <input id="resetPw" type="password" maxlength="100" autocomplete="new-password" placeholder="4자 이상">
+          <button type="button" class="pw-toggle" id="resetPwToggle" aria-label="비밀번호 보기">보기</button>
+        </span>
+      </label>
+      <label class="field">
+        <span>새 비밀번호 확인</span>
+        <input id="resetPw2" type="password" maxlength="100" autocomplete="new-password">
+      </label>
+      <p class="form-error" id="resetError2" role="alert" hidden></p>
+      <button type="button" class="btn-primary" id="resetSave">비밀번호 바꾸기</button>
+      <p class="auth-forgot">
+        <button type="button" class="link-btn" id="resetResend">인증코드 다시 받기</button>
+        <span class="reset-sep">·</span>
+        <button type="button" class="link-btn" id="resetEdit">아이디·이메일 고치기</button>
+      </p>
+    </div>
+
+    <div class="reset-step" data-step="3" hidden>
+      <p class="reset-done">비밀번호를 바꿨어요.<br>새 비밀번호로 로그인해 주세요.</p>
+      <button type="button" class="btn-primary" id="resetLoginBtn">로그인하기</button>
+    </div>
+
+    <p class="dlg-switch">
+      <button type="button" class="link-btn" id="resetBackLogin">로그인 화면으로</button>
     </p>
   </div>
 </div>
@@ -715,6 +792,19 @@
 
     <p class="form-error" id="profileError" role="alert" hidden></p>
 
+    <div class="pw-field" id="emailField">
+      <p class="pw-title">복구 이메일 <em>비밀번호를 잊었을 때 인증코드를 받을 주소예요.</em></p>
+      <label class="field">
+        <span>이메일 <em id="emailState">등록 전</em></span>
+        <input id="profileEmail" type="email" maxlength="254" inputmode="email" autocomplete="email"
+               autocapitalize="none" spellcheck="false" placeholder="dollfan@example.com">
+      </label>
+      <div class="social-save-row">
+        <button type="button" class="btn-outline btn-sm" id="emailSave">이메일 저장</button>
+        <span class="inline-status" id="emailStatus" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
     <div class="pw-field" id="pwField">
       <p class="pw-title">비밀번호 변경 <em>임시 비밀번호로 들어왔다면 여기서 바로 바꿀 수 있어요.</em></p>
       <div class="field-pair">
@@ -847,13 +937,13 @@
     <button type="button" class="dlg-x" data-close="adminLogin" aria-label="닫기">×</button>
     <p class="dlg-kicker">ADMIN ONLY</p>
     <h2 id="adminLoginTitle">관리자 전용</h2>
-    <p class="dlg-sub">관리자는 <b>dd11dd</b> 계정 하나뿐입니다. dd11dd로 로그인하면 헤더의 <b>관리자</b> 버튼으로 들어갈 수 있어요. 아래 아이디·PIN 입력은 더 이상 사용하지 않습니다.</p>
+    <p class="dlg-sub">관리자는 <b>luce0723</b> 계정 하나뿐입니다. luce0723로 로그인하면 헤더의 <b>관리자</b> 버튼으로 들어갈 수 있어요. 아래 아이디·PIN 입력은 더 이상 사용하지 않습니다.</p>
 
     <form id="adminForm" novalidate>
       <label class="field">
         <span>관리자 아이디</span>
         <input id="adminId" name="adminId" type="text" maxlength="20" autocomplete="off"
-               autocapitalize="none" spellcheck="false" placeholder="dd11dd">
+               autocapitalize="none" spellcheck="false" placeholder="luce0723">
       </label>
       <label class="field">
         <span>PIN (사용 안 함)</span>
@@ -863,7 +953,7 @@
       <p class="form-error" id="adminError" role="alert" hidden></p>
       <button type="submit" class="btn-primary" id="adminSubmit">관리자로 들어가기</button>
     </form>
-    <button type="button" class="btn-outline btn-sm" id="adminGoLogin">dd11dd 계정으로 로그인</button>
+    <button type="button" class="btn-outline btn-sm" id="adminGoLogin">luce0723 계정으로 로그인</button>
   </div>
 </div>
 
