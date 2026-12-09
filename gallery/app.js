@@ -224,6 +224,7 @@
   var pendingUpload = false;
   var picked = null;
   var watermarkBusy = false;
+  var wmStyle = readWatermarkStyle();
   var previewObjectUrl = null;
   var videoSession = null;
   var thumbCaptureTimer = null;
@@ -325,6 +326,9 @@
   var uploadWatermark = $('#uploadWatermark');
   var watermarkWho = $('#watermarkWho');
   var watermarkLine = $('#watermarkLine');
+  var watermarkTitle = $('#watermarkTitle');
+  var watermarkHint = $('#watermarkHint');
+  var watermarkStyles = $('#watermarkStyles');
   var videoPick = $('#videoPick');
   var videoSeek = $('#videoSeek');
   var vpTime = $('#vpTime');
@@ -3698,28 +3702,89 @@
     return Boolean(uploadWatermark && uploadWatermark.checked);
   }
 
+  /* 워터마크 방식: 'corner'(우하단, 기본) | 'diagonal'(중앙·대각선 반투명) */
+  var WM_COPY = {
+    corner: {
+      title: '우하단에 내 아이디 워터마크',
+      hint: '사진 오른쪽 아래에 올린 사람 아이디를 작게 새김니다. 필요 없으면 체크를 풀어 주세요.'
+    },
+    diagonal: {
+      title: '중앙·대각선 반투명 워터마크',
+      hint: '사진 가운데를 대각선으로 크게 가로질러 반투명하게 새김니다. 잘라 내기 어려워 도용 방지에 확실합니다.'
+    }
+  };
+
+  function readWatermarkStyle() {
+    try {
+      var saved = window.localStorage.getItem('mosaic.wm.style.v1');
+      if (saved === 'diagonal' || saved === 'corner') return saved;
+    } catch (err) { /* 저장소를 못 쓰면 기본값 */ }
+    return 'corner';
+  }
+
+  function watermarkStyle() {
+    return wmStyle === 'diagonal' ? 'diagonal' : 'corner';
+  }
+
+  function saveWatermarkStyle(next) {
+    try { window.localStorage.setItem('mosaic.wm.style.v1', next); } catch (err) { /* 무시 */ }
+  }
+
+  function syncWatermarkStyleButtons() {
+    if (!watermarkStyles) return;
+    var off = !watermarkEnabled();
+    Array.prototype.forEach.call(watermarkStyles.querySelectorAll('.chip'), function (btn) {
+      btn.setAttribute('aria-checked', String(btn.dataset.wmStyle === watermarkStyle()));
+      if (off) btn.setAttribute('aria-disabled', 'true');
+      else btn.removeAttribute('aria-disabled');
+    });
+    watermarkStyles.setAttribute('aria-disabled', String(off));
+  }
+
   function syncWatermarkLine() {
     if (!watermarkWho) return;
     watermarkWho.textContent = watermarkTextFor();
+    var copy = WM_COPY[watermarkStyle()];
+    if (watermarkTitle) watermarkTitle.textContent = copy.title;
+    if (watermarkHint) watermarkHint.textContent = copy.hint;
     if (watermarkLine) watermarkLine.classList.toggle('is-off', !watermarkEnabled());
+    syncWatermarkStyleButtons();
+  }
+
+  /* 고른 사진이 있으면 지금 방식으로 미리보기를 다시 만든다. */
+  async function refreshWatermarkPreview() {
+    if (!picked || picked.mediaType === 'video' || !picked.file || watermarkBusy) return;
+    watermarkBusy = true;
+    uploadProgress.hidden = false;
+    try {
+      var result = await buildRenditions(picked.file, watermarkEnabled() ? watermarkTextFor() : '', watermarkStyle());
+      picked = result;
+      renderPreview(result);
+    } catch (err) {
+      showUploadError(err && err.message ? err.message : '워터마크를 다시 만들지 못했어요.');
+    } finally {
+      watermarkBusy = false;
+      uploadProgress.hidden = true;
+    }
   }
 
   if (uploadWatermark) {
     uploadWatermark.addEventListener('change', async function () {
       syncWatermarkLine();
-      if (!picked || picked.mediaType === 'video' || !picked.file || watermarkBusy) return;
-      watermarkBusy = true;
-      uploadProgress.hidden = false;
-      try {
-        var result = await buildRenditions(picked.file, watermarkEnabled() ? watermarkTextFor() : '');
-        picked = result;
-        renderPreview(result);
-      } catch (err) {
-        showUploadError(err && err.message ? err.message : '워터마크를 다시 만들지 못했어요.');
-      } finally {
-        watermarkBusy = false;
-        uploadProgress.hidden = true;
-      }
+      await refreshWatermarkPreview();
+    });
+  }
+
+  if (watermarkStyles) {
+    watermarkStyles.addEventListener('click', async function (event) {
+      var btn = event.target.closest('.chip');
+      if (!btn || !btn.dataset.wmStyle) return;
+      if (!watermarkEnabled()) return;
+      if (btn.dataset.wmStyle === watermarkStyle()) return;
+      wmStyle = btn.dataset.wmStyle === 'diagonal' ? 'diagonal' : 'corner';
+      saveWatermarkStyle(wmStyle);
+      syncWatermarkLine();
+      await refreshWatermarkPreview();
     });
   }
 
@@ -3779,7 +3844,7 @@
 
     try {
       var watermarkLabel = isVideo ? '' : (watermarkEnabled() ? watermarkTextFor() : '');
-      var result = isVideo ? await buildVideoRenditions(file) : await buildRenditions(file, watermarkLabel);
+      var result = isVideo ? await buildVideoRenditions(file) : await buildRenditions(file, watermarkLabel, watermarkStyle());
       picked = result;
       renderPreview(result);
       uploadSubmit.disabled = false;
@@ -3848,7 +3913,7 @@
     });
   }
 
-  function renderRendition(source, sourceW, sourceH, targetW, targetH, quality, watermark) {
+  function renderRendition(source, sourceW, sourceH, targetW, targetH, quality, watermark, watermarkStyleName) {
     var canvas = document.createElement('canvas');
     canvas.width = targetW;
     canvas.height = targetH;
@@ -3858,7 +3923,7 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(source, 0, 0, sourceW, sourceH, 0, 0, targetW, targetH);
-    if (watermark) drawWatermark(ctx, targetW, targetH, watermark);
+    if (watermark) drawWatermark(ctx, targetW, targetH, watermark, watermarkStyleName);
 
     return canvasToBlob(canvas, 'image/webp', quality).then(function (blob) {
       if (blob.type === 'image/webp') {
@@ -3880,8 +3945,9 @@
     return handle ? '@' + handle : '@guest';
   }
 
-  /* 우하단에 작게 — 밝은 사진·어두운 사진 모두에서 읽히도록 반투명 검정 필 + 흰 굵은 글씨 */
-  function drawWatermark(ctx, width, height, label) {
+  /* 방식 1 — 우하단에 작게: 밝은 사진·어두운 사진 모두에서 읽히도록 반투명 검정 필 + 흰 굵은 글씨 */
+  function drawWatermark(ctx, width, height, label, style) {
+    if (style === 'diagonal') return drawDiagonalWatermark(ctx, width, height, label);
     var text = String(label || '').trim();
     if (!text || !width || !height) return;
 
@@ -3925,7 +3991,57 @@
     ctx.restore();
   }
 
-  async function buildRenditions(file, watermark) {
+  /* 방식 2 — 중앙·대각선 반투명: 사진을 -30°로 크게 가로지르는 @아이디를 엇갈리게 반복.
+     밝은 사진·어두운 사진 모두에서 읽히도록 반투명 흰 글씨 + 은은한 검정 외곽선. */
+  function drawDiagonalWatermark(ctx, width, height, label) {
+    var text = String(label || '').trim();
+    if (!text || !width || !height) return;
+
+    var shortSide = Math.min(width, height);
+    var diag = Math.hypot(width, height);
+
+    ctx.save();
+    ctx.translate(width / 2, height / 2);
+    ctx.rotate(-Math.PI / 6);   // -30°
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // 한 줄이 사진 폭을 충분히 가로지르도록 글자 크기 확대
+    var baseSize = Math.max(15, Math.round(shortSide * 0.075));
+    ctx.font = '700 ' + baseSize + 'px ' + WATERMARK_FONT;
+    var baseWidth = ctx.measureText(text).width || 1;
+    var size = Math.max(baseSize, Math.min(shortSide * 0.155, baseSize * (width * 0.95) / baseWidth));
+    ctx.font = '700 ' + size + 'px ' + WATERMARK_FONT;
+    var textWidth = ctx.measureText(text).width || size;
+
+    var stepX = textWidth * 1.8;
+    var stepY = size * 2.0;
+
+    function stamp(x, y) {
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+      ctx.shadowBlur = Math.max(2, size * 0.09);
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = Math.max(1, size * 0.015);
+      ctx.lineWidth = Math.max(1.2, size * 0.026);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.fillText(text, x, y);
+    }
+
+    // 가운데 줄은 반드시 사진 중심을 지나고, 위아래 줄은 엇갈려 깔기
+    var kMax = Math.ceil((diag / 2 + textWidth) / stepX);
+    [-stepY, 0, stepY].forEach(function (y, rowIndex) {
+      var shift = rowIndex === 1 ? 0 : stepX / 2;
+      for (var k = -kMax; k <= kMax; k += 1) stamp(k * stepX + shift, y);
+    });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  async function buildRenditions(file, watermark, watermarkStyleName) {
     var decoded = await decodeImage(file);
     try {
       var width = decoded.width;
@@ -3935,8 +4051,8 @@
       var thumbSize = scaledSize(width, height, MAX_THUMB_LONG, MAX_THUMB_W);
       var fullSize = scaledSize(width, height, MAX_FULL, 0);
 
-      var thumb = await renderRendition(decoded.source, width, height, thumbSize.width, thumbSize.height, 0.78, watermark);
-      var full = await renderRendition(decoded.source, width, height, fullSize.width, fullSize.height, 0.86, watermark);
+      var thumb = await renderRendition(decoded.source, width, height, thumbSize.width, thumbSize.height, 0.78, watermark, watermarkStyleName);
+      var full = await renderRendition(decoded.source, width, height, fullSize.width, fullSize.height, 0.86, watermark, watermarkStyleName);
 
 
       return {

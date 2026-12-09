@@ -529,10 +529,16 @@
         </div>
       </div>
 
-      <label class="switch-line" id="watermarkLine">
-        <input type="checkbox" id="uploadWatermark" checked>
-        <span class="switch-copy"><b>우하단에 내 아이디 워터마크 <span class="wm-who" id="watermarkWho">@guest</span></b><em>사진 오른쪽 아래에 올린 사람 아이디를 작게 새겨 둡니다. 필요 없으면 체크를 풀어 주세요.</em></span>
-      </label>
+      <div class="switch-line switch-block" id="watermarkLine">
+        <label class="switch-head">
+          <input type="checkbox" id="uploadWatermark" checked>
+          <span class="switch-copy"><b><span id="watermarkTitle">우하단에 내 아이디 워터마크</span> <span class="wm-who" id="watermarkWho">@guest</span></b><em id="watermarkHint">사진 오른쪽 아래에 올린 사람 아이디를 작게 새겨 둡니다. 필요 없으면 체크를 풀어 주세요.</em></span>
+        </label>
+        <div class="wm-styles" id="watermarkStyles" role="radiogroup" aria-label="워터마크 방식">
+          <button type="button" class="chip" role="radio" aria-checked="true" data-wm-style="corner">우하단</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-wm-style="diagonal">중앙·대각선 반투명</button>
+        </div>
+      </div>
 
       <label class="switch-line">
         <input type="checkbox" id="uploadHidden">

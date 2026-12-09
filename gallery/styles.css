@@ -1979,6 +1979,20 @@ main {
 #watermarkLine.is-off { background: #f4f3f0; }
 #watermarkLine.is-off .wm-who { background: #9a978f; }
 
+/* 워터마크 방식 선택 (우하단 / 중앙·대각선) */
+.switch-line.switch-block { display: block; }
+.switch-head { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.wm-styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0 26px;
+}
+.wm-styles .chip { padding: 7px 12px; font-size: calc(11.5px * var(--fs, 1)); }
+.wm-styles .chip[aria-checked="true"] { font-weight: 700; }
+#watermarkLine.is-off .wm-styles { opacity: 0.5; }
+#watermarkLine.is-off .wm-styles .chip { cursor: default; }
+
 .tile-badge-hidden { left: 5px; right: auto; font-size: calc(9px * var(--fs, 1)); background: rgba(0, 0, 0, 0.62); }
 .badge-hidden { border-color: #f0d5d2; color: var(--danger); }
 .lb-hidden {
