@@ -79,6 +79,7 @@
       <h2 class="cr-title">주술고전 1학년 교실</h2>
     </div>
     <div class="cr-head-actions">
+      <button type="button" class="cr-btn" id="crMoveBtn" hidden aria-pressed="false">자리 이동</button>
       <button type="button" class="cr-btn" id="crTeacherBtn" hidden>선생님 말풍선</button>
       <button type="button" class="cr-btn" id="crChalkBtn" hidden>칠판 문구</button>
       <button type="button" class="cr-btn" id="crMySeatBtn">내 자리</button>
@@ -91,6 +92,14 @@
     <p class="cr-count" id="crSeatCount" hidden>0 / 25석</p>
   </div>
   <div class="cr-classadmin" id="crClassAdmin" hidden aria-label="반 관리"></div>
+
+  <div class="cr-movebar" id="crMoveBar" role="status" aria-live="polite" hidden>
+    <span class="cr-movebar-text" id="crMoveBarText"></span>
+    <span class="cr-movebar-actions">
+      <button type="button" class="cr-movebar-btn is-primary" id="crMoveConfirm" hidden>맞바꾸기</button>
+      <button type="button" class="cr-movebar-btn" id="crMoveCancel">취소</button>
+    </span>
+  </div>
 
   <div class="cr-stage-wrap">
     <div class="cr-stage" id="crStage">

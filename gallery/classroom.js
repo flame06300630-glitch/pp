@@ -231,6 +231,15 @@
   var teacherTimer = null;
   var els = {};
 
+  /* 관리자(luce0723) 전용 자리 이동 모드
+     moveMode  — 이동 모드 켜짐(상단 배너 표시)
+     moveTarget — 옮길 캐릭터 { userId, nick }. 선택 전이면 null
+     pendingSwap — 목적지에 다른 캐릭터가 있을 때 맞바꿈 확인 대기 { classNo, seatNo, nick } */
+  var moveMode = false;
+  var moveTarget = null;
+  var pendingSwap = null;
+  var movingBusy = false;
+
   /* ------------------------------------------------------------------ utils */
   function $(id) { return document.getElementById(id); }
 
@@ -660,6 +669,163 @@
     return true;
   }
 
+  /* ------------------------------------------------ 관리자 자리 이동 모드 */
+  /* 관리자(luce0723)가 다른 회원 캐릭터를 옮깁니다.
+     · 상단 `자리 이동` 버튼 → 옮길 캐릭터 클릭 → 빈 책상(이동) 또는 다른 캐릭터 책상(맞바꿈 확인)
+     · 서버에서는 POST /classroom/admin/move 한 번으로 끝납니다. */
+  function armMove() {
+    if (!isAdmin()) return;
+    moveMode = true;
+    moveTarget = null;
+    pendingSwap = null;
+    closeSheet();
+    render();
+  }
+
+  function startMove(seat) {
+    if (!isAdmin()) return;
+    if (!seat || !seat.userId) {
+      adminToast('계정이 있는 캐릭터만 옮길 수 있어요.');
+      return;
+    }
+    moveMode = true;
+    moveTarget = { userId: seat.userId, nick: seat.nick };
+    pendingSwap = null;
+    closeSheet();
+    render();
+    adminToast(moveTarget.nick + ' 님 캐릭터를 옮기는 중이에요. 옮길 책상을 눌러 주세요.');
+  }
+
+  function cancelMove(quiet) {
+    if (!moveMode) return;
+    moveMode = false;
+    moveTarget = null;
+    pendingSwap = null;
+    movingBusy = false;
+    render();
+    if (!quiet) adminToast('자리 이동을 취소했어요.');
+  }
+
+  function askMove(cls, index, seat) {
+    if (!moveTarget || movingBusy) return;
+    var classNo = classNoOf(cls);
+    var seatNo = index + 1;
+    if (!classNo) return;
+    if (seat && seat.userId) {
+      /* 다른 캐릭터가 앉은 책상 → 두 사람 자리를 맞바꿉니다(배너에서 한 번 더 확인). */
+      pendingSwap = { classNo: classNo, seatNo: seatNo, nick: seat.nick };
+      render();
+      return;
+    }
+    commitAdminMove(classNo, seatNo, false);
+  }
+
+  function commitAdminMove(classNo, seatNo, swap) {
+    var target = moveTarget;
+    if (!target || movingBusy) return;
+    var where = '';
+    state.classes.forEach(function (item) {
+      if (classNoOf(item) === classNo) where = (item.label || item.name) + ' ' + seatNo + '번';
+    });
+    movingBusy = true;
+    if (els.moveConfirm) els.moveConfirm.disabled = true;
+
+    if (!cloudOn()) {
+      var ok = localAdminMove(target.userId, classNo, seatNo);
+      movingBusy = false;
+      if (els.moveConfirm) els.moveConfirm.disabled = false;
+      moveMode = false;
+      moveTarget = null;
+      pendingSwap = null;
+      render();
+      adminToast(ok ? (target.nick + ' 님을 ' + where + '으로 옮겼어요' + (swap ? ' (자리 맞바꿈)' : '')) : '자리를 옮기지 못했어요.');
+      return;
+    }
+
+    global.MosaicCloud.classroomAdminMove(target.userId, classNo, seatNo, swap).then(function (res) {
+      movingBusy = false;
+      if (els.moveConfirm) els.moveConfirm.disabled = false;
+      moveMode = false;
+      moveTarget = null;
+      pendingSwap = null;
+      if (res && Array.isArray(res.classes)) applyServerState(res.classes);
+      else render();
+      var swapped = res && res.swappedWith && res.swappedWith.userId;
+      adminToast(target.nick + ' 님을 ' + where + '으로 옮겼어요' + (swapped ? ' · 자리를 맞바꿨어요' : ''));
+    }).catch(function (err) {
+      movingBusy = false;
+      if (els.moveConfirm) els.moveConfirm.disabled = false;
+      if (err && err.code === 'seat_taken') {
+        /* 화면이 낡아 다른 캐릭터가 앉아 있던 자리 — 맞바꿈 확인 단계로 안내 */
+        pendingSwap = { classNo: classNo, seatNo: seatNo, nick: (err.occupant && err.occupant.nick) || '다른 캐릭터' };
+        render();
+        adminToast('그 자리에는 ' + pendingSwap.nick + ' 님이 앉아 있어요. 맞바꾸기로 다시 시도해 주세요.');
+        return;
+      }
+      moveMode = false;
+      moveTarget = null;
+      pendingSwap = null;
+      render();
+      adminToast((err && err.message) || '자리를 옮기지 못했어요.');
+      refreshFromServer();
+    });
+  }
+
+  /* 로컬(단독 실행) 모드용 — 서버 없이 화면·localStorage에서 자리 이동/맞바꿈 */
+  function localAdminMove(userId, classNo, seatNo) {
+    if (!state) return false;
+    var destCls = null;
+    var from = null;
+    state.classes.forEach(function (cls) {
+      if (classNoOf(cls) === classNo) destCls = cls;
+      cls.seats.forEach(function (seat, index) {
+        if (seat && seat.userId === userId) from = { cls: cls, index: index, seat: seat };
+      });
+    });
+    if (!destCls || !from) return false;
+    var destIndex = seatNo - 1;
+    var occupant = destCls.seats[destIndex] || null;
+    if (occupant && occupant.userId === userId) return true;
+    destCls.seats[destIndex] = from.seat;
+    from.cls.seats[from.index] = occupant;
+    activeId = destCls.id;
+    save();
+    return true;
+  }
+
+  function renderMoveBar() {
+    var admin = isAdmin();
+    if (els.moveBtn) {
+      els.moveBtn.hidden = !admin;
+      els.moveBtn.setAttribute('aria-pressed', String(Boolean(moveMode && admin)));
+      els.moveBtn.textContent = moveMode && admin ? '이동 취소' : '자리 이동';
+    }
+    if (!els.moveBar) return;
+    if (!admin || !moveMode) {
+      els.moveBar.hidden = true;
+      if (els.moveConfirm) els.moveConfirm.hidden = true;
+      return;
+    }
+    els.moveBar.hidden = false;
+    var text = '';
+    var canConfirm = false;
+    if (pendingSwap) {
+      var clsLabel = '';
+      state.classes.forEach(function (item) {
+        if (classNoOf(item) === pendingSwap.classNo) clsLabel = item.label || item.name;
+      });
+      text = (clsLabel ? clsLabel + ' ' : '') + pendingSwap.seatNo + '번에는 ' + pendingSwap.nick +
+        ' 님이 앉아 있어요. ' + (moveTarget ? moveTarget.nick + ' 님과 ' : '') + '자리를 맞바꿀까요?';
+      canConfirm = true;
+    } else if (moveTarget) {
+      text = moveTarget.nick + ' 님을 옮기는 중 · 빈 책상 또는 다른 캐릭터 책상을 누르세요.';
+    } else {
+      text = '자리 이동 · 옮길 캐릭터를 먼저 눌러 주세요.';
+    }
+    if (els.moveBarText) els.moveBarText.textContent = text;
+    if (els.moveConfirm) els.moveConfirm.hidden = !canConfirm;
+  }
+
   /* ------------------------------------------------------------------- svg */
   /* 표정별 눈·입 */
   function memberFace(eyeColor, expr) {
@@ -995,6 +1161,7 @@
     if (!state) return;
     if (els.chalkBtn) els.chalkBtn.hidden = !isAdmin();
     if (els.teacherBtn) els.teacherBtn.hidden = !isAdmin();
+    renderMoveBar();
     renderNav();
     renderClassAdmin();
     renderStage();
@@ -1162,18 +1329,28 @@
   function renderStage() {
     var cls = currentClass();
     var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
+    var moving = isAdmin() && moveMode;
+    var targetId = moving && moveTarget ? moveTarget.userId : '';
     els.chalk.textContent = cls.label || cls.name;
     els.seats.textContent = '';
     els.avatars.textContent = '';
     teacherNode = null;
+    if (els.stage) els.stage.classList.toggle('is-move-mode', moving);
 
     SEATS.forEach(function (def) {
       var seat = cls.seats[def.id];
       var mine = Boolean(seat && seat.userId && me && seat.userId === me.id);
+      var isTarget = Boolean(targetId && seat && seat.userId === targetId);
+      var moveCls = '';
+      if (moving) {
+        if (isTarget) moveCls = ' is-moving-seat';
+        else if (seat) moveCls = ' is-move-swap';
+        else moveCls = ' is-move-dest';
+      }
 
       var button = document.createElement('button');
       button.type = 'button';
-      button.className = 'cr-seat' + (mine ? ' is-mine' : '');
+      button.className = 'cr-seat' + (mine ? ' is-mine' : '') + moveCls;
       button.dataset.seat = String(def.id);
       button.style.left = def.x + '%';
       button.style.top = def.y + '%';
@@ -1193,7 +1370,8 @@
   function makeAvatar(cls, def, seat, mine) {
     var node = document.createElement('button');
     node.type = 'button';
-    node.className = 'cr-avatar' + (mine ? ' is-mine' : '');
+    var movingThis = Boolean(isAdmin() && moveMode && moveTarget && seat && seat.userId === moveTarget.userId);
+    node.className = 'cr-avatar' + (mine ? ' is-mine' : '') + (movingThis ? ' is-moving' : '');
     node.dataset.seat = String(def.id);
     node.dataset.member = memberKey(seat);
     node.style.left = def.x + '%';
@@ -1592,6 +1770,11 @@
         }
       },
       {
+        id: 'crAdminMove', label: '이 캐릭터 자리 이동', wide: true, onClick: function () {
+          startMove(seat);
+        }
+      },
+      {
         id: 'crAdminSave', label: '관리자 저장', onClick: function () {
           var live = currentClass().seats[index];
           if (!live) { closeSheet(); return; }
@@ -1618,7 +1801,7 @@
         }
       }
     ]);
-    addHint('관리자 모드: 캐릭터·한마디 수정과 자리 비우기가 가능해요. 이름표는 회원 계정 닉네임으로 고정됩니다.');
+    addHint('관리자 모드: 캐릭터·한마디 수정, 자리 이동, 자리 비우기가 가능해요. 이름표는 회원 계정 닉네임으로 고정됩니다.');
   }
 
   function renderChalkSheet() {
@@ -1802,6 +1985,22 @@
     var seat = cls.seats[index];
     var me = global.MosaicAuth ? global.MosaicAuth.currentUser() : null;
 
+    /* 관리자 자리 이동 모드에서는 책상 클릭이 이동/선택으로 동작합니다. */
+    if (moveMode && isAdmin()) {
+      if (pendingSwap) return;
+      if (!moveTarget) {
+        if (!seat || !seat.userId) { adminToast('옮길 캐릭터를 먼저 눌러 주세요.'); return; }
+        startMove(seat);
+        return;
+      }
+      if (seat && seat.userId === moveTarget.userId) {
+        adminToast(moveTarget.nick + ' 님은 이미 ' + cls.name + ' ' + (index + 1) + '번에 있어요. 옮길 책상을 눌러 주세요.');
+        return;
+      }
+      askMove(cls, index, seat);
+      return;
+    }
+
     if (seat) {
       if (seat.userId && me && seat.userId === me.id) openSheet('own', index);
       else openSheet('other', index);
@@ -1864,6 +2063,15 @@
   function bind() {
     els.sheetClose.addEventListener('click', closeSheet);
     els.mySeatBtn.addEventListener('click', mySeatAction);
+    if (els.moveBtn) els.moveBtn.addEventListener('click', function () {
+      if (moveMode) cancelMove();
+      else armMove();
+    });
+    if (els.moveCancel) els.moveCancel.addEventListener('click', function () { cancelMove(); });
+    if (els.moveConfirm) els.moveConfirm.addEventListener('click', function () {
+      if (!pendingSwap) return;
+      commitAdminMove(pendingSwap.classNo, pendingSwap.seatNo, true);
+    });
     els.chatBtn.addEventListener('click', function () {
       chat = !chat;
       state.chat = chat;
@@ -1873,6 +2081,7 @@
 
     document.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape') return;
+      if (moveMode) { cancelMove(); return; }
       if (!els.sheet.hidden) { closeSheet(); }
     });
   }
@@ -1932,6 +2141,11 @@
     els.chatBtn = $('crChatBtn');
     els.chalkBtn = $('crChalkBtn');
     els.teacherBtn = $('crTeacherBtn');
+    els.moveBtn = $('crMoveBtn');
+    els.moveBar = $('crMoveBar');
+    els.moveBarText = $('crMoveBarText');
+    els.moveConfirm = $('crMoveConfirm');
+    els.moveCancel = $('crMoveCancel');
     return Boolean(els.view && els.stage && els.seats && els.avatars);
   }
 
@@ -1974,6 +2188,7 @@
 
   function leave() {
     entered = false;
+    if (moveMode) { moveMode = false; moveTarget = null; pendingSwap = null; }
     closeSheet();
   }
 

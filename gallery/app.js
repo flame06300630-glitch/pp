@@ -5297,7 +5297,7 @@
         ? '내 갤러리 상단에 고정했어요. (' + cnt + '/' + MAX_PINNED_POSTS + ')'
         : '상단 고정을 해제했어요.');
     } catch (err) {
-      showToast('고정 상태를 바꾸지 못했어요.');
+      showToast((err && err.message) || '고정 상태를 바꾸지 못했어요.');
     }
   }
 

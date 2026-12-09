@@ -1340,6 +1340,16 @@
     return jsonRequest(this, '/classroom/teachers', 'PUT', { teacherLines: teacherLines || {} });
   };
 
+  /* 관리자(luce0723) 전용 — 다른 회원 캐릭터 자리 이동/맞바꿈 */
+  R2Adapter.prototype.classroomAdminMove = function (targetUserId, classNo, seatNo, swap) {
+    return jsonRequest(this, '/classroom/admin/move', 'POST', {
+      targetUserId: targetUserId,
+      classNo: Number(classNo),
+      seatNo: Number(seatNo),
+      swap: swap !== false
+    });
+  };
+
   R2Adapter.prototype.notices = function () {
     return this._request('/notices');
   };
@@ -1392,6 +1402,7 @@
     reorderClassroomClasses: function (order) { return adapterCall('reorderClassroomClasses', [order]); },
     deleteClassroomClass: function (classNo) { return adapterCall('deleteClassroomClass', [classNo]); },
     saveTeacherLines: function (teacherLines) { return adapterCall('saveTeacherLines', [teacherLines]); },
+    classroomAdminMove: function (targetUserId, classNo, seatNo, swap) { return adapterCall('classroomAdminMove', [targetUserId, classNo, seatNo, swap]); },
     notices: function () { return adapterCall('notices'); },
     createNotice: function (payload) { return adapterCall('createNotice', [payload]); },
     updateNotice: function (id, patch) { return adapterCall('updateNotice', [id, patch]); },
