@@ -4729,7 +4729,7 @@
         }
       });
 
-      rememberMyTags(user.id, created.tags || uploadTags);
+      rememberMyTags(user.id, (created.tags && created.tags.length) ? created.tags : uploadTags);
       resetUploadForm();
       closeModal(uploadModal);
       await refreshPosts();
