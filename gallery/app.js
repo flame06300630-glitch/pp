@@ -345,6 +345,7 @@
   var tagInput = $('#tagInput');
   var uploadTagList = $('#uploadTagList');
   var suggestTags = $('#suggestTags');
+  var myTagsBox = $('#myTags');
   var uploadHidden = $('#uploadHidden');
   var uploadWatermark = $('#uploadWatermark');
   var watermarkWho = $('#watermarkWho');
@@ -3944,6 +3945,7 @@
     });
     uploadTags = [];
     renderUploadTags();
+    renderMyTags();
     tagInput.value = '';
   }
 
@@ -4389,6 +4391,139 @@
       var added = uploadTags.some(function (t) { return sameTag(t, btn.dataset.tag); });
       btn.classList.toggle('is-added', added);
     });
+
+    syncMyTagChips();
+  }
+
+  /* ------------------------------------------ upload tags: 전에 쓴 태그 */
+  /* 내가 올렸던 게시물의 태그 + 이 기기에서 최근에 쓴 태그를 모아 둡니다.
+     (계정별로 분리 저장하고, 실서버 피드는 읽기만 합니다) */
+  var LS_MY_TAGS = 'mosaic.mytags.v1';
+  var MY_TAG_LIMIT = 12;
+
+  function loadMyTagStore() {
+    try {
+      var raw = JSON.parse(window.localStorage.getItem(LS_MY_TAGS) || 'null');
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveMyTagStore(store) {
+    try {
+      window.localStorage.setItem(LS_MY_TAGS, JSON.stringify(store));
+    } catch (err) { /* 저장 공간이 없으면 이 기기 기록만 생략 */ }
+  }
+
+  function rememberMyTags(userId, tags) {
+    var key = String(userId || '').trim();
+    if (!key || !tags || !tags.length) return;
+    var store = loadMyTagStore();
+    var list = Array.isArray(store[key]) ? store[key].slice() : [];
+    var now = Date.now();
+    Array.prototype.forEach.call(tags, function (raw) {
+      var tag = normalizeTag(raw);
+      if (!tag) return;
+      if (tag.length > 20) tag = tag.slice(0, 20);
+      var found = list.filter(function (item) { return sameTag(item.tag, tag); })[0];
+      if (found) {
+        found.count = (Number(found.count) || 0) + 1;
+        found.at = now;
+      } else {
+        list.push({ tag: tag, count: 1, at: now });
+      }
+    });
+    list.sort(function (a, b) {
+      return (Number(b.count) || 0) - (Number(a.count) || 0) || (Number(b.at) || 0) - (Number(a.at) || 0);
+    });
+    store[key] = list.slice(0, 30);
+    saveMyTagStore(store);
+  }
+
+  /** 전에 쓴 태그 — 빈도 높은 순, 같으면 최근 쓴 순 */
+  function myTagList() {
+    var me = MosaicAuth.currentUser();
+    var key = me && me.id ? me.id : '';
+    if (!key) return [];
+    var map = {};
+    function push(raw, weight, at) {
+      var tag = normalizeTag(raw);
+      if (!tag) return;
+      if (tag.length > 20) tag = tag.slice(0, 20);
+      var k = tag.toLowerCase();
+      if (!map[k]) map[k] = { tag: tag, count: 0, at: 0 };
+      map[k].count += weight;
+      map[k].at = Math.max(map[k].at, Number(at) || 0);
+    }
+
+    (posts || []).forEach(function (post) {
+      if (!post) return;
+      if ((post.userId || post.accountId || '') !== key) return;
+      (post.tags || []).forEach(function (tag) { push(tag, 1, post.createdAt); });
+    });
+
+    var store = loadMyTagStore();
+    (Array.isArray(store[key]) ? store[key] : []).forEach(function (item) {
+      if (!item) return;
+      push(item.tag, Math.max(1, Number(item.count) || 1), item.at);
+    });
+
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+      return b.count - a.count || b.at - a.at;
+    }).slice(0, MY_TAG_LIMIT);
+  }
+
+  function syncMyTagChips() {
+    if (!myTagsBox) return;
+    Array.prototype.forEach.call(myTagsBox.querySelectorAll('.my-tag'), function (chip) {
+      var on = uploadTags.some(function (t) { return sameTag(t, chip.dataset.tag); });
+      chip.classList.toggle('is-added', on);
+      chip.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function renderMyTags() {
+    if (!myTagsBox) return;
+    myTagsBox.textContent = '';
+    var list = myTagList();
+    if (!list.length) {
+      myTagsBox.hidden = true;
+      return;
+    }
+
+    var label = document.createElement('span');
+    label.className = 'suggest-label';
+    label.textContent = '전에 쓴 태그';
+    myTagsBox.appendChild(label);
+
+    list.forEach(function (item) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'my-tag';
+      chip.dataset.tag = item.tag;
+      chip.setAttribute('aria-pressed', 'false');
+      chip.setAttribute('aria-label', '전에 쓴 태그 ' + item.tag);
+      chip.appendChild(document.createTextNode('#' + item.tag));
+      myTagsBox.appendChild(chip);
+    });
+
+    myTagsBox.hidden = false;
+    syncMyTagChips();
+  }
+
+  if (myTagsBox) {
+    myTagsBox.addEventListener('click', function (event) {
+      var chip = event.target.closest('.my-tag');
+      if (!chip) return;
+      var tag = chip.dataset.tag;
+      if (uploadTags.some(function (t) { return sameTag(t, tag); })) {
+        uploadTags = uploadTags.filter(function (t) { return !sameTag(t, tag); });
+        renderUploadTags();
+      } else {
+        addUploadTags(tag);
+      }
+    });
   }
 
   function addUploadTags(raw) {
@@ -4594,6 +4729,7 @@
         }
       });
 
+      rememberMyTags(user.id, created.tags || uploadTags);
       resetUploadForm();
       closeModal(uploadModal);
       await refreshPosts();
@@ -5108,6 +5244,8 @@
         text: editText.value.trim(),
         hidden: Boolean(editHidden && editHidden.checked)
       });
+      var editor = MosaicAuth.currentUser();
+      if (editor) rememberMyTags(editor.id, tags);
       closeModal(editModal);
       await refreshPosts();
       var visibleNow = currentPosts().some(function (post) { return post.id === id; });

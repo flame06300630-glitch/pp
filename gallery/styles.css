@@ -1139,6 +1139,48 @@ main {
 .suggest-tag:hover { border-color: var(--ink); color: var(--ink); }
 .suggest-tag.is-added { background: var(--ink); border-color: var(--ink); color: #fff; }
 
+/* ── 업로드: 전에 쓴 태그(내 기록) ── */
+
+.my-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 9px 10px 10px;
+  border: 1px dashed #d2d2ca;
+  background: #fafaf6;
+}
+.my-tags[hidden] { display: none; }
+.my-tags .suggest-label {
+  margin-right: 2px;
+  font-size: calc(10px * var(--fs, 1));
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  font-weight: 700;
+}
+.my-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid #cfcfc7;
+  border-radius: 0;
+  background: #fff;
+  font: inherit;
+  font-size: calc(11px * var(--fs, 1));
+  color: #444;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.my-tag:hover { border-color: var(--ink); color: var(--ink); }
+.my-tag.is-added { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+@media (max-width: 600px) {
+  .my-tags { gap: 7px; padding: 9px 10px 11px; }
+  .my-tag { min-height: 34px; padding: 6px 10px; font-size: calc(12px * var(--fs, 1)); }
+}
+
 /* ── 태그 필터 모달 ── */
 
 .dialog-tags { width: min(600px, 100%); }
