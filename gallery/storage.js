@@ -559,7 +559,7 @@
     }
     var email = cleanEmail(profile && profile.email);
     if (email === null) {
-      return Promise.reject(new Error('이메일 주거 형식이 맞지 않아요.'));
+      return Promise.reject(new Error('이메일 주소 형식이 맞지 않아요.'));
     }
     var users = readUsers();
     if (users.some(function (u) { return u.id === id && u.banned; })) {
@@ -667,7 +667,7 @@
     }
     if (Object.prototype.hasOwnProperty.call(patch, 'email')) {
       var email = cleanEmail(patch.email);
-      if (email === null) return Promise.reject(new Error('이메일 주거 형식이 맞지 않아요.'));
+      if (email === null) return Promise.reject(new Error('이메일 주소 형식이 맞지 않아요.'));
       if (email && users.some(function (u) { return u.id !== user.id && String(u.email || '').toLowerCase() === email; })) {
         return Promise.reject(new Error('이미 다른 계정에서 쓰는 이메일이에요.'));
       }
@@ -748,7 +748,7 @@
   LocalAdapter.prototype.forgotPassword = function (rawId, rawEmail) {
     var id = normalizeId(rawId);
     var email = cleanEmail(rawEmail);
-    if (email === null) return Promise.reject(new Error('이메일 주거 형식이 맞지 않아요.'));
+    if (email === null) return Promise.reject(new Error('이메일 주소 형식이 맞지 않아요.'));
     if (!id || !email) return Promise.reject(new Error('아이디와 이메일을 모두 입력해 주세요.'));
     var user = readUsers().filter(function (u) { return u.id === id; })[0];
     if (!user || user.banned || user.deletedAt) {
