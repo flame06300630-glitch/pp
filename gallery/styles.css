@@ -1821,6 +1821,156 @@ main {
 .mine-tab + .mine-tab { margin-left: -1px; }
 .mine-tab[aria-selected="true"] { position: relative; z-index: 1; background: var(--ink); border-color: var(--ink); color: #fff; }
 
+/* ── 내 갤러리 분류(카테고리) 바 ──
+   계정마다 자기만 보는 분류. 폭이 넘치면 이 줄만 가로로 스크롤되고 레이아웃은 그대로입니다. */
+.mine-cats { border-bottom: 1px solid var(--line); background: var(--paper-warm); }
+.mine-cats-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 8px 16px;
+}
+.mine-cats-scroll {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.mine-cats-scroll::-webkit-scrollbar { display: none; }
+.mine-cat {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: #fff;
+  color: var(--muted-dark);
+  font-size: calc(11.5px * var(--fs, 1));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mine-cat + .mine-cat { margin-left: -1px; }
+.mine-cat .cnt { margin-left: 5px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mine-cat:hover { border-color: var(--ink); color: var(--ink); }
+.mine-cat[aria-pressed="true"] {
+  position: relative;
+  z-index: 1;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.mine-cat[aria-pressed="true"] .cnt { color: #d8d8d4; }
+.mine-cats-tools { display: flex; gap: 6px; flex: 0 0 auto; }
+.mine-cat-tool {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: calc(11.5px * var(--fs, 1));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mine-cat-tool:hover { border-color: var(--ink); }
+.mine-cat-tool.is-add { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+@media (max-width: 600px) {
+  .mine-cats-inner { padding: 8px 12px; gap: 8px; }
+  .mine-cat { height: 28px; padding: 0 9px; }
+  .mine-cat-tool { height: 28px; padding: 0 8px; }
+}
+
+/* ── 내 분류 관리 모달 ── */
+.dialog-cats { width: min(460px, 100%); }
+.cat-manage {
+  margin: 0 0 14px;
+  max-height: 46vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-top: 1px solid var(--line);
+}
+.cat-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cat-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(13.5px * var(--fs, 1));
+  font-weight: 600;
+}
+.cat-row-count { flex: 0 0 auto; font-size: calc(11px * var(--fs, 1)); color: var(--muted); }
+.cat-row-btn {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: calc(11px * var(--fs, 1));
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cat-row-btn:hover { border-color: var(--ink); }
+.cat-row-btn.is-danger { color: var(--danger); border-color: #e3c7c3; }
+.cat-row-edit { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.cat-row-edit input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font-size: calc(13px * var(--fs, 1));
+}
+.cat-row-edit input:focus { outline: 0; border-color: var(--ink); }
+.cat-manage-empty { margin: 0 0 14px; font-size: calc(12px * var(--fs, 1)); color: var(--muted); }
+.cat-create { display: flex; gap: 8px; margin: 0 0 6px; }
+.cat-create input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font-size: calc(13px * var(--fs, 1));
+}
+.cat-create input:focus { outline: 0; border-color: var(--ink); }
+/* .btn-primary 기본값(width:100%)을 풀고 입력칸 오른쪽에 붙입니다. */
+.cat-create .btn-primary { width: auto; flex: 0 0 auto; height: 44px; padding: 0 20px; }
+
+@media (max-width: 480px) {
+  .cat-row { flex-wrap: wrap; row-gap: 6px; }
+  .cat-row-name { flex: 1 1 100%; }
+  .cat-row-count { margin-right: auto; }
+}
+
+/* 업로드·수정 모달의 내 분류 선택 */
+.field select {
+  width: 100%;
+  height: 46px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font-size: calc(13px * var(--fs, 1));
+}
+.field select:focus { outline: 0; border-color: var(--ink); }
+
 /* 다른 회원 갤러리 */
 .user-social { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
 .user-social:empty { display: none; }

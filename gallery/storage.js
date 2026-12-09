@@ -362,6 +362,20 @@
     });
   };
 
+  /* 내 분류는 서버 계정 기준 기능이라 로컬 모드에서는 비워 둡니다. */
+  LocalAdapter.prototype.listCategories = function () {
+    return Promise.resolve({ categories: [], uncategorized: 0, unavailable: true });
+  };
+  LocalAdapter.prototype.createCategory = function () {
+    return Promise.reject(new Error('내 분류는 서버 연결(R2) 상태에서만 쓸 수 있어요.'));
+  };
+  LocalAdapter.prototype.renameCategory = function () {
+    return Promise.reject(new Error('내 분류는 서버 연결(R2) 상태에서만 쓸 수 있어요.'));
+  };
+  LocalAdapter.prototype.deleteCategory = function () {
+    return Promise.reject(new Error('내 분류는 서버 연결(R2) 상태에서만 쓸 수 있어요.'));
+  };
+
   /* ------------------------------------------------------------------ auth */
   var ID_RE = /^[A-Za-z0-9._-]{4,20}$/;
 
@@ -1022,6 +1036,7 @@
     if (input.video) form.append('video', input.video, 'video.mp4');
     form.append('meta', JSON.stringify({
       category: input.category || 'doll',
+      categoryId: input.categoryId || null,
       tags: Array.isArray(input.tags) ? input.tags : [],
       text: input.text || '',
       mediaType: input.mediaType === 'video' ? 'video' : 'image',
@@ -1050,6 +1065,39 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(patch || {})
     }).then(function (data) { return (data && data.post) || null; });
+  };
+
+  /* ------------------------------------------------ 내 갤러리 분류(카테고리)
+     계정마다 완전히 분리됩니다. 서버가 본인 분류만 돌려줍니다. */
+  R2Adapter.prototype.listCategories = function () {
+    return this._request('/gallery/categories').then(function (data) {
+      return {
+        categories: (data && data.categories) || [],
+        uncategorized: Number(data && data.uncategorized) || 0
+      };
+    });
+  };
+
+  R2Adapter.prototype.createCategory = function (name) {
+    return this._request('/gallery/categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: String(name || '') })
+    }).then(function (data) { return (data && data.category) || null; });
+  };
+
+  R2Adapter.prototype.renameCategory = function (id, name) {
+    return this._request('/gallery/categories/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: String(name || '') })
+    }).then(function (data) { return (data && data.category) || null; });
+  };
+
+  R2Adapter.prototype.deleteCategory = function (id) {
+    return this._request('/gallery/categories/' + encodeURIComponent(id), {
+      method: 'DELETE'
+    }).then(function (data) { return (data && data.moved) || 0; });
   };
 
   R2Adapter.prototype.getSettings = function () {
@@ -1872,6 +1920,14 @@
     deletePost: function (id) { return active.deletePost(id); },
 
     updatePost: function (id, patch) { return active.updatePost(id, patch); },
+
+    listCategories: function () { return active.listCategories(); },
+
+    createCategory: function (name) { return active.createCategory(name); },
+
+    renameCategory: function (id, name) { return active.renameCategory(id, name); },
+
+    deleteCategory: function (id) { return active.deleteCategory(id); },
 
     getSettings: function () { return active.getSettings(); },
 

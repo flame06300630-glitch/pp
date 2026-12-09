@@ -201,6 +201,13 @@
   var viewUserKey = null;      // 다른 회원 갤러리 보기
   var bestMode = false;        // ♥ 베스트 (마음 10개 이상)
   var mineTab = 'uploads';     // 내 갤러리: uploads | liked | saves
+  var userCategories = [];     // 내 갤러리 분류(서버 저장 · 계정별 분리)
+  var userCatsUncategorized = 0;
+  var userCatsLoaded = false;
+  var activeUserCategory = 'all';   // all | uncategorized | 분류 id
+  var editCategoryId = null;
+  var editPostOwner = null;
+  var editMyCatField = $('#editMyCatField');
   var usersCache = [];         // 가입 회원 목록
   var seedOwnerIndex = {};     // 시드 사진 작성자(계정 없는 시드 회원)
   var BEST_MIN_LIKES = 10;
@@ -444,6 +451,19 @@
   var mineTabLiked = $('#mineTabLiked');
   var mineTabSaves = $('#mineTabSaves');
   var mineMediaFilter = $('#mineMediaFilter');
+  var mineCats = $('#mineCats');
+  var mineCatsList = $('#mineCatsList');
+  var mineCatAdd = $('#mineCatAdd');
+  var mineCatManage = $('#mineCatManage');
+  var catModal = $('#catModal');
+  var catManageList = $('#catManageList');
+  var catManageEmpty = $('#catManageEmpty');
+  var catCreateForm = $('#catCreateForm');
+  var catNameInput = $('#catNameInput');
+  var catCreateBtn = $('#catCreateBtn');
+  var catError = $('#catError');
+  var uploadCatSelect = $('#uploadCatSelect');
+  var editCatSelect = $('#editCatSelect');
   var userMediaFilter = $('#userMediaFilter');
   var mediaFilter = 'all';
   var mineProfile = $('#mineProfile');
@@ -2188,6 +2208,13 @@
     var list = activeCategory === 'all'
       ? base
       : base.filter(function (post) { return post.category === activeCategory; });
+    /* 내 갤러리의 내 분류 필터 — 계정마다 자기 분류만 보입니다. */
+    if (viewMine && mineTab === 'uploads' && activeUserCategory !== 'all') {
+      list = list.filter(function (post) {
+        if (activeUserCategory === 'uncategorized') return !post.categoryId;
+        return post.categoryId === activeUserCategory;
+      });
+    }
     list = applyTagPrefs(list);
     if (bestMode) {
       list = list.slice().sort(function (a, b) {
@@ -2205,6 +2232,284 @@
     return list;
   }
 
+  /* ------------------------------------------------- 내 갤러리 분류(카테고리)
+     회원이 자기 갤러리 안에서만 만드는 사진 분류(폴더)입니다.
+     · 태그(여러 개 자유 키워드)와 달리, 사진 한 장은 분류 하나에만 들어갑니다.
+     · 서버가 계정별로 분리해 저장하므로 다른 사람에게는 보이지 않습니다. */
+  var USER_CAT_MAX = 30;
+
+  function findUserCategory(id) {
+    if (!id) return null;
+    return userCategories.filter(function (cat) { return cat.id === id; })[0] || null;
+  }
+
+  async function loadUserCategories() {
+    var me = MosaicAuth.currentUser();
+    if (!me || MosaicStore.mode !== 'r2') {
+      userCategories = [];
+      userCatsUncategorized = 0;
+      userCatsLoaded = false;
+      renderCategoryBar();
+      renderCategorySelects();
+      return;
+    }
+    try {
+      var data = await MosaicStore.listCategories();
+      userCategories = (data && data.categories) || [];
+      userCatsUncategorized = Number(data && data.uncategorized) || 0;
+      userCatsLoaded = true;
+    } catch (err) {
+      userCategories = [];
+      userCatsUncategorized = 0;
+    }
+    if (activeUserCategory !== 'all' && activeUserCategory !== 'uncategorized' &&
+        !findUserCategory(activeUserCategory)) {
+      activeUserCategory = 'all';
+    }
+    renderCategoryBar();
+    renderCategorySelects();
+  }
+
+  function makeCatChip(label, key, count) {
+    var chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'mine-cat';
+    chip.dataset.cat = key;
+    chip.setAttribute('aria-pressed', String(activeUserCategory === key));
+    chip.appendChild(document.createTextNode(label));   // XSS 방지: 이름은 textContent 로만
+    if (typeof count === 'number') {
+      var cnt = document.createElement('span');
+      cnt.className = 'cnt';
+      cnt.textContent = String(count);
+      chip.appendChild(cnt);
+    }
+    return chip;
+  }
+
+  function myPostsBase() {
+    var me = MosaicAuth.currentUser();
+    if (!me) return [];
+    return posts.filter(function (post) { return post.userId === me.id; });
+  }
+
+  function renderCategoryBar() {
+    if (!mineCats) return;
+    var me = MosaicAuth.currentUser();
+    var show = Boolean(me && viewMine && mineTab === 'uploads');
+    mineCats.hidden = !show;
+    if (!show) return;
+    mineCatsList.textContent = '';
+    mineCatsList.appendChild(makeCatChip('전체', 'all', myPostsBase().length));
+    mineCatsList.appendChild(makeCatChip('미분류', 'uncategorized', userCatsUncategorized));
+    userCategories.forEach(function (cat) {
+      mineCatsList.appendChild(makeCatChip(cat.name, cat.id, Number(cat.count) || 0));
+    });
+    if (mineCatAdd) mineCatAdd.disabled = userCategories.length >= USER_CAT_MAX;
+  }
+
+  function fillCatSelect(select, currentId) {
+    if (!select) return;
+    var keep = currentId === undefined ? select.value : currentId;
+    select.textContent = '';
+    var none = document.createElement('option');
+    none.value = '';
+    none.textContent = '미분류';
+    select.appendChild(none);
+    userCategories.forEach(function (cat) {
+      var opt = document.createElement('option');
+      opt.value = cat.id;
+      opt.textContent = cat.name;   // XSS 방지: textContent
+      select.appendChild(opt);
+    });
+    select.value = keep && findUserCategory(keep) ? keep : '';
+  }
+
+  function renderCategorySelects() {
+    fillCatSelect(uploadCatSelect);
+    fillCatSelect(editCatSelect, editCategoryId || '');
+  }
+
+  /* 분류를 바꾸면 목록·사진 필터·분류 바를 함께 새로 그립니다. */
+  async function syncCategories(options) {
+    var opts = options || {};
+    await loadUserCategories();
+    if (opts.posts !== false) {
+      await refreshPosts();
+      renderCategoryBar();
+    } else {
+      renderFeed(true);
+    }
+  }
+
+  function renderCatManage() {
+    if (!catManageList) return;
+    catManageList.textContent = '';
+    if (catManageEmpty) catManageEmpty.hidden = userCategories.length > 0;
+    userCategories.forEach(function (cat) {
+      var row = document.createElement('div');
+      row.className = 'cat-row';
+      row.dataset.id = cat.id;
+
+      var name = document.createElement('span');
+      name.className = 'cat-row-name';
+      name.textContent = cat.name;
+
+      var count = document.createElement('span');
+      count.className = 'cat-row-count';
+      count.textContent = (Number(cat.count) || 0) + '장';
+
+      var rename = document.createElement('button');
+      rename.type = 'button';
+      rename.className = 'cat-row-btn';
+      rename.textContent = '이름 변경';
+      rename.addEventListener('click', function () { startCatRename(row, cat); });
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'cat-row-btn is-danger';
+      del.textContent = '삭제';
+      del.addEventListener('click', function () { deleteUserCategory(cat); });
+
+      row.appendChild(name);
+      row.appendChild(count);
+      row.appendChild(rename);
+      row.appendChild(del);
+      catManageList.appendChild(row);
+    });
+  }
+
+  function startCatRename(row, cat) {
+    catError.hidden = true;
+    row.textContent = '';
+    var wrap = document.createElement('div');
+    wrap.className = 'cat-row-edit';
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 20;
+    input.value = cat.name;
+    input.setAttribute('aria-label', '분류 이름');
+    var save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'cat-row-btn';
+    save.textContent = '저장';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'cat-row-btn';
+    cancel.textContent = '취소';
+    wrap.appendChild(input);
+    wrap.appendChild(save);
+    wrap.appendChild(cancel);
+    row.appendChild(wrap);
+    input.focus();
+    input.select();
+
+    async function commit() {
+      var name2 = input.value.trim();
+      if (!name2) {
+        catError.textContent = '분류 이름을 입력해 주세요.';
+        catError.hidden = false;
+        input.focus();
+        return;
+      }
+      if (name2 === cat.name) { renderCatManage(); return; }
+      save.disabled = true;
+      try {
+        await MosaicStore.renameCategory(cat.id, name2);
+        await syncCategories({ posts: false });
+        renderCatManage();
+        showToast('분류 이름을 바꿨어요.');
+      } catch (err) {
+        catError.textContent = (err && err.message) || '이름을 바꾸지 못했어요.';
+        catError.hidden = false;
+        save.disabled = false;
+      }
+    }
+
+    save.addEventListener('click', commit);
+    cancel.addEventListener('click', function () { catError.hidden = true; renderCatManage(); });
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); commit(); }
+      else if (event.key === 'Escape') { event.preventDefault(); renderCatManage(); }
+    });
+  }
+
+  async function deleteUserCategory(cat) {
+    catError.hidden = true;
+    /* 확인 창이 분류 창 뒤에 가리지 않도록 분류 창을 잠시 접습니다. */
+    closeModal(catModal);
+    var ok = await askConfirm({
+      title: '분류를 삭제할까요?',
+      body: '“' + cat.name + '” 분류를 지웁니다. 사진은 지워지지 않고 미분류로 이동합니다.',
+      ok: '삭제'
+    });
+    if (!ok) { openCatModal(false); return; }
+    try {
+      var moved = await MosaicStore.deleteCategory(cat.id);
+      if (activeUserCategory === cat.id) activeUserCategory = 'all';
+      await syncCategories();
+      openCatModal(false);
+      showToast(moved ? '분류를 지우고 사진 ' + moved + '장을 미분류로 옮겼어요.' : '분류를 지웠어요.');
+    } catch (err) {
+      openCatModal(false);
+      catError.textContent = (err && err.message) || '분류를 지우지 못했어요.';
+      catError.hidden = false;
+    }
+  }
+
+  function openCatModal(focusCreate) {
+    if (!MosaicAuth.currentUser()) {
+      openAuth('login');
+      return;
+    }
+    catError.hidden = true;
+    catNameInput.value = '';
+    renderCatManage();
+    openModal(catModal, catNameInput);
+    if (focusCreate) {
+      window.setTimeout(function () { catNameInput.focus(); }, 40);
+    }
+  }
+
+  if (mineCatsList) {
+    mineCatsList.addEventListener('click', function (event) {
+      var chip = event.target.closest('.mine-cat');
+      if (!chip) return;
+      activeUserCategory = chip.dataset.cat || 'all';
+      renderCategoryBar();
+      renderFeed(true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    });
+  }
+  if (mineCatAdd) mineCatAdd.addEventListener('click', function () { openCatModal(true); });
+  if (mineCatManage) mineCatManage.addEventListener('click', function () { openCatModal(false); });
+
+  if (catCreateForm) {
+    catCreateForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      catError.hidden = true;
+      var name = catNameInput.value.trim();
+      if (!name) {
+        catError.textContent = '분류 이름을 입력해 주세요.';
+        catError.hidden = false;
+        catNameInput.focus();
+        return;
+      }
+      catCreateBtn.disabled = true;
+      try {
+        var created = await MosaicStore.createCategory(name);
+        catNameInput.value = '';
+        await syncCategories({ posts: false });
+        renderCatManage();
+        showToast('분류 “' + ((created && created.name) || name) + '”를 만들었어요.');
+      } catch (err) {
+        catError.textContent = (err && err.message) || '분류를 만들지 못했어요.';
+        catError.hidden = false;
+      } finally {
+        catCreateBtn.disabled = false;
+      }
+    });
+  }
+
   function myPostCount() {
     var me = MosaicAuth.currentUser();
     if (!me) return 0;
@@ -2218,6 +2523,7 @@
     var user = MosaicAuth.currentUser();
     var active = viewMine && Boolean(user);
     mineHeader.hidden = !active;
+    renderCategoryBar();
     if (!active) return;
     paintAvatar(mineAvatar, user.avatar || '', user.displayId);
     mineName.textContent = '';
@@ -2244,6 +2550,7 @@
   function setMineTab(tab) {
     mineTab = tab === 'liked' ? 'liked' : tab === 'saves' ? 'saves' : 'uploads';
     activeCategory = 'all';
+    activeUserCategory = 'all';
     updateCatTabs();
     renderMineHeader();
     renderFeed(true);
@@ -2290,12 +2597,14 @@
     viewUserKey = null;
     bestMode = false;
     activeCategory = 'all';
+    activeUserCategory = 'all';
     mediaFilter = 'all';
     updateMediaFilterUI();
     updateCatTabs();
     renderMineHeader();
     renderUserHeader();
     renderFeed(true);
+    loadUserCategories();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -2350,6 +2659,13 @@
         } else if (mineTab === 'saves') {
           emptyTitle.textContent = '아직 보관한 사진이 없어요.';
           emptySub.textContent = '사진을 열어 🔖 보관을 누르면 나만 볼 수 있는 보관함에 모여요.';
+        } else if (activeUserCategory !== 'all') {
+          var pickedCat = findUserCategory(activeUserCategory);
+          var pickedName = activeUserCategory === 'uncategorized' ? '미분류' : ((pickedCat && pickedCat.name) || '이 분류');
+          emptyTitle.textContent = '“' + pickedName + '”에 사진이 없어요.';
+          emptySub.textContent = activeUserCategory === 'uncategorized'
+            ? '사진의 내 분류를 비우면(미분류) 여기에 모여요.'
+            : '사진을 수정해서 이 분류로 옮기거나, 올릴 때 분류를 골라 보세요.';
         } else {
           emptyTitle.textContent = myPostCount() > 0 && activeCategory !== 'all'
             ? categoryLabel(activeCategory) + ' 카테고리에 올린 사진이 없어요.'
@@ -2447,6 +2763,14 @@
     renderMineHeader();
     renderUserHeader();
     renderFeed(true);
+    if (MosaicAuth.currentUser()) {
+      loadUserCategories();
+    } else {
+      userCategories = [];
+      userCatsUncategorized = 0;
+      renderCategoryBar();
+      renderCategorySelects();
+    }
     openPhotoFromUrl();
   }
 
@@ -2874,7 +3198,7 @@
       !confirmModal.hidden || !tagModal.hidden || !profileModal.hidden ||
       !adminLoginModal.hidden || !adminPanel.hidden || !withdrawModal.hidden ||
       !restoreModal.hidden || !editModal.hidden || !usersModal.hidden || !likersModal.hidden ||
-      !inquiryModal.hidden;
+      !inquiryModal.hidden || (catModal && !catModal.hidden);
     document.body.classList.toggle('locked', anyOpen);
   }
 
@@ -2916,6 +3240,7 @@
     else if (which === 'users') closeModal(usersModal);
     else if (which === 'likers') closeModal(likersModal);
     else if (which === 'inquiry') closeModal(inquiryModal);
+    else if (which === 'cat') closeModal(catModal);
   });
 
   document.addEventListener('keydown', function (event) {
@@ -2927,6 +3252,7 @@
       return;
     }
     if (event.key !== 'Escape') return;
+    if (catModal && !catModal.hidden) { closeModal(catModal); return; }
     if (!inquiryModal.hidden) { closeModal(inquiryModal); return; }
     if (!likersModal.hidden) { closeModal(likersModal); return; }
     if (!usersModal.hidden) { closeModal(usersModal); return; }
@@ -3915,6 +4241,7 @@
       return;
     }
     resetUploadForm();
+    renderCategorySelects();
     syncWatermarkLine();
     openModal(uploadModal, pickBtn);
   }
@@ -3939,6 +4266,7 @@
     pvSizes.textContent = '';
     pvSave.textContent = '';
     selectedCategory = null;
+    if (uploadCatSelect) uploadCatSelect.value = '';
     if (uploadHidden) uploadHidden.checked = false;
     Array.prototype.forEach.call(catChips.querySelectorAll('.chip'), function (chip) {
       chip.setAttribute('aria-checked', 'false');
@@ -4706,6 +5034,7 @@
         nickname: user.displayId,
         avatar: user.avatar || '',
         category: uploadedCategory,
+        categoryId: uploadCatSelect ? (uploadCatSelect.value || null) : null,
         tags: uploadTags.slice(),
         text: uploadText.value.trim(),
         width: picked.width,
@@ -4743,6 +5072,7 @@
 
       if (viewMine) {
         activeCategory = 'all';
+        activeUserCategory = 'all';
         renderMineHeader();
         renderFeed(true);
       } else if (activeCategory !== 'all' && activeCategory !== uploadedCategory) {
@@ -5204,7 +5534,14 @@
   function openEditModal(post) {
     if (!post) return;
     editPostId = post.id;
+    editPostOwner = post.userId || null;
     editCategory = post.category || '';
+    editCategoryId = post.categoryId || null;
+    var meNow = MosaicAuth.currentUser();
+    var myPost = Boolean(meNow && editPostOwner === meNow.id);
+    /* 남의 사진(관리자 대행 수정)에는 내 분류 선택을 보이지 않습니다. */
+    if (editMyCatField) editMyCatField.hidden = !myPost;
+    if (myPost) fillCatSelect(editCatSelect, editCategoryId || '');
     editTags.value = (post.tags || []).map(function (t) { return '#' + t; }).join(' ');
     editText.value = post.text || '';
     if (editHidden) editHidden.checked = Boolean(post.hidden);
@@ -5235,19 +5572,32 @@
     }
     var id = editPostId;
     var tags = parseTagList(editTags.value).slice(0, 8);
+    var editor = MosaicAuth.currentUser();
+    var mine = Boolean(editor && editPostOwner === editor.id);
+    var patch = {
+      category: editCategory,
+      tags: tags,
+      text: editText.value.trim(),
+      hidden: Boolean(editHidden && editHidden.checked)
+    };
+    /* 내 분류는 사진 주인만 바꿀 수 있습니다(관리자 대행 수정에는 보내지 않음). */
+    if (mine && editCatSelect) patch.categoryId = editCatSelect.value || null;
     editSave.disabled = true;
     editSave.textContent = '저장 중…';
     try {
-      await MosaicStore.updatePost(id, {
-        category: editCategory,
-        tags: tags,
-        text: editText.value.trim(),
-        hidden: Boolean(editHidden && editHidden.checked)
-      });
-      var editor = MosaicAuth.currentUser();
+      await MosaicStore.updatePost(id, patch);
       if (editor) rememberMyTags(editor.id, tags);
       closeModal(editModal);
       await refreshPosts();
+      if (activeUserCategory !== 'all' && activeUserCategory !== 'uncategorized') {
+        /* 지금 보고 있는 분류에서 빠졌으면 미분류/전체로 돌아가 보이게 합니다. */
+        var stillHere = currentPosts().some(function (post) { return post.id === id; });
+        if (!stillHere) {
+          activeUserCategory = 'all';
+          renderCategoryBar();
+          renderFeed(true);
+        }
+      }
       var visibleNow = currentPosts().some(function (post) { return post.id === id; });
       if (!visibleNow) {
         if (lightboxPost && lightboxPost.id === id) closeLightbox();
