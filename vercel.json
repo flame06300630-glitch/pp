@@ -54,8 +54,18 @@
       "permanent": true
     },
     {
+      "source": "/parking/",
+      "destination": "https://parkinginfo-kr.jjk-doll.workers.dev/",
+      "permanent": true
+    },
+    {
       "source": "/parking/:path*",
       "destination": "https://parkinginfo-kr.jjk-doll.workers.dev/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/parking/:path*/",
+      "destination": "https://parkinginfo-kr.jjk-doll.workers.dev/:path*/",
       "permanent": true
     }
   ]
