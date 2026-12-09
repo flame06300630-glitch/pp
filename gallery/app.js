@@ -3981,18 +3981,18 @@
     ctx.fillRect(boxX, boxY, boxW, boxH);
     ctx.globalAlpha = 1;
 
-    // 흰 글씨 + 어두운 그림자
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-    ctx.shadowBlur = Math.max(2, Math.round(fontSize * 0.22));
+    // 흰 글씨 (테두리·그림자 없이 필 위에 또렷하게)
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
     ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = Math.max(1, Math.round(fontSize * 0.05));
+    ctx.shadowOffsetY = 0;
     ctx.fillStyle = '#ffffff';
     ctx.fillText(text, boxX + padX, boxY + boxH / 2 + Math.round(fontSize * 0.02));
     ctx.restore();
   }
 
-  /* 방식 2 — 중앙·대각선 반투명: 사진을 -30°로 크게 가로지르는 @아이디를 엇갈리게 반복.
-     밝은 사진·어두운 사진 모두에서 읽히도록 반투명 흰 글씨 + 은은한 검정 외곽선. */
+  /* 방식 2 — 중앙·대각선 반투명: 사진을 -30°로 가로지르는 @아이디를 엇갈리게 반복.
+     외곽선·그림자 없이 반투명 흰 글씨만 얇게 얹어 사진을 가리지 않습니다. */
   function drawDiagonalWatermark(ctx, width, height, label) {
     var text = String(label || '').trim();
     if (!text || !width || !height) return;
@@ -4005,39 +4005,42 @@
     ctx.rotate(-Math.PI / 6);   // -30°
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
 
-    // 한 줄이 사진 폭을 충분히 가로지르도록 글자 크기 확대
-    var baseSize = Math.max(15, Math.round(shortSide * 0.075));
-    ctx.font = '700 ' + baseSize + 'px ' + WATERMARK_FONT;
-    var baseWidth = ctx.measureText(text).width || 1;
-    var size = Math.max(baseSize, Math.min(shortSide * 0.155, baseSize * (width * 0.95) / baseWidth));
+    // 글씨 크기는 짧은 변의 3.75% — 사진을 거의 가리지 않을 만큼 작게
+    var size = Math.max(12, Math.round(shortSide * 0.0375));
     ctx.font = '700 ' + size + 'px ' + WATERMARK_FONT;
     var textWidth = ctx.measureText(text).width || size;
 
-    var stepX = textWidth * 1.8;
-    var stepY = size * 2.0;
+    // 아이디가 아주 길어도 사진 폭을 넘지 않도록만 줄임
+    var maxWidth = width * 0.92;
+    if (textWidth > maxWidth) {
+      size = Math.max(11, Math.floor(size * maxWidth / textWidth));
+      ctx.font = '700 ' + size + 'px ' + WATERMARK_FONT;
+      textWidth = ctx.measureText(text).width || size;
+    }
+
+    var stepX = textWidth * 2.8;
+    var stepY = size * 5.0;
+
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
 
     function stamp(x, y) {
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-      ctx.shadowBlur = Math.max(2, size * 0.09);
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = Math.max(1, size * 0.015);
-      ctx.lineWidth = Math.max(1.2, size * 0.026);
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
-      ctx.strokeText(text, x, y);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
       ctx.fillText(text, x, y);
     }
 
-    // 가운데 줄은 반드시 사진 중심을 지나고, 위아래 줄은 엇갈려 깔기
+    // 가운데 줄은 사진 중심을 지나고, 위아래 줄은 엇갈려 사진 전체를 고르게 덮기
     var kMax = Math.ceil((diag / 2 + textWidth) / stepX);
-    [-stepY, 0, stepY].forEach(function (y, rowIndex) {
-      var shift = rowIndex === 1 ? 0 : stepX / 2;
+    var rowCount = Math.ceil(diag / stepY) + 1;
+    if (rowCount % 2 === 0) rowCount += 1;
+    for (var r = 0; r < rowCount; r += 1) {
+      var y = (r - (rowCount - 1) / 2) * stepY;
+      var shift = r === (rowCount - 1) / 2 ? 0 : stepX / 2;
       for (var k = -kMax; k <= kMax; k += 1) stamp(k * stepX + shift, y);
-    });
-    ctx.globalAlpha = 1;
+    }
     ctx.restore();
   }
 
