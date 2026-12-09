@@ -495,6 +495,28 @@ main {
 }
 .foot-credit a:hover { color: var(--ink); }
 
+/* 푸터 오른쪽 묶음 — 맨 위가 이상형 월드컵 링크(오른쪽 상단) */
+.foot-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+  text-align: right;
+}
+.foot-worldcup {
+  display: inline-block;
+  color: #6f6f69;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.foot-worldcup:hover,
+.foot-worldcup:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ───────────────────────────── 플로팅 + 버튼 ───────────────────────────── */
 
 .fab {
@@ -3957,4 +3979,7 @@ body.is-best .feed-label {
   .foot-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
   .foot-credit a { white-space: normal; }
   .foot-inquiry, .foot-install { margin-left: 0; }
+  /* 오른쪽 묶음은 아래 줄로 내려가고, 안내 문구는 왼쪽 정렬·월드컵 링크만 오른쪽 끝 */
+  .foot-side { align-items: stretch; text-align: left; }
+  .foot-worldcup { align-self: flex-end; }
 }
