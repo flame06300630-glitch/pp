@@ -60,11 +60,12 @@
   var LS_CONFIG = 'mosaic.config.v1';
   var LS_REMOTE_SESSION = 'mosaic.remote.session.v1';
   var LS_SETTINGS = 'mosaic.settings.v1';
+  var LS_RESETS = 'mosaic.resets.v1';
   var NICKNAME_LIMIT = 3;
   var CATEGORY_IDS = ['all', 'bjd', 'doll', 'plush', 'lookup', 'figure', 'mixed', 'event'];
 
-  /* 관리자는 오직 dd11dd 계정 하나뿐입니다. 가입 순서·저장된 값과 무관하게 아이디로만 판정합니다. */
-  var ADMIN_ACCOUNT_ID = 'dd11dd';
+  /* 관리자는 오직 luce0723 계정 하나뿐입니다. 가입 순서·저장된 값과 무관하게 아이디로만 판정합니다. */
+  var ADMIN_ACCOUNT_ID = 'luce0723';
 
   function isAdminAccountId(raw) {
     return String(raw || '').trim().replace(/^@+/, '').toLowerCase() === ADMIN_ACCOUNT_ID;
@@ -389,6 +390,24 @@
     return String(raw || '').trim().replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30);
   }
 
+  var EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+  /* 빈 값은 ''(지움), 형식이 틀리면 null */
+  function cleanEmail(raw) {
+    var value = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!value) return '';
+    if (value.length > 254 || !EMAIL_RE.test(value) || value.indexOf('..') !== -1) return null;
+    return value;
+  }
+
+  function maskEmail(value) {
+    var email = String(value || '').trim().toLowerCase();
+    var at = email.lastIndexOf('@');
+    if (at < 1) return '';
+    var name = email.slice(0, at);
+    var stars = new Array(Math.max(2, Math.min(8, name.length - 1)) + 1).join('*');
+    return name.slice(0, 1) + stars + email.slice(at);
+  }
+
   function cleanIntro(raw) {
     return String(raw || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 30);
   }
@@ -431,6 +450,8 @@
       xHandle: user.xHandle || '',
       igHandle: user.igHandle || '',
       links: cleanLinks(user.links),
+      email: user.email || '',
+      emailMasked: maskEmail(user.email || ''),
       defaultCategory: cleanCategory(user.defaultCategory),
       nicknameChangesUsed: used,
       nicknameChangesLeft: Math.max(0, NICKNAME_LIMIT - used),
@@ -536,12 +557,19 @@
     if (String(password || '').length < 4) {
       return Promise.reject(new Error('비밀번호는 4자 이상이어야 해요.'));
     }
+    var email = cleanEmail(profile && profile.email);
+    if (email === null) {
+      return Promise.reject(new Error('이메일 주소 형식이 맞지 않아요.'));
+    }
     var users = readUsers();
     if (users.some(function (u) { return u.id === id && u.banned; })) {
       return Promise.reject(new Error('강퇴된 아이디입니다. 다시 가입할 수 없어요. 운영자에게 문의해 주세요.'));
     }
     if (users.some(function (u) { return u.id === id; })) {
       return Promise.reject(new Error('이미 사용 중인 아이디예요.'));
+    }
+    if (email && users.some(function (u) { return String(u.email || '').toLowerCase() === email; })) {
+      return Promise.reject(new Error('이미 다른 계정에서 쓰는 이메일이에요. 다른 주소로 가입하거나 비워 두세요.'));
     }
 
     var salt = randomSalt();
@@ -558,6 +586,7 @@
         links: cleanLinks(profile && profile.links),
         xHandle: cleanHandle(profile && profile.xHandle),
         igHandle: cleanHandle(profile && profile.igHandle),
+        email: email || '',
         defaultCategory: cleanCategory(profile && profile.defaultCategory),
         createdAt: Date.now()
       };
@@ -636,6 +665,14 @@
     if (Object.prototype.hasOwnProperty.call(patch, 'defaultCategory')) {
       user.defaultCategory = cleanCategory(patch.defaultCategory);
     }
+    if (Object.prototype.hasOwnProperty.call(patch, 'email')) {
+      var email = cleanEmail(patch.email);
+      if (email === null) return Promise.reject(new Error('이메일 주소 형식이 맞지 않아요.'));
+      if (email && users.some(function (u) { return u.id !== user.id && String(u.email || '').toLowerCase() === email; })) {
+        return Promise.reject(new Error('이미 다른 계정에서 쓰는 이메일이에요.'));
+      }
+      user.email = email || '';
+    }
     if (Object.prototype.hasOwnProperty.call(patch, 'nickname')) {
       var nickname = String(patch.nickname || '').trim();
       if (!nickname) return Promise.reject(new Error('닉네임을 입력해 주세요.'));
@@ -704,6 +741,85 @@
         return true;
       });
     });
+  };
+
+  /* 오프라인(local) 모드 — 메일 대신 이 브라우저에만 인증코드를 만듭니다.
+     서버 모드와 같은 흐름을 시험할 수 있도록 코드를 응답에 담아 돌려줍니다. */
+  LocalAdapter.prototype.forgotPassword = function (rawId, rawEmail) {
+    var id = normalizeId(rawId);
+    var email = cleanEmail(rawEmail);
+    if (email === null) return Promise.reject(new Error('이메일 주소 형식이 맞지 않아요.'));
+    if (!id || !email) return Promise.reject(new Error('아이디와 이메일을 모두 입력해 주세요.'));
+    var user = readUsers().filter(function (u) { return u.id === id; })[0];
+    if (!user || user.banned || user.deletedAt) {
+      return Promise.resolve({ sent: false, code: 'no_match', message: '아이디와 복구 이메일이 일치하는 계정을 찾지 못했어요.' });
+    }
+    if (!user.email) {
+      return Promise.resolve({ sent: false, code: 'no_email', message: '이 계정에는 복구 이메일이 등록되어 있지 않아요. 로그인한 뒤 내 프로필에서 이메일을 먼저 등록해 주세요.' });
+    }
+    if (String(user.email).toLowerCase() !== email) {
+      return Promise.resolve({ sent: false, code: 'no_match', message: '아이디와 복구 이메일이 일치하는 계정을 찾지 못했어요.' });
+    }
+    var code = ('00000' + Math.floor(Math.random() * 1000000)).slice(-6);
+    var resets = safeParse(global.localStorage.getItem(LS_RESETS), {}) || {};
+    resets[id] = { code: code, expiresAt: Date.now() + 15 * 60 * 1000, attempts: 0 };
+    global.localStorage.setItem(LS_RESETS, JSON.stringify(resets));
+    return Promise.resolve({
+      sent: true,
+      maskedEmail: maskEmail(user.email),
+      expiresInMinutes: 15,
+      offline: true,
+      debugCode: code,
+      message: maskEmail(user.email) + ' 로 인증코드를 보냈어요.'
+    });
+  };
+
+  LocalAdapter.prototype.resetPassword = function (rawId, code, newPassword) {
+    var id = normalizeId(rawId);
+    var cleanCode = String(code || '').replace(/[\s-]+/g, '');
+    if (!/^\d{6}$/.test(cleanCode)) return Promise.reject(new Error('인증코드는 숫자 6자리예요.'));
+    if (String(newPassword || '').length < 4) return Promise.reject(new Error('새 비밀번호는 4자 이상이어야 해요.'));
+    var resets = safeParse(global.localStorage.getItem(LS_RESETS), {}) || {};
+    var entry = resets[id];
+    if (!entry) return Promise.reject(new Error('인증코드 요청 기록이 없어요. 인증코드를 다시 받아 주세요.'));
+    if (Number(entry.expiresAt) <= Date.now()) {
+      delete resets[id];
+      global.localStorage.setItem(LS_RESETS, JSON.stringify(resets));
+      return Promise.reject(new Error('인증코드가 만료됐어요(15분). 인증코드를 다시 받아 주세요.'));
+    }
+    var attempts = Math.max(0, Number(entry.attempts) || 0);
+    if (attempts >= 5) {
+      delete resets[id];
+      global.localStorage.setItem(LS_RESETS, JSON.stringify(resets));
+      return Promise.reject(new Error('인증코드를 5번 틀렸어요. 인증코드를 다시 받아 주세요.'));
+    }
+    if (String(entry.code) !== cleanCode) {
+      entry.attempts = attempts + 1;
+      global.localStorage.setItem(LS_RESETS, JSON.stringify(resets));
+      return Promise.reject(new Error('인증코드가 맞지 않아요. ' + (5 - entry.attempts) + '번 더 입력할 수 있어요.'));
+    }
+    var users = readUsers();
+    var user = users.filter(function (u) { return u.id === id; })[0];
+    if (!user) return Promise.reject(new Error('계정을 찾지 못했어요.'));
+    var salt = randomSalt();
+    return hashPassword(newPassword, salt).then(function (hash) {
+      user.salt = salt;
+      user.hash = hash;
+      writeUsers(users);
+      delete resets[id];
+      global.localStorage.setItem(LS_RESETS, JSON.stringify(resets));
+      clearLocalSession();
+      return { ok: true, id: id, changedAt: Date.now() };
+    });
+  };
+
+  LocalAdapter.prototype.updateEmail = function (email) {
+    return this.updateProfile({ email: email });
+  };
+
+  /* 오프라인 모드는 메일 대신 화면에 코드를 보여 주므로 항상 사용 가능 */
+  LocalAdapter.prototype.resetAvailability = function () {
+    return Promise.resolve({ resetAvailable: true, offline: true });
   };
 
   LocalAdapter.prototype.deleteAccount = function (password) {
@@ -956,6 +1072,48 @@
     }).then(function (data) { return Boolean(data && data.ok); });
   };
 
+  R2Adapter.prototype.updateEmail = function (email) {
+    var self = this;
+    return this._request('/auth/email', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: String(email || '') })
+    }).then(function (data) {
+      if (data && data.user) self._storeSession(self.token, data.user);
+      return data && data.user ? data.user : self.user;
+    });
+  };
+
+  R2Adapter.prototype.forgotPassword = function (id, email) {
+    return this._request('/auth/forgot-password', {      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: String(id || ''), email: String(email || '') })
+    }).then(function (data) { return data || {}; });
+  };
+
+  R2Adapter.prototype.resetAvailability = function () {
+    var self = this;
+    if (!this._resetAvail) {
+      this._resetAvail = this._request('/auth/config')
+        .then(function (data) { return { resetAvailable: Boolean(data && data.resetAvailable) }; })
+        .catch(function () { self._resetAvail = null; return { resetAvailable: false }; });
+    }
+    return this._resetAvail;
+  };
+
+  R2Adapter.prototype.resetPassword = function (id, code, newPassword) {
+    var self = this;
+    return this._request('/auth/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: String(id || ''), code: String(code || ''), newPassword: String(newPassword || '') })
+    }).then(function (data) {
+      /* 서버가 기존 세션을 모두 지우므로 이 기기의 세션도 내립니다. */
+      self._storeSession(null, null);
+      return data || {};
+    });
+  };
+
   R2Adapter.prototype.deleteAccount = function (password) {
     var self = this;
     return this._request('/auth/delete', {
@@ -1014,6 +1172,7 @@
         links: cleanLinks(profile && profile.links),
         xHandle: (profile && profile.xHandle) || '',
         igHandle: (profile && profile.igHandle) || '',
+        email: (profile && profile.email) || '',
         defaultCategory: (profile && profile.defaultCategory) || 'all'
       })
     }).then(function (data) {
@@ -1385,7 +1544,7 @@
   }
 
   /* 이 브라우저에만 있는(아직 실서버에 없는) 로컬 아이디를 찾아 "내 예전 아이디"로 묶습니다.
-     관리자(dd11dd)는 예전 브라우저에서 다른 아이디로 올렸던 자기 사진·자리를
+     관리자(luce0723)는 예전 브라우저에서 다른 아이디로 올렸던 자기 사진·자리를
      지금 계정으로 옮길 수 있어야 합니다. (서버에 이미 있는 다른 회원의 자료는 건드리지 않음) */
   function buildOwnerContext(myId, admin, extraIds, serverIds) {
     var mine = {};
@@ -1722,6 +1881,10 @@
     logout: function () { return active.logout(); },
     currentUser: function () { return active.currentUser(); },
     updateProfile: function (patch) { return active.updateProfile(patch); },
+    updateEmail: function (email) { return active.updateEmail(email); },
+    forgotPassword: function (id, email) { return active.forgotPassword(id, email); },
+    resetAvailability: function () { return active.resetAvailability(); },
+    resetPassword: function (id, code, newPassword) { return active.resetPassword(id, code, newPassword); },
     changePassword: function (currentPassword, newPassword) { return active.changePassword(currentPassword, newPassword); },
     deleteAccount: function (password) { return active.deleteAccount(password); },
     restoreAccount: function (id, password, remember) { return active.restoreAccount(id, password, remember); },

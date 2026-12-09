@@ -146,7 +146,7 @@
   /* --------------------------------------------------- site settings (admin) */
   var DEFAULT_SUGGEST_TAGS = ['고죠사토루', '게토스구루', '오비츠', '10cm', '개조', '솜인형', '룩업'];
   var NICKNAME_LIMIT = 3;
-  var ADMIN_ACCOUNT_ID = 'dd11dd';   // 관리자는 이 계정 하나뿐입니다.
+  var ADMIN_ACCOUNT_ID = 'luce0723';   // 관리자는 이 계정 하나뿐입니다.
   var LS_ADMIN_SESSION = 'mosaic.admin.session.v1';   // 예전 PIN 세션 키 — 남아 있으면 지웁니다.
 
   var settings = {
@@ -221,6 +221,7 @@
   var navGuardUntil = 0;       // 좌우 화살표 연속 클릭을 마음으로 오인하지 않기 위한 대기
   var lbTap = { time: 0, x: 0, y: 0 };  // 모바일 터치 두 번 탭 감지
   var authMode = 'login';
+  var resetAvailable = true;
   var pendingUpload = false;
   var picked = null;
   var watermarkBusy = false;
@@ -299,6 +300,28 @@
   var authSwitch = $('#authSwitch');
   var authSwitchText = $('#authSwitchText');
   var pwToggle = $('#pwToggle');
+  var authEmail = $('#authEmail');
+  var authForgotRow = $('#authForgotRow');
+  var forgotLink = $('#forgotLink');
+
+  var resetModal = $('#resetModal');
+  var resetSub = $('#resetSub');
+  var resetSteps = $('#resetSteps');
+  var resetId = $('#resetId');
+  var resetEmail = $('#resetEmail');
+  var resetSend = $('#resetSend');
+  var resetError1 = $('#resetError1');
+  var resetSentTo = $('#resetSentTo');
+  var resetCode = $('#resetCode');
+  var resetPw = $('#resetPw');
+  var resetPw2 = $('#resetPw2');
+  var resetPwToggle = $('#resetPwToggle');
+  var resetSave = $('#resetSave');
+  var resetError2 = $('#resetError2');
+  var resetResend = $('#resetResend');
+  var resetEdit = $('#resetEdit');
+  var resetLoginBtn = $('#resetLoginBtn');
+  var resetBackLogin = $('#resetBackLogin');
 
   var uploadModal = $('#uploadModal');
   var uploadForm = $('#uploadForm');
@@ -359,6 +382,10 @@
   var pwNext2 = $('#pwNext2');
   var pwSave = $('#pwSave');
   var pwStatus = $('#pwStatus');
+  var profileEmail = $('#profileEmail');
+  var emailSave = $('#emailSave');
+  var emailStatus = $('#emailStatus');
+  var emailState = $('#emailState');
   var authNick = $('#authNick');
   var authNickField = $('#authNickField');
   var authDefaultCat = $('#authDefaultCat');
@@ -2876,6 +2903,7 @@
     if (!closer) return;
     var which = closer.getAttribute('data-close');
     if (which === 'auth') closeModal(authModal);
+    else if (which === 'reset') closeModal(resetModal);
     else if (which === 'upload') closeModal(uploadModal);
     else if (which === 'confirm') settleConfirm(false);
     else if (which === 'tag') closeModal(tagModal);
@@ -2910,6 +2938,7 @@
     if (!tagModal.hidden) { closeModal(tagModal); return; }
     if (!profileModal.hidden) { closeModal(profileModal); return; }
     if (!uploadModal.hidden) { closeModal(uploadModal); return; }
+    if (!resetModal.hidden) { closeModal(resetModal); return; }
     if (!authModal.hidden) { closeModal(authModal); return; }
     if (!lightbox.hidden) { closeLightbox(); }
   });
@@ -3219,6 +3248,7 @@
     signupAvatar = null;
     authError.hidden = true;
     authPw.value = '';
+    if (authEmail) authEmail.value = '';
     if (authNick) authNick.value = '';
     if (authX) authX.value = '';
     if (authIg) authIg.value = '';
@@ -3228,6 +3258,7 @@
     if (authDefaultCat) authDefaultCat.value = 'all';
     if (rememberMe) rememberMe.checked = true;
     applyAuthMode();
+    refreshResetAvailability();
     openModal(authModal, authId);
   }
 
@@ -3248,7 +3279,19 @@
     authPw.setAttribute('autocomplete', isLogin ? 'current-password' : 'new-password');
     if (signupAvatarField) signupAvatarField.hidden = isLogin;
     if (authNickField) authNickField.hidden = isLogin;
+    if (authForgotRow) authForgotRow.hidden = !isLogin || !resetAvailable;
     if (!isLogin) renderSignupAvatar();
+  }
+
+  /* 서버에 메일 발송 경로가 연결되기 전에는 "비밀번호를 잊으셨나요?"를 숨깁니다. */
+  function refreshResetAvailability() {
+    if (!window.MosaicAuth || typeof MosaicAuth.resetAvailability !== 'function') return;
+    MosaicAuth.resetAvailability().then(function (res) {
+      var next = !!(res && res.resetAvailable);
+      if (next === resetAvailable) return;
+      resetAvailable = next;
+      if (authForgotRow) authForgotRow.hidden = !(authMode === 'login' && resetAvailable);
+    }).catch(function () { /* 연결 실패 시 현재 상태 유지 */ });
   }
 
   authSwitch.addEventListener('click', function () {
@@ -3285,6 +3328,7 @@
         : await MosaicAuth.signup(id, pw, {
           nickname: nickname,
           avatar: signupAvatar || '',
+          email: authEmail ? authEmail.value.trim() : '',
           xHandle: handleFromInput(authX.value, 'x'),
           igHandle: handleFromInput(authIg.value, 'ig'),
           links: collectLinks({
@@ -3381,6 +3425,9 @@
     if (profilePostype) profilePostype.value = links.postype || '';
     if (profileWebsite) profileWebsite.value = links.website || '';
     if (profileDefaultCat) profileDefaultCat.value = user.defaultCategory || 'all';
+    if (profileEmail) profileEmail.value = user.email || '';
+    renderEmailState(user);
+    setEmailStatus('');
     socialStatus.textContent = '';
     if (pwCurrent) pwCurrent.value = '';
     if (pwNext) pwNext.value = '';
@@ -3591,6 +3638,231 @@
       if (event.key === 'Enter') { event.preventDefault(); changePassword(); }
     });
   });
+
+  /* ── 복구 이메일 (내 프로필) ────────────────────────────────────── */
+  function setEmailStatus(message, isError) {
+    if (!emailStatus) return;
+    emailStatus.textContent = message || '';
+    emailStatus.classList.toggle('is-error', Boolean(isError));
+  }
+
+  function renderEmailState(user) {
+    if (!emailState) return;
+    var value = (user && user.email) || '';
+    emailState.textContent = value ? '등록됨 · ' + value : '등록 전 · 비밀번호 찾기에 필요해요';
+  }
+
+  async function saveProfileEmail() {
+    var user = MosaicAuth.currentUser();
+    if (!user) return;
+    var value = profileEmail ? profileEmail.value.trim() : '';
+    setEmailStatus('');
+    emailSave.disabled = true;
+    emailSave.textContent = '저장 중…';
+    try {
+      var updated = await MosaicAuth.updateEmail(value);
+      if (profileEmail) profileEmail.value = (updated && updated.email) || '';
+      renderEmailState(updated);
+      renderHeader();
+      setEmailStatus(value ? '복구 이메일을 저장했어요.' : '복구 이메일을 지웠어요.');
+      showToast(value ? '복구 이메일을 저장했어요.' : '복구 이메일을 지웠어요.');
+    } catch (err) {
+      setEmailStatus((err && err.message) || '이메일을 저장하지 못했어요.', true);
+    } finally {
+      emailSave.disabled = false;
+      emailSave.textContent = '이메일 저장';
+    }
+  }
+
+  if (emailSave) emailSave.addEventListener('click', saveProfileEmail);
+  if (profileEmail) {
+    profileEmail.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); saveProfileEmail(); }
+    });
+  }
+
+  /* ── 비밀번호 찾기 ─────────────────────────────────────────────── */
+  var resetState = { id: '', email: '', debugCode: '' };
+
+  function resetError(el, message) {
+    if (!el) return;
+    el.textContent = message || '';
+    el.hidden = !message;
+  }
+
+  function setResetStep(step) {
+    if (!resetModal) return;
+    Array.prototype.forEach.call(resetModal.querySelectorAll('.reset-step'), function (el) {
+      el.hidden = Number(el.getAttribute('data-step')) !== step;
+    });
+    Array.prototype.forEach.call(resetSteps.querySelectorAll('li'), function (li) {
+      var n = Number(li.getAttribute('data-step'));
+      li.classList.toggle('is-current', n === step);
+      li.classList.toggle('is-done', n < step);
+      var badge = li.querySelector('b');
+      if (badge) badge.textContent = n < step ? '✓' : String(n);
+    });
+    resetSub.textContent = step === 1
+      ? '가입할 때 등록한 이메일로 인증코드를 보내 드려요.'
+      : step === 2
+        ? '메일로 받은 6자리 코드와 새 비밀번호를 입력해 주세요.'
+        : '새 비밀번호로 로그인해 주세요.';
+  }
+
+  function openReset(options) {
+    if (!resetModal) return;
+    resetState.id = (options && options.id) || authId.value.trim();
+    resetState.email = (options && options.email) || '';
+    resetState.debugCode = '';
+    resetId.value = resetState.id;
+    resetEmail.value = resetState.email;
+    resetCode.value = '';
+    resetPw.value = '';
+    resetPw2.value = '';
+    resetPw.type = 'password';
+    if (resetPwToggle) {
+      resetPwToggle.textContent = '보기';
+      resetPwToggle.setAttribute('aria-label', '비밀번호 보기');
+    }
+    resetError(resetError1, '');
+    resetError(resetError2, '');
+    resetSentTo.textContent = '';
+    setResetStep(1);
+    openModal(resetModal, resetState.id ? resetEmail : resetId);
+  }
+
+  /* 인증코드 요청 — step 1의 아이디·이메일을 그대로 씁니다. */
+  async function requestResetCode(showIn) {
+    var id = resetId.value.trim();
+    var email = resetEmail.value.trim();
+    resetError(resetError1, '');
+    if (showIn === 2) resetError(resetError2, '');
+    if (!id) { resetError(resetError1, '아이디를 입력해 주세요.'); resetId.focus(); return; }
+    if (!email) { resetError(resetError1, '가입 이메일을 입력해 주세요.'); resetEmail.focus(); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { resetError(resetError1, '이메일 주소 형식을 확인해 주세요.'); resetEmail.focus(); return; }
+    if (!window.MosaicAuth || typeof MosaicAuth.forgotPassword !== 'function') {
+      resetError(resetError1, '지금은 비밀번호 찾기를 쓸 수 없어요.');
+      return;
+    }
+    var label = showIn === 2 ? '다시 받는 중…' : '보내는 중…';
+    resetSend.disabled = true;
+    resetResend.disabled = true;
+    resetSend.textContent = label;
+    resetResend.textContent = label;
+    try {
+      var result = await MosaicAuth.forgotPassword(id, email);
+      if (!result || result.sent === false) {
+        resetError(showIn === 2 ? resetError2 : resetError1,
+          (result && result.message) || '인증코드를 보내지 못했어요. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      resetState.id = id;
+      resetState.email = email;
+      resetState.debugCode = result.debugCode || '';
+      resetSentTo.textContent = (result.maskedEmail || email) +
+        ' 로 인증코드를 보냈어요. 메일이 보이지 않으면 스팸함도 확인해 주세요.';
+      if (result.debugCode) {
+        var dbg = document.createElement('span');
+        dbg.className = 'reset-debug';
+        dbg.textContent = '테스트 모드 인증코드: ' + result.debugCode;
+        resetSentTo.appendChild(dbg);
+      }
+      setResetStep(2);
+      resetCode.focus();
+      showToast('인증코드를 보냈어요. 15분 안에 입력해 주세요.');
+    } catch (err) {
+      resetError(showIn === 2 ? resetError2 : resetError1,
+        (err && err.message) || '인증코드를 보내지 못했어요. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      resetSend.disabled = false;
+      resetResend.disabled = false;
+      resetSend.textContent = '인증코드 받기';
+      resetResend.textContent = '인증코드 다시 받기';
+    }
+  }
+
+  async function submitResetPassword() {
+    var code = (resetCode.value || '').replace(/[^0-9]/g, '');
+    var next = resetPw.value;
+    var again = resetPw2.value;
+    resetError(resetError2, '');
+    if (code.length !== 6) { resetError(resetError2, '인증코드 6자리를 입력해 주세요.'); resetCode.focus(); return; }
+    if (next.length < 4) { resetError(resetError2, '새 비밀번호는 4자 이상으로 정해 주세요.'); resetPw.focus(); return; }
+    if (next !== again) { resetError(resetError2, '새 비밀번호 확인이 서로 달라요.'); resetPw2.focus(); return; }
+    resetSave.disabled = true;
+    resetSave.textContent = '바꾸는 중…';
+    try {
+      await MosaicAuth.resetPassword(resetState.id || resetId.value.trim(), code, next);
+      resetPw.value = '';
+      resetPw2.value = '';
+      resetCode.value = '';
+      setResetStep(3);
+      showToast('비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.');
+    } catch (err) {
+      var failure = (err && err.message) || '비밀번호를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.';
+      var needsNewCode = err && /^(code_expired|no_request|too_many_attempts)$/.test(err.code || '');
+      if (needsNewCode) {
+        setResetStep(1);
+        resetError(resetError1, failure);
+      } else {
+        resetError(resetError2, failure);
+      }
+    } finally {
+      resetSave.disabled = false;
+      resetSave.textContent = '비밀번호 바꾸기';
+    }
+  }
+
+  if (forgotLink) {
+    forgotLink.addEventListener('click', function () {
+      closeModal(authModal);
+      openReset();
+    });
+  }
+  if (resetSend) resetSend.addEventListener('click', function () { requestResetCode(1); });
+  if (resetResend) resetResend.addEventListener('click', function () { requestResetCode(2); });
+  if (resetEdit) {
+    resetEdit.addEventListener('click', function () {
+      setResetStep(1);
+      resetId.focus();
+    });
+  }
+  if (resetSave) resetSave.addEventListener('click', submitResetPassword);
+  if (resetCode) {
+    resetCode.addEventListener('input', function () {
+      var digits = (resetCode.value || '').replace(/[^0-9]/g, '').slice(0, 6);
+      if (digits !== resetCode.value) resetCode.value = digits;
+    });
+    resetCode.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); resetPw.focus(); }
+    });
+  }
+  [resetPw, resetPw2].forEach(function (input) {
+    if (!input) return;
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); submitResetPassword(); }
+    });
+  });
+  [resetId, resetEmail].forEach(function (input) {
+    if (!input) return;
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); requestResetCode(1); }
+    });
+  });
+  if (resetPwToggle) {
+    resetPwToggle.addEventListener('click', function () {
+      var showing = resetPw.type === 'text';
+      resetPw.type = showing ? 'password' : 'text';
+      resetPwToggle.textContent = showing ? '보기' : '숨기기';
+      resetPwToggle.setAttribute('aria-label', showing ? '비밀번호 보기' : '비밀번호 숨기기');
+    });
+  }
+  function backToLoginFromReset() {
+    closeModal(resetModal);
+    openAuth('login');
+  }
+  if (resetBackLogin) resetBackLogin.addEventListener('click', backToLoginFromReset);
+  if (resetLoginBtn) resetLoginBtn.addEventListener('click', backToLoginFromReset);
 
   nickSave.addEventListener('click', changeNickname);
   nickInput.addEventListener('keydown', function (event) {
@@ -5222,7 +5494,7 @@
   }
 
   function openAdminPanel() {
-    // 로그인한 dd11dd 계정만 관리자 페이지를 열 수 있습니다. (PIN 우회 없음)
+    // 로그인한 luce0723 계정만 관리자 페이지를 열 수 있습니다. (PIN 우회 없음)
     if (!hasAdminSession()) {
       adminAuthed = false;
       openAdminLogin();
@@ -5272,8 +5544,8 @@
 
   adminForm.addEventListener('submit', function (event) {
     event.preventDefault();
-    // 예전 admin / PIN 2026 로그인 경로는 닫았습니다. dd11dd 계정 세션만 인정합니다.
-    adminError.textContent = '관리자 PIN 로그인은 사용하지 않아요. dd11dd 계정으로 로그인해 주세요.';
+    // 예전 admin / PIN 2026 로그인 경로는 닫았습니다. luce0723 계정 세션만 인정합니다.
+    adminError.textContent = '관리자 PIN 로그인은 사용하지 않아요. luce0723 계정으로 로그인해 주세요.';
     adminError.hidden = false;
     adminPin.value = '';
   });

@@ -276,9 +276,9 @@
     try {
       if (!global.MosaicAuth) return false;
       var me = global.MosaicAuth.currentUser();
-      // 관리자는 dd11dd 계정 하나뿐입니다. (예전 PIN 세션 키는 인정하지 않습니다)
+      // 관리자는 luce0723 계정 하나뿐입니다. (예전 PIN 세션 키는 인정하지 않습니다)
       return Boolean(me && me.role === 'admin' &&
-        String(me.id || '').trim().replace(/^@+/, '').toLowerCase() === 'dd11dd');
+        String(me.id || '').trim().replace(/^@+/, '').toLowerCase() === 'luce0723');
     } catch (err) { return false; }
   }
 
@@ -1019,7 +1019,7 @@
     });
   }
 
-  /* 관리자(dd11dd) 전용 — 반 추가·순서 이동·삭제 컨트롤 */
+  /* 관리자(luce0723) 전용 — 반 추가·순서 이동·삭제 컨트롤 */
   function adminIconBtn(text, title, disabled, onClick) {
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -1653,7 +1653,7 @@
     addHint('반을 전환하면 각 반에 저장된 칠판 문구가 그대로 나타나요.');
   }
 
-  /* 관리자(dd11dd) 전용 — 고죠·게토·쇼코 말풍선 대사 편집 */
+  /* 관리자(luce0723) 전용 — 고죠·게토·쇼코 말풍선 대사 편집 */
   function renderTeacherLinesSheet() {
     var draft = defaultTeacherLines();
     var current = normalizeTeacherLines(teacherLines || {});
@@ -1944,7 +1944,7 @@
     render();
     startLoops();
     syncUsers();
-    /* 칠판 문구(반 이름)는 관리자(dd11dd)만 — 헤더의 버튼으로 엽니다. */
+    /* 칠판 문구(반 이름)는 관리자(luce0723)만 — 헤더의 버튼으로 엽니다. */
     if (els.chalkBtn) {
       els.chalkBtn.addEventListener('click', function () {
         if (!isAdmin()) return;
@@ -1957,7 +1957,7 @@
         openSheet('chalk');
       });
     }
-    /* 선생님 말풍선 대사도 관리자(dd11dd)만 편집합니다. */
+    /* 선생님 말풍선 대사도 관리자(luce0723)만 편집합니다. */
     if (els.teacherBtn) {
       els.teacherBtn.addEventListener('click', function () {
         if (!isAdmin()) return;
