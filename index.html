@@ -6650,12 +6650,19 @@ body.edit-on [contenteditable="true"]:focus{outline:2px solid #8C6D46;background
     // 2) 패키지 이름
     var hit=pkgsByName(t);
     if(hit.length){ return {html:pkgLine(hit[0])+(hit.length>1?"<br><span class='nq-sub'>비슷한 상품: "+hit.slice(1,4).map(function(p){return p.name;}).join(' · ')+"</span>":""), pkgId:hit[0].id}; }
-    // 3) 지식 베이스
+    // 3) 지식 베이스 — 흔한 말(가격·비용)보다 구체적인 말(헤메·귀멸·주차)을 우선
+    var GEN={'가격':1,'비용':1,'얼마':1,'요금':1,'시간당':1,'공간':1,'예약':1,'스튜디오 이용':1,'얼마나':1};
+    var bi=-1,bs=0;
     for(var i=0;i<KB.length;i++){
       for(var j=0;j<KB[i].k.length;j++){
-        if(t.indexOf(KB[i].k[j].toLowerCase())>=0) return {html:KB[i].a()};
+        var kk=KB[i].k[j].toLowerCase();
+        if(t.indexOf(kk)>=0){
+          var sc=(GEN[kk]||3)+kk.length*0.1;
+          if(sc>bs){bs=sc;bi=i;}
+        }
       }
     }
+    if(bi>=0) return {html:KB[bi].a()};
     var fq=(window.nxFAQFind?window.nxFAQFind(q):null);
     if(fq){
       return {html:"<b>"+esc(fq.q)+"</b><br>"+fq.a+"<br><span class='nq-sub'>사이트 FAQ "+fq.n+"번 문항의 답변입니다 — 아래 버튼으로 바로 이동할 수 있습니다.</span>", faqAll:true};
