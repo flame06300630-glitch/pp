@@ -171,7 +171,7 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
   var D = window.__ADMIN_DATA__;
   var MD = window.__CMS_MANIFEST__;
   var DEF = window.__CMS_DEFAULTS__;
-  var PW_HASH = '5b26fe881e1389e31710421a7fe7049c202cca4d8846dc2911683f326f0e7f3e';
+  var PW_HASH = '8e8112687b6ab92de693259fa65b2bdcd84d4583c09f08f3db38ca57b01c94ca';
   var LS = {
     token: 'nx_admin_token', pw: 'nx_admin_pw', repo: 'nx_admin_repo', draft: 'nx_admin_draft_v1'
   };
@@ -1036,7 +1036,7 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
       '<li><b>미리보기</b>로 실제 모습을 확인합니다(오른쪽 화면).</li>' +
       '<li><b>저장·발행</b>에서 ① 내려받기(백업) ② GitHub 저장.</li>' +
       '<li>1~2분 뒤 <b>사이트 보기</b>로 확인합니다.</li></ol></div>' +
-      '<div class="card"><h3>비밀번호 바꾸기</h3><p>처음 비밀번호는 <b>natsuri2026</b>입니다. 바꾸면 이 브라우저에 저장됩니다.</p>' +
+      '<div class="card"><h3>비밀번호 바꾸기</h3><p>처음 비밀번호는 스튜디오 내부 관리 문서에 있습니다. 바꾸면 이 브라우저에만 저장됩니다.</p>' +
       '<div class="row"><input type="password" id="newPw" placeholder="새 비밀번호(6자 이상)" style="max-width:220px">' +
       '<button class="btn" data-act="changePw">바꾸기</button>' +
       '<button class="btn sm" data-act="resetPw">처음 비밀번호로</button></div>' +
@@ -1134,7 +1134,7 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
       return;
     }
     if (act === 'changePw') { changePw(); return; }
-    if (act === 'resetPw') { ls(LS.pw, null); toast('처음 비밀번호(natsuri2026)로 돌아갔습니다'); return; }
+    if (act === 'resetPw') { ls(LS.pw, null); toast('처음 비밀번호로 돌아갔습니다'); return; }
   });
 
   document.addEventListener('input', function (e) {
@@ -1460,7 +1460,7 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
 
   $('#gateBtn').onclick = gateCheck;
   $('#pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') gateCheck(); });
-  $('#gateHelp').onclick = function () { $('#gateMsg').textContent = '처음 비밀번호는 natsuri2026 입니다. 바꿨는데 잊었다면 브라우저 저장소를 지우면 처음 비밀번호로 돌아갑니다(사이트 설정 → 인터넷 사용 기록 삭제).'; };
+  $('#gateHelp').onclick = function () { $('#gateMsg').textContent = '처음 비밀번호는 스튜디오 내부 관리 문서에 있습니다. 바꿨는데 잊었다면 브라우저 저장소를 지우면 처음 비밀번호로 돌아갑니다(사이트 설정 → 인터넷 사용 기록 삭제).'; };
 
   boot();
 })();
