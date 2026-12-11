@@ -341,7 +341,7 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
       ['색인 안 된 페이지 103개', 'warn', '구글 서치콘솔에서 색인 요청', 'https://search.google.com/search-console'],
       ['빙 웹마스터 미등록', 'warn', 'Bing에 사이트 등록(등록 5분)', 'https://www.bing.com/webmasters/'],
       ['Meta 픽셀 미설치', 'info', '리타게팅이 필요하면 설치 안내 참고', ''],
-      ['og:image가 미리보기 도메인', 'warn', '도메인 전환 때 실제 주소로 바꿔야 함', ''],
+      ['정식 도메인 전환 대기', 'info', 'natsuristudio.kr → 새 사이트 전환 순서는 예약·운영 탭', ''],
       ['Viator 제출 전 단계($29)', 'info', '상품 63% 초안 — 최종 제출 대기', ''],
       ['아워플레이스 환불 반영 확인', 'warn', '44828 환불 교정 반영 여부 확인 필요', '']
     ];
@@ -542,7 +542,12 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
     var iClick = idx([/클릭/i, /clicks?/i]);
     var iImp = idx([/노출/i, /impressions?/i]);
     var iSrc = idx([/세션 소스/i, /source.?medium/i, /소스.?매체/i, /^source$/i]);
-    var iUser = idx([/사용자/i, /users?/i, /세션/i, /sessions?/i]);
+    var iUser = idx([/사용자/i, /users?/i, /활성 사용자/i]);
+    if (iUser < 0 || iUser === iSrc) {
+      var iSess = idx([/세션/i, /sessions?/i]);
+      if (iSess >= 0 && iSess !== iSrc) iUser = iSess;
+      else if (iUser < 0) iUser = -1;
+    }
     var iCtr = idx([/ctr/i, /클릭률/i]);
     var iPos = idx([/순위/i, /position/i]);
     if (iQ >= 0) {
@@ -637,7 +642,7 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
       '<div class="card"><h3>② 지금 head 상태</h3><table><tbody>' +
       row2('canonical', '<span class="code">' + esc(s.canonical) + '</span>') +
       row2('robots', '<span class="code">' + esc(s.robotsMeta) + '</span>') +
-      row2('og:image', '<span class="code">' + esc(s.ogImage) + '</span><div class="tiny" style="color:var(--warn)">미리보기 도메인 — 도메인 전환 때 교체 권장</div>') +
+      row2('og:image', '<span class="code">' + esc(s.ogImage) + '</span><div class="tiny">1200×630 실제 파일 · 도메인 전환 때 주소만 교체</div>') +
       row2('hreflang', 'ko · en · ja · zh-Hans · zh-Hant · x-default (6개)') +
       row2('JSON-LD', s.ldBlocks + '블록 · ' + s.ldTypes.slice(0, 8).join(', ')) +
       '</tbody></table></div>' +
