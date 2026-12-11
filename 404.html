@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나츠리스튜디오 — 페이지 이동</title>
+<meta name="robots" content="noindex, follow">
+<script>
+/* 크리에이터링크 시절 주소 → V33 뷰 매핑 (GitHub Pages 404 폴백) */
+(function(){
+  var MAP = {
+    '': 'home', 'home': 'home', '인트로페이지': 'home', '나츠리': 'home',
+    '스케쥴': 'sched', '예약안내': 'book', '예약하기': 'book',
+    '위치-및-주차': 'loc', '위치및주차': 'loc', '위치': 'loc',
+    '촬영패키지': 'list', '촬영패키지/전체': 'list', '화보패키지': 'list',
+    '대여': 'rent', '의상': 'rent', '의상대여': 'rent', '귀멸의칼날': 'rent',
+    '기모노스냅': 'rent', '배경지-대여': 'rent', '인형소품대여': 'rent', '지붕대여': 'rent',
+    '촬영대행': 'agency', '작가': 'agency',
+    '헤어메이크업': 'makeup', '헤어-메이크업': 'makeup', '헤메': 'makeup',
+    'FAQ': 'faq', 'faq': 'faq', '촬영이야기': 'story', '포트폴리오': 'story',
+    '공간안내': 'space', '공간소개': 'space', '일본-전통의상-체험': 'rent',
+    '한복화보촬영': 'list'
+  };
+  try {
+    var seg = decodeURIComponent(location.pathname).split('/').filter(Boolean);
+    /* /pp/<경로> 이면 마지막 조각을 키로 쓴다 */
+    var key = seg.length ? seg[seg.length - 1] : '';
+    var view = MAP[key] || 'home';
+    var base = location.pathname.replace(/[^/]*$/, '');
+    location.replace(base + '#' + view);
+  } catch (e) { location.replace('./'); }
+})();
+</script>
+</head>
+<body style="font-family:sans-serif;padding:24px">
+<p>나츠리스튜디오로 이동 중입니다. <a href="./">여기를 눌러 주세요</a>.</p>
+</body>
+</html>
