@@ -174,6 +174,8 @@
         track('share_click', { label: 'kakao', target: o.tag || 'site' });
         return;
       } catch (e) { /* 도메인 미등록·차단 → 폴백 */ }
+    } else {
+      toast('카카오 공유를 준비 중입니다 — 링크 복사로도 보낼 수 있어요');
     }
     if (navigator.share) {
       navigator.share({ title: o.title, text: o.desc, url: o.url }).then(function () {
@@ -185,8 +187,51 @@
     else toast('주소창의 주소를 복사해 공유해 주세요');
   }
 
+  function initKakao() {
+    if (window.Kakao && window.Kakao.init) {
+      try { if (!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_KEY); } catch (e) { }
+      return true;
+    }
+    return false;
+  }
+  (function pollKakao(n) {
+    if (initKakao() || n <= 0) return;
+    setTimeout(function () { pollKakao(n - 1); }, 700);
+  })(8);
+
+  function sheet(html) {
+    var old = document.getElementById('nxShareSheet');
+    if (old) old.parentNode.removeChild(old);
+    var d = document.createElement('div');
+    d.id = 'nxShareSheet';
+    d.className = 'nx-sheet';
+    d.innerHTML = '<div class="nx-sheet-in"><div class="nx-sheet-hd">공유하기<button type="button" class="nx-sheet-x" aria-label="닫기">✕</button></div>' + html + '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) {
+      if (e.target === d || (e.target.className || '').indexOf('nx-sheet-x') >= 0) d.parentNode.removeChild(d);
+    });
+    return d;
+  }
+  function shareSheet(o) {
+    var hasShare = !!navigator.share;
+    var d = sheet(
+      '<button type="button" class="nx-sheet-b k" data-k="kakao">💬 카카오톡으로 보내기</button>' +
+      '<button type="button" class="nx-sheet-b" data-k="copy">🔗 링크 복사</button>' +
+      (hasShare ? '<button type="button" class="nx-sheet-b" data-k="apps">📤 다른 앱으로 공유</button>' : '') +
+      '<div class="nx-sheet-n">' + (o.tag === 'package' ? '이 패키지' : '나츠리스튜디오') + ' 페이지를 친구에게 보냅니다.</div>'
+    );
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-k]') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (k === 'kakao') { doShare(o); d.parentNode.removeChild(d); return; }
+      if (k === 'copy') { if (copyText(o.url)) toast('링크를 복사했습니다 — 카카오톡에 붙여넣기 하세요'); d.parentNode.removeChild(d); return; }
+      if (k === 'apps') { try { navigator.share({ title: o.title, text: o.desc, url: o.url }); } catch (er) { } d.parentNode.removeChild(d); }
+    });
+  }
+
   window.nxShareSite = function () {
-    doShare({
+    shareSheet({
       tag: 'site',
       title: '나츠리스튜디오 — 청량리 11개 컨셉 포토존 · 24시간 프라이빗 스튜디오',
       desc: '3인 2시간 대관 80,000원 · 후리소데 1벌 포함 160,000원 · 화보 21종 105,000원부터',
@@ -211,7 +256,7 @@
       if (pr) price = (pr.textContent || '').replace(/\s+/g, ' ').trim();
     }
     if (!name) { window.nxShareSite(); return; }
-    doShare({
+    shareSheet({
       tag: 'package',
       title: '나츠리스튜디오 · ' + name,
       desc: (price ? price + ' · ' : '') + '청량리 11개 컨셉 포토존 단독 · 24시간 연중무휴',
