@@ -151,10 +151,12 @@
   function track(name, p) { try { if (typeof window.gtag === 'function') window.gtag('event', name, p || {}); } catch (e) { } }
 
   function doShare(o) {
-    var kakao = window.Kakao;
+    var kakao = window.Kakao || window.kakao;
+    if (kakao && kakao.init) {
+      try { if (!kakao.isInitialized()) kakao.init(KAKAO_KEY); } catch (e) { }
+    }
     if (kakao && kakao.Share) {
       try {
-        if (!kakao.isInitialized()) kakao.init(KAKAO_KEY);
         kakao.Share.sendDefault({
           objectType: 'feed',
           content: {
