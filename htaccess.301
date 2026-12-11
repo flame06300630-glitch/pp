@@ -1,0 +1,21 @@
+# 나츠리스튜디오 301 리다이렉트 (Apache .htaccess) — 2026-11-30
+# /스케쥴 은 KBoard 실시간 스케쥴이라 리다이렉트하지 않는다.
+Redirect 301 /나츠리 /
+Redirect 301 /공간소개 /
+Redirect 301 /촬영패키지 /
+Redirect 301 /대여 /
+Redirect 301 /배경지-대여 /
+Redirect 301 /예약안내 /
+Redirect 301 /위치-및-주차 /
+Redirect 301 /자주-묻는-질문 /
+Redirect 301 /일본-전통의상-체험 /
+Redirect 301 /헤어메이크업-신청 /
+Redirect 301 /보랏빛-화려한-한복 /
+Redirect 301 /보랏빛-단아한-한복 /
+Redirect 301 /보랏빛-화보 /
+Redirect 301 /매화-화보 /
+Redirect 301 /봄날-화보 /
+Redirect 301 /후리소데-벚꽃-화보 /
+Redirect 301 /왕홍-홍월천하 /
+Redirect 301 /월하신녀-백화검무 /
+Redirect 301 /global https://info.natsuristudio.kr/

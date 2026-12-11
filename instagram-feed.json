@@ -1,0 +1,14 @@
+{
+  "_readme": "나츠리스튜디오 홈 인스타그램 최신 피드 6칸 자동 연동용 파일입니다. items 배열을 비워두면 홈페이지 기본 6컷이 그대로 보입니다. 실제 인스타그램이 연결되면 items 에 최신 6개를 아래 형식으로 채우면 새로고침 시 자동 교체됩니다. (Behold 등 외부 피드 서비스를 쓰는 경우에는 index.html 의 #igFeedGrid data-ig-behold 속성에 그 URL 을 넣으면 이 파일 대신 그쪽을 읽습니다.)",
+  "_format": {
+    "items": [
+      {
+        "image": "https://.../photo1.jpg",
+        "link": "https://www.instagram.com/p/XXXXXXX/",
+        "alt": "게시물 설명 (선택)"
+      }
+    ]
+  },
+  "updated_at": "2026-11-30",
+  "items": []
+}

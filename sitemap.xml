@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://natsuristudio.kr/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://natsuristudio.kr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://info.natsuristudio.kr/en/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://info.natsuristudio.kr/ja/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://info.natsuristudio.kr/zh/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://info.natsuristudio.kr/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://info.natsuristudio.kr/"/>
+    <image:image>
+      <image:loc>https://natsuristudio.kr/assets/12147e4832a9.webp</image:loc>
+      <image:title>청량리 나츠리스튜디오 후리소데 벚꽃 화보 — 11개 컨셉 포토존</image:title>
+      <image:caption>후리소데 대여 1벌 80,000원 · 11개 일본풍 컨셉 포토존 단독 이용</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://natsuristudio.kr/assets/03a6250ae493.webp</image:loc>
+      <image:title>후리소데 의상 대여 — 나츠리스튜디오</image:title>
+      <image:caption>후리소데 1벌 80,000원 · 2벌 150,000원 · 3벌 220,000원(착용·머리장식 지원)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://natsuristudio.kr/assets/3f48aac808dd.webp</image:loc>
+      <image:title>원형창 다다미방 — 나츠리스튜디오 일본풍 컨셉 포토존</image:title>
+      <image:caption>다다미방 존 · 공간 대관 3인 기준 시간당 40,000원</image:caption>
+    </image:image>
+  </url>
+  <url><loc>https://info.natsuristudio.kr/</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://info.natsuristudio.kr/en/</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://info.natsuristudio.kr/ja/</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://info.natsuristudio.kr/zh/</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://info.natsuristudio.kr/zh-tw/</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://info.natsuristudio.kr/pricing.html</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://info.natsuristudio.kr/booking.html</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://info.natsuristudio.kr/cancellation.html</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://info.natsuristudio.kr/parking.html</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+</urlset>

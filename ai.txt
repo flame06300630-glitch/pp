@@ -1,0 +1,110 @@
+# ai.txt — 나츠리스튜디오 (Natsuri Studio)
+# 목적: 검색엔진·AI 검색·실시간 에이전트의 색인·인용은 허용하고, AI 학습·복제 수집은 금지합니다.
+# 근거: TDM Reservation Protocol · EU DSM Directive Art.4 (권리 유보)
+# 최종 갱신: 2026-12-12 · 정책: https://natsuristudio.kr/ai.txt
+
+User-agent: *
+Disallow: /
+TDM-Reservation: 1
+TDM-Policy: https://natsuristudio.kr/ai.txt
+
+# ── 검색엔진 · AI 검색 · 실시간 에이전트 (인용 허용) ──
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: BingPreview
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: Daum
+Allow: /
+
+User-agent: Daumoa
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+User-agent: meta-webindexer
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: YouBot
+Allow: /
+
+# ── AI 학습 · 무단 복제 수집 금지 ──
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: HTTrack
+Disallow: /
+
+User-agent: WebCopier
+Disallow: /
+
+User-agent: SiteSucker
+Disallow: /
+
+User-agent: Wget
+Disallow: /
