@@ -5,34 +5,105 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나츠리스튜디오 — 페이지 이동</title>
 <meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#8C6D46">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:22px 16px 40px;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#FAF7F2;color:#201E1C;line-height:1.6}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-size:19px;margin:0 0 6px;letter-spacing:-.2px}
+p{font-size:13px;color:#5E584F;margin:0 0 14px}
+.box{border:1px solid #D8CFBF;background:#fff;padding:14px;margin-bottom:12px}
+.k{font-size:10px;letter-spacing:1.4px;color:#7A5C36;font-weight:700;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+a.l{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 11px;border:1px solid #D8CFBF;background:#fff;color:#201E1C;text-decoration:none;font-size:12.5px;font-weight:600}
+a.l:hover{border-color:#8C6D46;color:#735735}
+a.l b{color:#7A5C36;font-weight:700}
+small{display:block;font-size:11.5px;color:#5E584F;margin-top:8px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
 <script>
 /* 크리에이터링크 시절 주소 → V33 뷰 매핑 (GitHub Pages 404 폴백) */
-(function(){
+(function () {
   var MAP = {
-    '': 'home', 'home': 'home', '인트로페이지': 'home', '나츠리': 'home',
-    '스케쥴': 'sched', '예약안내': 'book', '예약하기': 'book',
-    '위치-및-주차': 'loc', '위치및주차': 'loc', '위치': 'loc',
-    '촬영패키지': 'list', '촬영패키지/전체': 'list', '화보패키지': 'list',
-    '대여': 'rent', '의상': 'rent', '의상대여': 'rent', '귀멸의칼날': 'rent',
-    '기모노스냅': 'rent', '배경지-대여': 'rent', '인형소품대여': 'rent', '지붕대여': 'rent',
-    '촬영대행': 'agency', '작가': 'agency',
-    '헤어메이크업': 'makeup', '헤어-메이크업': 'makeup', '헤메': 'makeup',
-    'FAQ': 'faq', 'faq': 'faq', '촬영이야기': 'story', '포트폴리오': 'story',
-    '공간안내': 'space', '공간소개': 'space', '일본-전통의상-체험': 'rent',
-    '한복화보촬영': 'list'
+    '': 'home', 'home': 'home', '인트로페이지': 'home', '나츠리': 'home', '메인': 'home',
+    '스케쥴': 'sched', 'schedule': 'sched',
+    '예약안내': 'book', '예약하기': 'book', '예약': 'book', 'book': 'book',
+    '위치-및-주차': 'loc', '위치및주차': 'loc', '위치': 'loc', '위치&주차': 'loc', '주차': 'loc', '오시는길': 'loc',
+    '촬영패키지': 'list', '촬영패키지/전체': 'list', '화보패키지': 'list', '패키지': 'list', '화보': 'list',
+    '대여': 'rent', '의상': 'rent', '의상대여': 'rent', '기모노': 'rent', '유카타': 'rent', '후리소데': 'rent',
+    '기모노스냅': 'rent', '배경지-대여': 'rent', '인형소품대여': 'rent', '지붕대여': 'rent', '소품': 'rent',
+    '귀멸의칼날': 'rent', '귀멸': 'rent', '코스프레': 'rent',
+    '일본-전통의상-체험': 'rent', '한복화보촬영': 'list', '한복': 'list', '왕홍': 'list',
+    '촬영대행': 'agency', '작가': 'agency', '촬영작가': 'agency',
+    '헤어메이크업': 'makeup', '헤어-메이크업': 'makeup', '헤어메이크업-신청': 'makeup', '헤메': 'makeup',
+    'FAQ': 'faq', 'faq': 'faq', '자주묻는질문': 'faq',
+    '촬영이야기': 'story', '포트폴리오': 'story', '스토리': 'story', '촬영후기': 'story',
+    '공간안내': 'space', '공간소개': 'space', '공간': 'space', '컨셉존': 'space', '포토존': 'space',
+    '공지사항': 'home', 'notice': 'home', 'contact': 'home', '문의': 'home'
   };
+  var IDMAP = {
+    '5985417': ['rent', 'cloth'], '4122363': ['rent', 'cloth'], '4110405': ['rent', 'cloth'],
+    '4754674': ['rent', 'cloth'], '5986517': ['rent', 'cloth'], '4960352': ['rent', 'cloth'],
+    '5895998': ['rent', 'kimetsu'], '5895123': ['rent', 'kimetsu'], '5895181': ['rent', 'kimetsu'],
+    '5895600': ['rent', 'kimetsu']
+  };
+  function done(hash, tab) {
+    if (tab === 'cloth' || tab === 'kimetsu') {
+      try { sessionStorage.setItem('nx_rent_tab', tab); } catch (e) { }
+    }
+    location.replace(base + '#' + hash);
+  }
+  var base = '/';
+  try {
+    if (/\.github\.io$/i.test(location.hostname)) {
+      var parts = location.pathname.split('/').filter(Boolean);
+      base = parts.length ? '/' + parts[0] + '/' : '/';
+    }
+  } catch (e) { base = './'; }
   try {
     var seg = decodeURIComponent(location.pathname).split('/').filter(Boolean);
-    /* /pp/<경로> 이면 마지막 조각을 키로 쓴다 */
     var key = seg.length ? seg[seg.length - 1] : '';
-    var view = MAP[key] || 'home';
-    var base = location.pathname.replace(/[^/]*$/, '');
-    location.replace(base + '#' + view);
-  } catch (e) { location.replace('./'); }
+    var prev = seg.length > 1 ? seg[seg.length - 2] : '';
+    /* /대여/view/5985417 · /귀멸의칼날/view/5895998 → 대여 탭 */
+    if (/^\d{6,9}$/.test(key)) {
+      var hit = IDMAP[key];
+      if (hit) { done(hit[0], hit[1]); return; }
+      if (/대여|view/.test(prev) || /대여/.test(seg.join('/'))) { done('rent', 'cloth'); return; }
+      done('rent', ''); return;
+    }
+    var view = MAP[key] || MAP[key.toLowerCase()] || MAP[prev];
+    if (!view) {
+      for (var i = seg.length - 1; i >= 0; i--) {
+        if (MAP[seg[i]]) { view = MAP[seg[i]]; break; }
+      }
+    }
+    if (view === 'rent' && /귀멸/.test(seg.join('/'))) done('rent', 'kimetsu');
+    else done(view || 'home', '');
+  } catch (e) { location.replace(base || './'); }
 })();
 </script>
 </head>
-<body style="font-family:sans-serif;padding:24px">
-<p>나츠리스튜디오로 이동 중입니다. <a href="./">여기를 눌러 주세요</a>.</p>
+<body>
+<div class="wrap">
+  <h1>잠시만요 — 나츠리스튜디오로 이동하고 있습니다</h1>
+  <p>예전 주소로 들어오셨네요. 자동으로 옮겨 드리고 있어요. 잠시 반응이 없으면 아래에서 원하는 메뉴를 눌러 주세요.</p>
+
+  <div class="box">
+    <div class="k">바로 가기</div>
+    <div class="grid">
+      <a class="l" href="./#home">홈 <b>→</b></a>
+      <a class="l" href="./#space">공간안내 · 11개 컨셉존 <b>→</b></a>
+      <a class="l" href="./#list">화보 패키지 21종 <b>→</b></a>
+      <a class="l" href="./#rent">의상 대여 <b>→</b></a>
+      <a class="l" href="./#makeup">헤어 &amp; 메이크업 <b>→</b></a>
+      <a class="l" href="./#sched">실시간 스케쥴 <b>→</b></a>
+      <a class="l" href="./#book">예약 · 환불 규정 <b>→</b></a>
+      <a class="l" href="./#loc">위치 &amp; 주차 <b>→</b></a>
+      <a class="l" href="./#faq">자주 묻는 질문 <b>→</b></a>
+      <a class="l" href="./#story">포트폴리오 <b>→</b></a>
+    </div>
+    <small>전화 <a href="tel:01046374036">010-4637-4036</a> · 카카오톡 채널 <a href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer">@나츠리스튜디오</a></small>
+  </div>
+</div>
 </body>
 </html>

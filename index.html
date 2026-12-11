@@ -2273,6 +2273,46 @@ min-width:14px;font-variant-numeric:tabular-nums;}
 <!-- 네이버 애널리틱스 (크리에이터링크 정본 13be88fe09371e0) -->
 <script type="text/javascript" src="//wcs.naver.net/wcslog.js"></script>
 <script type="text/javascript">if(!wcs_add) var wcs_add={};wcs_add["wa"]="13be88fe09371e0";if(window.wcs){wcs_do();}</script>
+
+<style id="nx-css-20261212">
+/* ── 카카오 공유 · 지도 · 바로가기 (직각 0px · V33 톤) ── */
+.nx-share-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border:1px solid var(--line);background:var(--surface);color:var(--bronze-text);font-size:11px;font-weight:700;letter-spacing:.02em;border-radius:0;cursor:pointer;white-space:nowrap}
+.nx-share-btn:hover{border-color:var(--bronze);color:var(--bronze-deep)}
+.nx-share-btn svg{display:block}
+.nx-map-card{margin-bottom:12px}
+.nx-map{position:relative;width:100%;height:320px;background:var(--paper-deep);border:1px solid var(--line);overflow:hidden}
+.nx-map>div{width:100%;height:100%}
+.nx-map-note{font-size:11px;color:var(--muted);margin:7px 0 0;line-height:1.6}
+.nx-map-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.nx-map-bar a,.nx-map-bar button{display:inline-flex;align-items:center;gap:4px;padding:7px 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:11.5px;font-weight:600;text-decoration:none;border-radius:0;cursor:pointer;white-space:nowrap}
+.nx-map-bar a:hover,.nx-map-bar button:hover{border-color:var(--bronze);color:var(--bronze-deep)}
+.nx-map-bar .k{background:var(--pine);border-color:var(--pine);color:#fff}
+.nx-map-bar .k:hover{color:#fff;border-color:var(--bronze-deep)}
+.nx-quick{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:8px 0 12px;border-bottom:1px solid var(--line);margin-bottom:13px}
+.nx-quick-k{font-size:9px;letter-spacing:1.6px;color:var(--muted);font-weight:700;margin-right:2px}
+.nx-quick a,.nx-quick button{padding:5px 9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:11px;font-weight:600;text-decoration:none;border-radius:0;cursor:pointer;white-space:nowrap}
+.nx-quick a:hover,.nx-quick button:hover{border-color:var(--bronze);color:var(--bronze-deep);background:#fff}
+.nx-quick .k{background:var(--paper-deep);border-color:var(--bronze);color:var(--bronze-deep)}
+.nx-map-lot{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.nx-map-lot a{padding:4px 8px;border:1px solid var(--line);background:var(--surface);color:var(--bronze-text);font-size:10.5px;font-weight:700;text-decoration:none}
+.nx-map-lot a:hover{border-color:var(--bronze)}
+.nx-ig-follow{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:5px 10px;border:1px solid var(--bronze);color:var(--bronze-deep);font-size:10.5px;font-weight:700;text-decoration:none;background:var(--surface)}
+.nx-ig-follow:hover{background:var(--bronze);color:#fff}
+.nx-share-pd{flex:0 0 auto !important;padding:9px 10px !important;font-size:11px !important}
+.nx-toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,14px);background:var(--pine);color:#fff;font-size:12.5px;line-height:1.5;padding:11px 15px;max-width:min(92vw,420px);text-align:center;z-index:4000;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;border-radius:0}
+.nx-toast.on{opacity:1;transform:translate(-50%,0)}
+.nq-links .nq-link.nav{border:1px dashed var(--seal);color:var(--seal)}
+.nq-navrow{display:flex;flex-wrap:wrap;gap:4px;padding:7px 10px 8px;border-top:1px solid var(--line)}
+.nq-navrow .nx-nk{font-size:10.5px;padding:5px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer;border-radius:0}
+.nq-navrow .nx-nk:hover{border-color:var(--bronze);color:var(--bronze-deep)}
+@media(max-width:640px){
+ .nx-map{height:250px}
+ .nx-quick{gap:4px;padding:7px 0 10px}
+ .nx-quick a,.nx-quick button{font-size:10.5px;padding:5px 7px}
+ .nx-map-bar a,.nx-map-bar button{font-size:11px;padding:6px 8px}
+}
+</style>
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.6.0/kakao.min.js" crossorigin="anonymous" async></script>
 </head>
 <body>
 <div class="canvas">
@@ -2285,6 +2325,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
         <span class="logo-ko">나츠리 스튜디오</span>
       </div>
       <div class="nav-actions">
+        <button class="nx-share-btn" type="button" onclick="nxShareSite()" aria-label="이 사이트 카카오톡으로 공유하기" data-track="share_click" data-label="header"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.6 1.7 4.9 4.2 6.2l-1 3.5 4-2.4c.6.1 1.3.2 2 .2 5.1 0 9.2-3.2 9.2-7.5S17.1 3 12 3z" fill="currentColor"/></svg><span>공유</span></button>
         <a class="v33-lang" href="https://info.natsuristudio.kr" target="_blank" rel="noopener noreferrer" data-track="global_hub" data-label="header">🌐 EN · 日本語 · 中文 <span aria-hidden="true">↗</span></a>
         <button data-cms="common-t005" data-cms-link="common-k001" class="pine-pill" onclick="go('book')" data-track="schedule_click" data-label="header">예약하기 →</button>
       </div>
@@ -2552,7 +2593,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
         <h2 data-cms="home-t075" class="sec-serif">데이트도, 실내 놀거리도<br>한 층에서 끝나는 하루</h2>
         <p data-cms="home-t076" class="v33-sub">기념일 · 브라이덜샤워 · 생일 · 우정화보 · 송년회. 이유는 달라도 하루의 장면은 같습니다. 공간만 빌려 삼각대로 셀프 촬영을 해도 되고, 작가와 함께 화보를 남겨도 됩니다.</p>
       </div>
-      <details class="v33-fold plain"><summary>공간 대여가 필요한 이유 · 하루 코스 <b>더보기 ▾</b></summary><div class="v33-fold-body"><div class="reasons"><div class="reason"><span data-cms="home-t077" class="rn">01</span><div><b data-cms="home-t078">비 오는 날에도 그대로</b><p data-cms="home-t079">100% 실내 스튜디오입니다. 창밖 날씨와 상관없이 11개 컨셉 포토존을 모두 돌 수 있고, 벚꽃존에는 자연광이 들어옵니다.</p></div></div><div class="reason"><span data-cms="home-t080" class="rn">02</span><div><b data-cms="home-t081">이동 없이 열세 장면</b><p data-cms="home-t082">우산벽에서 달과 피안화, 등불거리, 다다미방, 매화방까지 같은 층에서 이어집니다. 차를 타고 이동할 시간이 없습니다.</p></div></div><div class="reason"><span data-cms="home-t083" class="rn">03</span><div><b data-cms="home-t084">준비는 한 층에서 끝</b><p data-cms="home-t085">의상은 스튜디오 안에서 갈아입고, 헤어·메이크업은 같은 층 메이크업룸에서 마칩니다. 촬영이 끝나면 그대로 청량리의 저녁입니다.</p></div></div><div class="reason"><span data-cms="home-t086" class="rn">04</span><div><b data-cms="home-t087">그 시간은 우리만</b><p data-cms="home-t088">예약한 시간 동안 11개 컨셉 포토존 전체를 단독으로 씁니다. 다른 팀과 마주치지 않습니다. 24시간 연중무휴.</p></div></div></div></div></details>
+      <details class="v33-fold plain"><summary>공간 대여가 필요한 이유 · 하루 코스 <b>더보기 ▾</b></summary><div class="v33-fold-body"><div class="reasons"><div class="reason"><span data-cms="home-t077" class="rn">01</span><div><b data-cms="home-t078">비 오는 날에도 그대로</b><p data-cms="home-t079">100% 실내 스튜디오입니다. 창밖 날씨와 상관없이 11개 컨셉 포토존을 모두 돌 수 있고, 벚꽃존에는 자연광이 들어옵니다.</p></div></div><div class="reason"><span data-cms="home-t080" class="rn">02</span><div><b data-cms="home-t081">이동 없이 열한 장면</b><p data-cms="home-t082">우산벽에서 달과 피안화, 등불거리, 다다미방, 매화방까지 같은 층에서 이어집니다. 차를 타고 이동할 시간이 없습니다.</p></div></div><div class="reason"><span data-cms="home-t083" class="rn">03</span><div><b data-cms="home-t084">준비는 한 층에서 끝</b><p data-cms="home-t085">의상은 스튜디오 안에서 갈아입고, 헤어·메이크업은 같은 층 메이크업룸에서 마칩니다. 촬영이 끝나면 그대로 청량리의 저녁입니다.</p></div></div><div class="reason"><span data-cms="home-t086" class="rn">04</span><div><b data-cms="home-t087">그 시간은 우리만</b><p data-cms="home-t088">예약한 시간 동안 11개 컨셉 포토존 전체를 단독으로 씁니다. 다른 팀과 마주치지 않습니다. 24시간 연중무휴.</p></div></div></div></div></details>
 
       <div data-cms="home-t089" class="free-pill" style="margin-top:26px;">공간 단독 대관 <strong>3인 기준 시간당 40,000원</strong> (최소 2시간) · 인원 추가 1인 시간당 5,000원 · 최대 20인 · 21시 이후 시작은 최소 3시간</div>
 
@@ -2671,12 +2712,12 @@ min-width:14px;font-variant-numeric:tabular-nums;}
           <h2 data-cms="home-t099" class="sec-serif" style="margin-bottom:0;">하이라이트 네 칸</h2>
         </div>
       </div>
-      <div class="hl4"><button data-cms-link="home-k012" class="hl-cell" type="button" onclick="go('space')"><span class="hl-ring"><img draggable="false" src="./assets/2ea14f86408c.webp" alt="나츠리스튜디오 12개 공간" loading="lazy"></span><b data-cms="home-t101"><span class="num">11</span> ZONES</b><small data-cms="home-t102">공간</small></button><button data-cms-link="home-k013" class="hl-cell" type="button" onclick="goFilter('ko')"><span class="hl-ring"><img draggable="false" src="./assets/2edebdaf7305.webp" alt="나츠리스튜디오 한복 화보" loading="lazy"></span><b data-cms="home-t103">HANBOK</b><small data-cms="home-t104">한복</small></button><button data-cms-link="home-k014" class="hl-cell" type="button" onclick="goFilter('ja')"><span class="hl-ring"><img draggable="false" src="./assets/12147e4832a9.webp" alt="나츠리스튜디오 후리소데 화보" loading="lazy"></span><b data-cms="home-t105">FURISODE</b><small data-cms="home-t106">후리소데</small></button><button data-cms-link="home-k015" class="hl-cell" type="button" onclick="goFilter('zh')"><span class="hl-ring"><img draggable="false" src="./assets/9a16c019edaf.webp" alt="나츠리스튜디오 왕홍 화보" loading="lazy"></span><b data-cms="home-t107">WANGHONG</b><small data-cms="home-t108">왕홍</small></button></div>
+      <div class="hl4"><button data-cms-link="home-k012" class="hl-cell" type="button" onclick="go('space')"><span class="hl-ring"><img draggable="false" src="./assets/2ea14f86408c.webp" alt="나츠리스튜디오 11개 공간" loading="lazy"></span><b data-cms="home-t101"><span class="num">11</span> ZONES</b><small data-cms="home-t102">공간</small></button><button data-cms-link="home-k013" class="hl-cell" type="button" onclick="goFilter('ko')"><span class="hl-ring"><img draggable="false" src="./assets/2edebdaf7305.webp" alt="나츠리스튜디오 한복 화보" loading="lazy"></span><b data-cms="home-t103">HANBOK</b><small data-cms="home-t104">한복</small></button><button data-cms-link="home-k014" class="hl-cell" type="button" onclick="goFilter('ja')"><span class="hl-ring"><img draggable="false" src="./assets/12147e4832a9.webp" alt="나츠리스튜디오 후리소데 화보" loading="lazy"></span><b data-cms="home-t105">FURISODE</b><small data-cms="home-t106">후리소데</small></button><button data-cms-link="home-k015" class="hl-cell" type="button" onclick="goFilter('zh')"><span class="hl-ring"><img draggable="false" src="./assets/9a16c019edaf.webp" alt="나츠리스튜디오 왕홍 화보" loading="lazy"></span><b data-cms="home-t107">WANGHONG</b><small data-cms="home-t108">왕홍</small></button></div>
     </div>
     <div class="v33-sec ig-sec">
       <div class="v33-head" style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;">
         <h2 data-cms="home-t109" class="sec-serif" style="font-size:clamp(18px,2.2vw,22px);margin-bottom:0;">INSTAGRAM · @natsuristudio</h2>
-        <a data-cms="home-t110" data-cms-href="home-l002" class="v33-link" href="https://www.instagram.com/natsuristudio/" target="_blank" rel="noopener noreferrer" data-track="instagram_click" data-label="home-ig-more" style="text-decoration:none;white-space:nowrap;">인스타그램에서 더 보기 →</a>
+        <a data-cms="home-t110" data-cms-href="home-l002" class="v33-link" href="https://www.instagram.com/natsuristudio/" target="_blank" rel="noopener noreferrer" data-track="instagram_click" data-label="home-ig-more" style="text-decoration:none;white-space:nowrap;">인스타그램에서 더 보기 →</a><a class="nx-ig-follow" href="https://www.instagram.com/natsuristudio/" target="_blank" rel="noopener noreferrer me" data-track="instagram_click" data-label="follow">@natsuristudio 팔로우</a>
       </div>
       <div data-gal="home-g006" class="ig-grid" id="igFeedGrid" data-ig-feed="./instagram-feed.json" data-ig-behold=""><a data-cta="instagram" class="ig-cell" href="https://www.instagram.com/natsuristudio/reel/DVyc_61j3lf/" target="_blank" rel="noopener noreferrer" data-track="instagram_click" data-label="home-ig-1"><img draggable="false" src="./assets/ig-feed-01.webp" alt="나츠리스튜디오 인스타그램 — 다다미방·정원·등불거리 공간 소개" loading="lazy"></a><a data-cta="instagram" class="ig-cell" href="https://www.instagram.com/natsuristudio/reel/DfJ3axszF8l/" target="_blank" rel="noopener noreferrer" data-track="instagram_click" data-label="home-ig-2"><img draggable="false" src="./assets/ig-feed-02.webp" alt="나츠리스튜디오 인스타그램 — 왕홍 구미호 화보" loading="lazy"></a><a data-cta="instagram" class="ig-cell" href="https://www.instagram.com/natsuristudio/p/DezBypJk8oo/" target="_blank" rel="noopener noreferrer" data-track="instagram_click" data-label="home-ig-3"><img draggable="false" src="./assets/ig-feed-03.webp" alt="나츠리스튜디오 인스타그램 — 도화유수 왕홍 화보" loading="lazy"></a><a data-cta="instagram" class="ig-cell" href="https://www.instagram.com/natsuristudio/reel/Dey6NRbz4gi/" target="_blank" rel="noopener noreferrer" data-track="instagram_click" data-label="home-ig-4"><img draggable="false" src="./assets/ig-feed-04.webp" alt="나츠리스튜디오 인스타그램 — 자하선경 왕홍 화보" loading="lazy"></a><a data-cta="instagram" class="ig-cell" href="https://www.instagram.com/schatten_photo/p/Dese-CuE5BK/" target="_blank" rel="noopener noreferrer" data-track="instagram_click" data-label="home-ig-5"><img draggable="false" src="./assets/ig-feed-05.webp" alt="나츠리스튜디오 인스타그램 — 스캇텐 작가 촬영 화보" loading="lazy"></a><a data-cta="instagram" class="ig-cell" href="https://www.instagram.com/narnnstudio/p/DeHQiBuExwh/" target="_blank" rel="noopener noreferrer" data-track="instagram_click" data-label="home-ig-6"><img draggable="false" src="./assets/ig-feed-06.webp" alt="나츠리스튜디오 인스타그램 — 왕홍 화보 (나른스튜디오 공동 게시물)" loading="lazy"></a></div>
     </div>
@@ -3086,7 +3127,22 @@ min-width:14px;font-variant-numeric:tabular-nums;}
       </div>
     </section>
     <section id="v-book" class="view sec-pad book-view">
-      <div class="bk-hero">
+      <div class="nx-quick" aria-label="바로가기">
+        <span class="nx-quick-k">QUICK LINK</span>
+        <button type="button" onclick="go('space')" data-track="quick_link" data-label="space">공간안내 · 11개 컨셉존</button>
+        <button type="button" onclick="goFilter('all')" data-track="quick_link" data-label="list">화보 21종</button>
+        <button type="button" onclick="rentGo('cloth')" data-track="quick_link" data-label="rent-cloth">후리소데·유카타 대여</button>
+        <button type="button" onclick="rentGo('kimetsu')" data-track="quick_link" data-label="kimetsu">귀멸의 칼날 의상</button>
+        <button type="button" onclick="goFilter('ko')" data-track="quick_link" data-label="hanbok">한복 화보</button>
+        <button type="button" onclick="goFilter('zh')" data-track="quick_link" data-label="wanghong">왕홍 화보</button>
+        <button type="button" onclick="go('makeup')" data-track="quick_link" data-label="makeup">헤어 &amp; 메이크업</button>
+        <button type="button" onclick="go('loc')" data-track="quick_link" data-label="loc">위치 &amp; 주차</button>
+        <button type="button" onclick="go('sched')" data-track="quick_link" data-label="sched">실시간 스케쥴</button>
+        <button type="button" onclick="go('book')" data-track="quick_link" data-label="book">예약 · 환불</button>
+        <a class="k" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="quick">카카오톡 채널</a>
+        <a href="tel:01046374036" data-track="call_click" data-label="quick">010-4637-4036</a>
+      </div>
+            <div class="bk-hero">
         <button class="bk-step1" type="button" onclick="go('sched')"><span>STEP 1</span><b>실시간 빈 시간(스케쥴) 먼저 확인하기</b><em>→</em></button>
         <div class="bk-channels">
           <a data-cta="kakao_channel" class="bk-ch" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer"><span>STEP 2 · ① 가장 먼저</span><b>카카오톡 채널 @natsuristudio</b><small>1:1 신청 · 패키지·촬영·단체 문의</small><em>1:1 신청 →</em></a>
@@ -3185,7 +3241,22 @@ min-width:14px;font-variant-numeric:tabular-nums;}
       </div>
     </section>
     <section id="v-sched" class="view sec-pad">
-      <div class="terra-card" style="padding:8px;">
+      <div class="nx-quick" aria-label="바로가기">
+        <span class="nx-quick-k">QUICK LINK</span>
+        <button type="button" onclick="go('space')" data-track="quick_link" data-label="space">공간안내 · 11개 컨셉존</button>
+        <button type="button" onclick="goFilter('all')" data-track="quick_link" data-label="list">화보 21종</button>
+        <button type="button" onclick="rentGo('cloth')" data-track="quick_link" data-label="rent-cloth">후리소데·유카타 대여</button>
+        <button type="button" onclick="rentGo('kimetsu')" data-track="quick_link" data-label="kimetsu">귀멸의 칼날 의상</button>
+        <button type="button" onclick="goFilter('ko')" data-track="quick_link" data-label="hanbok">한복 화보</button>
+        <button type="button" onclick="goFilter('zh')" data-track="quick_link" data-label="wanghong">왕홍 화보</button>
+        <button type="button" onclick="go('makeup')" data-track="quick_link" data-label="makeup">헤어 &amp; 메이크업</button>
+        <button type="button" onclick="go('loc')" data-track="quick_link" data-label="loc">위치 &amp; 주차</button>
+        <button type="button" onclick="go('sched')" data-track="quick_link" data-label="sched">실시간 스케쥴</button>
+        <button type="button" onclick="go('book')" data-track="quick_link" data-label="book">예약 · 환불</button>
+        <a class="k" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="quick">카카오톡 채널</a>
+        <a href="tel:01046374036" data-track="call_click" data-label="quick">010-4637-4036</a>
+      </div>
+            <div class="terra-card" style="padding:8px;">
         <iframe src="https://natsuri-schedule.vercel.app/public" title="나츠리스튜디오 실시간 예약 스케쥴" style="width:100%;height:640px;border:none;background:#FFFFFF;" loading="lazy"></iframe>
         
       </div>
@@ -3196,7 +3267,22 @@ min-width:14px;font-variant-numeric:tabular-nums;}
       <div class="aeo-bar"><div data-cms="sched-t003" class="aeo-k">QUICK ANSWER</div><div data-cms="sched-t004" class="aeo-q"><span>Q</span>빈 시간은 어디서 확인하나요?</div><div class="aeo-a"><span data-cms="sched-t005">A</span><p data-cms="sched-t006">아래 실시간 스케쥴에서 24시간 전 시간대를 바로 확인하고, 결제가 끝난 순서로 예약이 확정됩니다.</p></div><div class="aeo-nums"><span data-cms="sched-t007"><b>24</b>시간 연중무휴</span><span data-cms="sched-t008"><b>0</b>시~24시 전 시간대</span><span data-cms="sched-t009"><b>3</b>시간(21시 이후 최소)</span></div></div>
     </section>
     <section id="v-loc" class="view sec-pad">
-      <div data-cms="loc-t001" class="eyebrow">LOCATION · GOOGLE MAPS · PARKING</div>
+      <div class="nx-quick" aria-label="바로가기">
+        <span class="nx-quick-k">QUICK LINK</span>
+        <button type="button" onclick="go('space')" data-track="quick_link" data-label="space">공간안내 · 11개 컨셉존</button>
+        <button type="button" onclick="goFilter('all')" data-track="quick_link" data-label="list">화보 21종</button>
+        <button type="button" onclick="rentGo('cloth')" data-track="quick_link" data-label="rent-cloth">후리소데·유카타 대여</button>
+        <button type="button" onclick="rentGo('kimetsu')" data-track="quick_link" data-label="kimetsu">귀멸의 칼날 의상</button>
+        <button type="button" onclick="goFilter('ko')" data-track="quick_link" data-label="hanbok">한복 화보</button>
+        <button type="button" onclick="goFilter('zh')" data-track="quick_link" data-label="wanghong">왕홍 화보</button>
+        <button type="button" onclick="go('makeup')" data-track="quick_link" data-label="makeup">헤어 &amp; 메이크업</button>
+        <button type="button" onclick="go('loc')" data-track="quick_link" data-label="loc">위치 &amp; 주차</button>
+        <button type="button" onclick="go('sched')" data-track="quick_link" data-label="sched">실시간 스케쥴</button>
+        <button type="button" onclick="go('book')" data-track="quick_link" data-label="book">예약 · 환불</button>
+        <a class="k" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="quick">카카오톡 채널</a>
+        <a href="tel:01046374036" data-track="call_click" data-label="quick">010-4637-4036</a>
+      </div>
+            <div data-cms="loc-t001" class="eyebrow">LOCATION · GOOGLE MAPS · PARKING</div>
       <h2 data-cms="loc-t002" class="sec-serif" style="margin-bottom:10px;">위치 &amp; 주차 안내</h2>
       <div class="aeo-bar"><div data-cms="loc-t003" class="aeo-k">QUICK ANSWER</div><div data-cms="loc-t004" class="aeo-q"><span>Q</span>청량리역에서 얼마나 걸리나요?</div><div class="aeo-a"><span data-cms="loc-t005">A</span><p data-cms="loc-t006">1호선 청량리역에서 도보 11~14분, 약령시로 123 한국약국 건물 3층입니다.</p></div><div class="aeo-nums"><span data-cms="loc-t007"><b>11~14</b>분 도보</span><span data-cms="loc-t008"><b>2</b>번 출구</span><span data-cms="loc-t009"><b>24</b>시간 연중무휴</span><span data-cms="loc-t010"><b>2</b>곳 주차 반액</span></div></div>
       <div class="trust-grid" style="margin-bottom:12px;">
@@ -3209,16 +3295,29 @@ min-width:14px;font-variant-numeric:tabular-nums;}
           <div class="sum-line "><span data-cms="loc-t018" class="sum-k">전화</span><span class="sum-v allow-copy"><a data-cms="loc-t019" data-cms-href="loc-l001" href="tel:01046374036" data-track="call_click" data-label="loc">010-4637-4036</a></span></div>
           <div class="sum-line "><span data-cms="loc-t020" class="sum-k">지도</span><span class="sum-v"><a data-cms="loc-t021" data-cms-href="loc-l002" href="https://maps.google.com/?cid=11067978071284033952" target="_blank" rel="noopener noreferrer">구글 지도</a> · <a data-cms="loc-t022" data-cms-href="loc-l003" href="https://map.naver.com/p/search/나츠리스튜디오" target="_blank" rel="noopener noreferrer">네이버 지도</a> · <a data-cms="loc-t023" data-cms-href="loc-l004" href="https://place.map.kakao.com/1328262182" target="_blank" rel="noopener noreferrer">카카오맵 장소</a> · <a data-cms="loc-t024" data-cms-href="loc-l005" href="https://map.kakao.com/link/map/Natsuri%20Studio,37.5832579,127.0436471" target="_blank" rel="noopener noreferrer">카카오맵 길찾기</a></span></div>
         </div>
+        <div class="terra-card nx-map-card">
+          <div class="box-title">📍 스튜디오 위치 — 서울 동대문구 약령시로 123 한국약국 건물 3층</div>
+          <div class="nx-map" id="nxMap" role="application" aria-label="나츠리스튜디오 위치 지도"></div>
+          <p class="nx-map-note" id="nxMapNote">지도를 움직이거나 확대해 주변을 확인할 수 있습니다 · 청량리역 1호선 도보 11~14분</p>
+          <div class="nx-map-bar">
+            <a class="k" href="https://map.naver.com/p/search/나츠리스튜디오" target="_blank" rel="noopener noreferrer" data-track="map_click" data-label="naver">네이버 지도</a>
+            <a href="https://place.map.kakao.com/1328262182" target="_blank" rel="noopener noreferrer" data-track="map_click" data-label="kakao">카카오맵 장소</a>
+            <a href="https://map.kakao.com/link/to/나츠리스튜디오,37.5832579,127.0436471" target="_blank" rel="noopener noreferrer" data-track="map_click" data-label="kakao-nav">길찾기(카카오내비)</a>
+            <a href="https://maps.google.com/?cid=11067978071284033952" target="_blank" rel="noopener noreferrer" data-track="map_click" data-label="google">구글 지도</a>
+            <button type="button" onclick="nxCopyAddr()" data-track="addr_copy" data-label="loc">주소 복사</button>
+          </div>
+        </div>
         <div class="terra-card" style="margin-bottom:0;">
           <div data-cms="loc-t025" class="box-title">🅿️ 주차 안내 — 전용 주차장 없음 · 인근 유료주차장 2곳 반액 지원</div>
           <iframe src="https://maps.google.com/maps?q=37.5827952,127.0446701&z=18&hl=ko&output=embed" title="성일 민영주차장 위치" style="width:100%;height:230px;border:none;" loading="lazy"></iframe>
           <div class="sum-line "><span data-cms="loc-t026" class="sum-k">주차</span><span data-cms="loc-t027" class="sum-v"><b>전용 주차장 없음</b> — 건물 내 주차는 불가합니다</span></div>
-          <div class="sum-line "><span data-cms="loc-t028" class="sum-k">① 모두의주차장</span><span data-cms="loc-t029" class="sum-v">모두의주차장 앱에서 건물 우측 도로면 1대 (스튜디오에서 30m)</span></div>
+          <div class="sum-line "><span data-cms="loc-t028" class="sum-k">① 모두의주차장</span><span data-cms="loc-t029" class="sum-v">모두의주차장 앱에서 건물 우측 도로면 1대 (스튜디오에서 30m)<span class="nx-map-lot"><a href="https://map.naver.com/p/search/모두의주차장" target="_blank" rel="noopener noreferrer" data-track="parking_click" data-label="modu-naver">네이버지도</a><a href="https://map.kakao.com/link/search/모두의주차장" target="_blank" rel="noopener noreferrer" data-track="parking_click" data-label="modu-kakao">카카오맵</a><a href="https://www.google.com/maps/search/모두의주차장+청량리" target="_blank" rel="noopener noreferrer" data-track="parking_click" data-label="modu-google">구글지도</a></span></span></div>
           <figure class="park-fig">
             <button class="shot park-shot" type="button" data-g="loc" aria-label="모두의주차장 앱 예약 시 실제 주차 위치 — 건물 우측 도로면 30m 크게 보기"><img draggable="false" src="./assets/739bd8c54b90.webp" alt="모두의주차장 앱 예약 시 실제 주차 위치 — 건물 우측 도로면 30m" loading="lazy" decoding="async"></button>
             <figcaption data-cms="loc-t030">모두의주차장 앱 예약 시 실제 주차 위치 — 건물 우측 도로면 30m</figcaption>
           </figure>
-          <div class="sum-line "><span data-cms="loc-t031" class="sum-k">② 성일 민영주차장</span><span data-cms="loc-t032" class="sum-v">서울시 동대문구 청량리동 317 (홍릉로 28) · 스튜디오에서 160m(도보 2분) · 시간당 4,000원</span></div>
+          <div class="sum-line "><span data-cms="loc-t031" class="sum-k">② 성일 민영주차장</span><span data-cms="loc-t032" class="sum-v">서울시 동대문구 청량리동 317 (홍릉로 28) · 스튜디오에서 160m(도보 2분) · 시간당 4,000원<span class="nx-map-lot"><a href="https://map.naver.com/p/search/성일주차장" target="_blank" rel="noopener noreferrer" data-track="parking_click" data-label="seongil-naver">네이버지도</a><a href="https://map.kakao.com/link/search/성일주차장" target="_blank" rel="noopener noreferrer" data-track="parking_click" data-label="seongil-kakao">카카오맵</a><a href="https://www.google.com/maps/search/성일주차장+청량리" target="_blank" rel="noopener noreferrer" data-track="parking_click" data-label="seongil-google">구글지도</a></span></span></div>
+          <div class="sum-line "><span class="sum-k">공영주차장</span><span class="sum-v">청량리동 일대 공영·민영 주차장을 지도에서 바로 검색<span class="nx-map-lot"><a href="https://map.naver.com/p/search/청량리동 공영주차장" target="_blank" rel="noopener noreferrer" data-track="parking_click" data-label="public-naver">네이버지도 검색</a><a href="https://map.kakao.com/link/search/청량리동 공영주차장" target="_blank" rel="noopener noreferrer" data-track="parking_click" data-label="public-kakao">카카오맵 검색</a></span></span></div>
           <div class="sum-line "><span data-cms="loc-t033" class="sum-k">지원 조건</span><span data-cms="loc-t034" class="sum-v">이용 후 영수증 사진을 카카오톡 채널로 전송 · 예약건당 1대 · 최종 결제 금액의 반액</span></div>
         </div>
       </div>
@@ -3237,7 +3336,22 @@ min-width:14px;font-variant-numeric:tabular-nums;}
       </div>
     </section>
     <section id="v-list" class="view sec-pad">
-      <div data-cms="list-t001" class="eyebrow">ALL 21 PACKAGES · HANBOK 2 · JAPAN 14 · WANGHONG 4 · SPECIAL 1</div>
+      <div class="nx-quick" aria-label="바로가기">
+        <span class="nx-quick-k">QUICK LINK</span>
+        <button type="button" onclick="go('space')" data-track="quick_link" data-label="space">공간안내 · 11개 컨셉존</button>
+        <button type="button" onclick="goFilter('all')" data-track="quick_link" data-label="list">화보 21종</button>
+        <button type="button" onclick="rentGo('cloth')" data-track="quick_link" data-label="rent-cloth">후리소데·유카타 대여</button>
+        <button type="button" onclick="rentGo('kimetsu')" data-track="quick_link" data-label="kimetsu">귀멸의 칼날 의상</button>
+        <button type="button" onclick="goFilter('ko')" data-track="quick_link" data-label="hanbok">한복 화보</button>
+        <button type="button" onclick="goFilter('zh')" data-track="quick_link" data-label="wanghong">왕홍 화보</button>
+        <button type="button" onclick="go('makeup')" data-track="quick_link" data-label="makeup">헤어 &amp; 메이크업</button>
+        <button type="button" onclick="go('loc')" data-track="quick_link" data-label="loc">위치 &amp; 주차</button>
+        <button type="button" onclick="go('sched')" data-track="quick_link" data-label="sched">실시간 스케쥴</button>
+        <button type="button" onclick="go('book')" data-track="quick_link" data-label="book">예약 · 환불</button>
+        <a class="k" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="quick">카카오톡 채널</a>
+        <a href="tel:01046374036" data-track="call_click" data-label="quick">010-4637-4036</a>
+      </div>
+            <div data-cms="list-t001" class="eyebrow">ALL 21 PACKAGES · HANBOK 2 · JAPAN 14 · WANGHONG 4 · SPECIAL 1</div>
       <h2 data-cms="list-t002" class="sec-serif" style="margin-bottom:8px;">한·중·일 + 스페셜 화보 패키지 21종</h2>
       <div class="v33-band">
         <div class="v33-band-k">PRICE BAND · 가격대 한눈에</div>
@@ -3447,7 +3561,22 @@ min-width:14px;font-variant-numeric:tabular-nums;}
     </div>
     </section>
     <section id="v-detail" class="view sec-pad">
-      <button data-cms="detail-t001" data-cms-link="detail-k001" class="back-btn" type="button" onclick="go('list')">← 화보 패키지 21종으로</button>
+      <div class="nx-quick" aria-label="바로가기">
+        <span class="nx-quick-k">QUICK LINK</span>
+        <button type="button" onclick="go('space')" data-track="quick_link" data-label="space">공간안내 · 11개 컨셉존</button>
+        <button type="button" onclick="goFilter('all')" data-track="quick_link" data-label="list">화보 21종</button>
+        <button type="button" onclick="rentGo('cloth')" data-track="quick_link" data-label="rent-cloth">후리소데·유카타 대여</button>
+        <button type="button" onclick="rentGo('kimetsu')" data-track="quick_link" data-label="kimetsu">귀멸의 칼날 의상</button>
+        <button type="button" onclick="goFilter('ko')" data-track="quick_link" data-label="hanbok">한복 화보</button>
+        <button type="button" onclick="goFilter('zh')" data-track="quick_link" data-label="wanghong">왕홍 화보</button>
+        <button type="button" onclick="go('makeup')" data-track="quick_link" data-label="makeup">헤어 &amp; 메이크업</button>
+        <button type="button" onclick="go('loc')" data-track="quick_link" data-label="loc">위치 &amp; 주차</button>
+        <button type="button" onclick="go('sched')" data-track="quick_link" data-label="sched">실시간 스케쥴</button>
+        <button type="button" onclick="go('book')" data-track="quick_link" data-label="book">예약 · 환불</button>
+        <a class="k" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="quick">카카오톡 채널</a>
+        <a href="tel:01046374036" data-track="call_click" data-label="quick">010-4637-4036</a>
+      </div>
+            <button data-cms="detail-t001" data-cms-link="detail-k001" class="back-btn" type="button" onclick="go('list')">← 화보 패키지 21종으로</button>
       
     <article class="pdetail" id="pd-ko-hanbok-gorgeous" hidden>
       <div class="pd-top">
@@ -3483,7 +3612,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t025" data-cms-link="detail-k002" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t026" data-cms-link="detail-k003" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -3543,7 +3672,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t078" data-cms-link="detail-k006" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t079" data-cms-link="detail-k007" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -3594,7 +3723,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t132" data-cms-link="detail-k010" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t133" data-cms-link="detail-k011" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -3645,7 +3774,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t183" data-cms-link="detail-k015" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t184" data-cms-link="detail-k016" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -3696,7 +3825,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t234" data-cms-link="detail-k019" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t235" data-cms-link="detail-k020" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -3747,7 +3876,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t286" data-cms-link="detail-k024" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t287" data-cms-link="detail-k025" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -3798,7 +3927,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t335" data-cms-link="detail-k029" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t336" data-cms-link="detail-k030" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -3849,7 +3978,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">의상·스튜디오 렌탈·촬영·보정 5장</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">헤어·메이크업 세트(별도 160,000원) · RAW 전체 · 전체 색보정 큰파일</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-km09" class="so-btn-k" type="button" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-km10" class="so-btn-w" type="button" onclick="go('book')">예약 안내</button>
           </div>
@@ -3901,7 +4030,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t385" data-cms-link="detail-k033" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t386" data-cms-link="detail-k034" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -3952,7 +4081,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t431" data-cms-link="detail-k037" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t432" data-cms-link="detail-k038" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4003,7 +4132,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t469" data-cms-link="detail-k039" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t470" data-cms-link="detail-k040" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4054,7 +4183,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t512" data-cms-link="detail-k042" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t513" data-cms-link="detail-k043" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4105,7 +4234,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t557" data-cms-link="detail-k045" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t558" data-cms-link="detail-k046" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4156,7 +4285,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">촬영 · 의상 · 기본보정 7장 + 정밀보정 3장(총 10장)</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t599" data-cms-link="detail-k047" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t600" data-cms-link="detail-k048" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4207,7 +4336,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">촬영 · 기모노 1벌 대여 · 머리장식·게다 무료 대여 · 촬영본 전체 색보정 + 정밀보정</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t646" data-cms-link="detail-k049" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t647" data-cms-link="detail-k050" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4258,7 +4387,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">촬영 · 기모노 대여 · 세부보정 4장 + 색감보정 30장(1벌 기준)</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t688" data-cms-link="detail-k051" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t689" data-cms-link="detail-k052" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4309,7 +4438,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t728" data-cms-link="detail-k053" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t729" data-cms-link="detail-k054" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4360,7 +4489,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t769" data-cms-link="detail-k056" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t770" data-cms-link="detail-k057" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4411,7 +4540,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t814" data-cms-link="detail-k059" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t815" data-cms-link="detail-k060" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4463,7 +4592,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">대관·촬영·의상·보정·헤어·메이크업</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">원본 RAW · 상업 촬영 별도</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-t857" data-cms-link="detail-k062" class="so-btn-k" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-t858" data-cms-link="detail-k063" class="so-btn-w" onclick="go('book')">예약 안내</button>
           </div>
@@ -4515,7 +4644,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
             <div class="sum-line"><span class="sum-k">포함 ⭕</span><span class="sum-v">촬영·색보정 40장·CG보정 4장·2회 재수정</span></div>
             <div class="sum-line"><span class="sum-k">미포함 ❌</span><span class="sum-v">헤어·메이크업(헤메X) · 스튜디오 렌탈 · 원본 RAW</span></div>
           </div>
-          <div class="pd-cta"><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
+          <div class="pd-cta"><button class="so-btn-w nx-share-pd" type="button" onclick="nxShareCurrent()" data-track="share_click" data-label="detail">공유</button><a data-cta="kakao_channel" class="so-btn-w pd-kakao" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="detail-kakao">카카오톡 상담</a>
             <button data-cms="detail-ps09" class="so-btn-k" type="button" onclick="go('sched')">실시간 스케쥴 확인</button>
             <button data-cms="detail-ps10" class="so-btn-w" type="button" onclick="go('book')">예약 안내</button>
           </div>
@@ -4543,7 +4672,22 @@ min-width:14px;font-variant-numeric:tabular-nums;}
     </article>
     </section>
     <section id="v-rent" class="view sec-pad">
-      <div data-cms="rent-t001" class="eyebrow">COSTUME &amp; PROP RENTAL · 4 MENUS · 10 CATEGORIES</div>
+      <div class="nx-quick" aria-label="바로가기">
+        <span class="nx-quick-k">QUICK LINK</span>
+        <button type="button" onclick="go('space')" data-track="quick_link" data-label="space">공간안내 · 11개 컨셉존</button>
+        <button type="button" onclick="goFilter('all')" data-track="quick_link" data-label="list">화보 21종</button>
+        <button type="button" onclick="rentGo('cloth')" data-track="quick_link" data-label="rent-cloth">후리소데·유카타 대여</button>
+        <button type="button" onclick="rentGo('kimetsu')" data-track="quick_link" data-label="kimetsu">귀멸의 칼날 의상</button>
+        <button type="button" onclick="goFilter('ko')" data-track="quick_link" data-label="hanbok">한복 화보</button>
+        <button type="button" onclick="goFilter('zh')" data-track="quick_link" data-label="wanghong">왕홍 화보</button>
+        <button type="button" onclick="go('makeup')" data-track="quick_link" data-label="makeup">헤어 &amp; 메이크업</button>
+        <button type="button" onclick="go('loc')" data-track="quick_link" data-label="loc">위치 &amp; 주차</button>
+        <button type="button" onclick="go('sched')" data-track="quick_link" data-label="sched">실시간 스케쥴</button>
+        <button type="button" onclick="go('book')" data-track="quick_link" data-label="book">예약 · 환불</button>
+        <a class="k" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="quick">카카오톡 채널</a>
+        <a href="tel:01046374036" data-track="call_click" data-label="quick">010-4637-4036</a>
+      </div>
+            <div data-cms="rent-t001" class="eyebrow">COSTUME &amp; PROP RENTAL · 4 MENUS · 10 CATEGORIES</div>
       <h2 data-cms="rent-t002" class="sec-serif" style="margin-bottom:8px;">의상 · 소품 · 배경지 · 지붕 대여</h2>
       <p class="v33-sub rent-lead">일본풍 스튜디오 나츠리스튜디오에서는 <b>후리소데 1벌 80,000원</b>·<b>퓨전 기모노 30,000원</b>·<b>유카타 10,000원</b>·<b>게다(무료)</b>를 빌려 11개 컨셉 포토존에서 촬영할 수 있습니다. <b>귀멸의 칼날 코스프레 의상은 35인</b>(카마도 탄지로·아가츠마 젠이츠·토미오카 기유·코쵸우 시노부·코쵸우 카나에·츠유리 카나오·나키메·카마도 네즈코·여장 탄지로·여장 젠이츠 등)을 보유하고, 풀세트 35,000원·가발 제외 25,000원에 칼·게다는 무료입니다. 의상만 대여하고 촬영은 셀프로 하셔도 됩니다(대관 3인 기준 시간당 40,000원 별도).</p>
       <div class="v33-offer">
@@ -4883,7 +5027,22 @@ min-width:14px;font-variant-numeric:tabular-nums;}
       </div>
     </section>
     <section id="v-agency" class="view sec-pad">
-      <div data-cms="agency-t001" class="eyebrow">PHOTOGRAPHER AGENCY · 3 TEAMS</div>
+      <div class="nx-quick" aria-label="바로가기">
+        <span class="nx-quick-k">QUICK LINK</span>
+        <button type="button" onclick="go('space')" data-track="quick_link" data-label="space">공간안내 · 11개 컨셉존</button>
+        <button type="button" onclick="goFilter('all')" data-track="quick_link" data-label="list">화보 21종</button>
+        <button type="button" onclick="rentGo('cloth')" data-track="quick_link" data-label="rent-cloth">후리소데·유카타 대여</button>
+        <button type="button" onclick="rentGo('kimetsu')" data-track="quick_link" data-label="kimetsu">귀멸의 칼날 의상</button>
+        <button type="button" onclick="goFilter('ko')" data-track="quick_link" data-label="hanbok">한복 화보</button>
+        <button type="button" onclick="goFilter('zh')" data-track="quick_link" data-label="wanghong">왕홍 화보</button>
+        <button type="button" onclick="go('makeup')" data-track="quick_link" data-label="makeup">헤어 &amp; 메이크업</button>
+        <button type="button" onclick="go('loc')" data-track="quick_link" data-label="loc">위치 &amp; 주차</button>
+        <button type="button" onclick="go('sched')" data-track="quick_link" data-label="sched">실시간 스케쥴</button>
+        <button type="button" onclick="go('book')" data-track="quick_link" data-label="book">예약 · 환불</button>
+        <a class="k" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="quick">카카오톡 채널</a>
+        <a href="tel:01046374036" data-track="call_click" data-label="quick">010-4637-4036</a>
+      </div>
+            <div data-cms="agency-t001" class="eyebrow">PHOTOGRAPHER AGENCY · 3 TEAMS</div>
       <h2 data-cms="agency-t002" class="sec-serif" style="margin-bottom:8px;">사진촬영대행 · 김와와 · NIV · SCHATTEN</h2>
       <div class="aeo-bar"><div data-cms="agency-t003" class="aeo-k">QUICK ANSWER</div><div data-cms="agency-t004" class="aeo-q"><span>Q</span>작가 촬영만 따로 예약할 수 있나요?</div><div class="aeo-a"><span data-cms="agency-t005">A</span><p data-cms="agency-t006">네. 김와와·NIV·SCHATTEN 3팀과 1인 2시간 13만 원부터 별도 예약하며 스튜디오 대관료(3인 기준 시간당 4만 원)는 따로입니다.</p></div><div class="aeo-nums"><span data-cms="agency-t007"><b>3</b>작가 팀</span><span data-cms="agency-t008"><b>130,000</b>원부터</span><span data-cms="agency-t009"><b>11</b>존 배경</span><span data-cms="agency-t010">작가별 사진</span></div></div>
       <div data-cms="agency-t011" class="free-pill" style="margin-bottom:12px;">작가 촬영은 스튜디오 대관과 별도입니다 · 11개 컨셉 포토존을 그대로 배경으로 씁니다 · 촬영비는 사진사 계좌로, 대관료는 스튜디오로 결제합니다</div>
@@ -4925,7 +5084,22 @@ min-width:14px;font-variant-numeric:tabular-nums;}
       </div></div></details>
     </section>
     <section id="v-makeup" class="view sec-pad">
-      <div data-cms="makeup-t001" class="eyebrow">HAIR &amp; MAKEUP · HANSOL PARK</div>
+      <div class="nx-quick" aria-label="바로가기">
+        <span class="nx-quick-k">QUICK LINK</span>
+        <button type="button" onclick="go('space')" data-track="quick_link" data-label="space">공간안내 · 11개 컨셉존</button>
+        <button type="button" onclick="goFilter('all')" data-track="quick_link" data-label="list">화보 21종</button>
+        <button type="button" onclick="rentGo('cloth')" data-track="quick_link" data-label="rent-cloth">후리소데·유카타 대여</button>
+        <button type="button" onclick="rentGo('kimetsu')" data-track="quick_link" data-label="kimetsu">귀멸의 칼날 의상</button>
+        <button type="button" onclick="goFilter('ko')" data-track="quick_link" data-label="hanbok">한복 화보</button>
+        <button type="button" onclick="goFilter('zh')" data-track="quick_link" data-label="wanghong">왕홍 화보</button>
+        <button type="button" onclick="go('makeup')" data-track="quick_link" data-label="makeup">헤어 &amp; 메이크업</button>
+        <button type="button" onclick="go('loc')" data-track="quick_link" data-label="loc">위치 &amp; 주차</button>
+        <button type="button" onclick="go('sched')" data-track="quick_link" data-label="sched">실시간 스케쥴</button>
+        <button type="button" onclick="go('book')" data-track="quick_link" data-label="book">예약 · 환불</button>
+        <a class="k" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="quick">카카오톡 채널</a>
+        <a href="tel:01046374036" data-track="call_click" data-label="quick">010-4637-4036</a>
+      </div>
+            <div data-cms="makeup-t001" class="eyebrow">HAIR &amp; MAKEUP · HANSOL PARK</div>
       <h2 data-cms="makeup-t002" class="sec-serif" style="margin-bottom:10px;">전통 헤어 &amp; 메이크업</h2>
       <div class="aeo-bar"><div data-cms="makeup-t003" class="aeo-k">QUICK ANSWER</div><div data-cms="makeup-t004" class="aeo-q"><span>Q</span>헤어·메이크업은 당일 신청되나요?</div><div class="aeo-a"><span data-cms="makeup-t005">A</span><p data-cms="makeup-t006">패키지 전용 사전 예약제로, 헤어+메이크업 세트는 1인 150,000원이며 5인 이상 단체는 1인당 120,000원입니다. 당일 현장 추가는 불가합니다.</p></div><div class="aeo-nums"><span data-cms="makeup-t007"><b>150,000</b>원 헤어+메이크업 세트(1인)</span><span data-cms="makeup-t010"><b>120,000</b>원 5인 이상 단체</span><span data-cms="makeup-t011b">세트 전용 · 사전 예약제</span></div></div>
       <div data-cms="makeup-t011" class="free-pill" style="margin-bottom:12px;">헤어·메이크업은 <b>헤어+메이크업 세트 상품으로만</b> 이용 가능합니다 (헤어/메이크업 개별 단독 신청 불가) · 사전 예약제 · 당일 현장 추가 불가 · 대관과 동일한 환불 규정 적용</div>
@@ -4957,7 +5131,22 @@ min-width:14px;font-variant-numeric:tabular-nums;}
       </div>
     </section>
     <section id="v-faq" class="view sec-pad">
-      <div data-cms="faq-t001" class="eyebrow">FREQUENTLY ASKED QUESTIONS · 28</div>
+      <div class="nx-quick" aria-label="바로가기">
+        <span class="nx-quick-k">QUICK LINK</span>
+        <button type="button" onclick="go('space')" data-track="quick_link" data-label="space">공간안내 · 11개 컨셉존</button>
+        <button type="button" onclick="goFilter('all')" data-track="quick_link" data-label="list">화보 21종</button>
+        <button type="button" onclick="rentGo('cloth')" data-track="quick_link" data-label="rent-cloth">후리소데·유카타 대여</button>
+        <button type="button" onclick="rentGo('kimetsu')" data-track="quick_link" data-label="kimetsu">귀멸의 칼날 의상</button>
+        <button type="button" onclick="goFilter('ko')" data-track="quick_link" data-label="hanbok">한복 화보</button>
+        <button type="button" onclick="goFilter('zh')" data-track="quick_link" data-label="wanghong">왕홍 화보</button>
+        <button type="button" onclick="go('makeup')" data-track="quick_link" data-label="makeup">헤어 &amp; 메이크업</button>
+        <button type="button" onclick="go('loc')" data-track="quick_link" data-label="loc">위치 &amp; 주차</button>
+        <button type="button" onclick="go('sched')" data-track="quick_link" data-label="sched">실시간 스케쥴</button>
+        <button type="button" onclick="go('book')" data-track="quick_link" data-label="book">예약 · 환불</button>
+        <a class="k" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="quick">카카오톡 채널</a>
+        <a href="tel:01046374036" data-track="call_click" data-label="quick">010-4637-4036</a>
+      </div>
+            <div data-cms="faq-t001" class="eyebrow">FREQUENTLY ASKED QUESTIONS · 28</div>
       <h2 data-cms="faq-t002" class="sec-serif" style="margin-bottom:10px;">자주 묻는 질문 28문항</h2>
       <div class="aeo-bar"><div data-cms="faq-t003" class="aeo-k">QUICK ANSWER</div><div data-cms="faq-t004" class="aeo-q"><span>Q</span>예약 전에 꼭 확인할 것은?</div><div class="aeo-a"><span data-cms="faq-t005">A</span><p data-cms="faq-t006">100% 사전 결제, 11개 컨셉 포토존 전체 이용, 정시 입·퇴실, 반려동물 1인 1마리 네 가지를 먼저 보세요.</p></div><div class="aeo-nums"><span data-cms="faq-t007"><b>28</b>문항</span><span data-cms="faq-t008"><b>11</b>존 전체</span><span data-cms="faq-t009"><b>1</b>인 1마리 반려동물</span><span data-cms="faq-t010"><b>100</b>% 선결제</span></div></div>
       <div data-cms="faq-t011" class="free-pill" style="margin-bottom:12px;">더 궁금한 점은 인스타그램 @natsuristudio DM 또는 010-4637-4036로 문의해 주세요.</div>
@@ -4998,7 +5187,22 @@ min-width:14px;font-variant-numeric:tabular-nums;}
       </div>
     </section>
     <section id="v-story" class="view sec-pad">
-      <div data-cms="story-t001" class="eyebrow">PORTFOLIO · 5 STORIES + ARCHIVE</div>
+      <div class="nx-quick" aria-label="바로가기">
+        <span class="nx-quick-k">QUICK LINK</span>
+        <button type="button" onclick="go('space')" data-track="quick_link" data-label="space">공간안내 · 11개 컨셉존</button>
+        <button type="button" onclick="goFilter('all')" data-track="quick_link" data-label="list">화보 21종</button>
+        <button type="button" onclick="rentGo('cloth')" data-track="quick_link" data-label="rent-cloth">후리소데·유카타 대여</button>
+        <button type="button" onclick="rentGo('kimetsu')" data-track="quick_link" data-label="kimetsu">귀멸의 칼날 의상</button>
+        <button type="button" onclick="goFilter('ko')" data-track="quick_link" data-label="hanbok">한복 화보</button>
+        <button type="button" onclick="goFilter('zh')" data-track="quick_link" data-label="wanghong">왕홍 화보</button>
+        <button type="button" onclick="go('makeup')" data-track="quick_link" data-label="makeup">헤어 &amp; 메이크업</button>
+        <button type="button" onclick="go('loc')" data-track="quick_link" data-label="loc">위치 &amp; 주차</button>
+        <button type="button" onclick="go('sched')" data-track="quick_link" data-label="sched">실시간 스케쥴</button>
+        <button type="button" onclick="go('book')" data-track="quick_link" data-label="book">예약 · 환불</button>
+        <a class="k" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="quick">카카오톡 채널</a>
+        <a href="tel:01046374036" data-track="call_click" data-label="quick">010-4637-4036</a>
+      </div>
+            <div data-cms="story-t001" class="eyebrow">PORTFOLIO · 5 STORIES + ARCHIVE</div>
       <h2 data-cms="story-t002" class="sec-serif" style="margin-bottom:8px;">포트폴리오 · 촬영이야기</h2>
       <div class="aeo-bar"><div data-cms="story-t003" class="aeo-k">QUICK ANSWER</div><div data-cms="story-t004" class="aeo-q"><span>Q</span>촬영이야기에는 어떤 작품이 있나요?</div><div class="aeo-a"><span data-cms="story-t005">A</span><p data-cms="story-t006">지금까지 촬영했던 작가님들의 작품들을 볼 수 있습니다.</p></div><div class="aeo-nums"><span data-cms="story-t007"><b>5</b>편 촬영이야기</span><span data-cms="story-t008"><b>6</b>편 아카이브</span><span data-cms="story-t009"> 기모노 스냅</span><span data-cms="story-t010"></span></div></div>
       <div class="story-sec" data-story="story">
@@ -5081,7 +5285,7 @@ min-width:14px;font-variant-numeric:tabular-nums;}
         <div>
           <b data-cms="common-t045">CONNECT</b>
           <a data-cms="common-t046" data-cms-href="common-l001" href="https://natsuri-schedule.vercel.app/public" target="_blank" rel="noopener noreferrer" data-track="schedule_click" data-label="footer">실시간 스케쥴</a>
-          <a data-cms="common-t047" data-cms-href="common-l002" href="https://www.instagram.com/natsuristudio/" target="_blank" rel="noopener noreferrer" data-track="instagram_click" data-label="footer">Instagram @natsuristudio</a><a data-cta="kakao_channel" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="footer">💬 카카오톡 채널 _hgBxhG</a>
+          <a data-cms="common-t047" data-cms-href="common-l002" href="https://www.instagram.com/natsuristudio/" target="_blank" rel="noopener noreferrer" data-track="instagram_click" data-label="footer">Instagram @natsuristudio</a><button type="button" class="nx-share-btn" onclick="nxShareSite()" data-track="share_click" data-label="footer">이 페이지 공유</button><a data-cta="kakao_channel" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="footer">💬 카카오톡 채널 _hgBxhG</a>
         </div>
       </div>
       <div class="foot-bottom">© 2026 NATSURI STUDIO. All rights reserved. · <span data-cms="common-t051" class="foot-ban">무단 복제·AI 학습 수집 금지</span> · <button data-cms="common-t052" data-cms-link="common-k032" onclick="go('faq')">FAQ</button> · <button data-cms="common-t053" data-cms-link="common-k033" onclick="go('book')">이용약관 · 환불규정</button> · <a data-cms="common-t054" data-cms-href="common-l005" class="allow-copy" href="tel:01046374036" data-track="call_click" data-label="footer">010-4637-4036</a></div>
@@ -5887,7 +6091,7 @@ sync();
 nxCalc();
 })();
 </script>
-
+<script src="./cms.js" defer></script>
 
 <script>
 (function () {
@@ -6293,8 +6497,9 @@ body.edit-on [contenteditable="true"]:focus{outline:2px solid #8C6D46;background
 
   // ── 헤메 ────────────────────────────────────────────────
   function hairAns(){
-    return "헤어+메이크업 세트는 <b>1인 150,000원</b>이고, <b>5인 이상 단체만 1인당 120,000원</b>입니다. "+
-      "헤어·메이크업은 <b>세트로만</b> 신청할 수 있고 단품 신청은 받지 않습니다(사전 예약제·당일 추가 불가). 패키지 샘플 외의 특수 헤어는 추가금이 발생할 수 있으니 사전 문의 해 주세요.";
+    return "<b>① 헤메 단품</b>(공간대여·의상대여 시) — 1인 <b>150,000원</b> · 5인 이상 단체만 1인당 <b>120,000원</b><br>"+
+      "<b>② 화보 패키지 내 헤메 추가</b> — 패키지·가발 난이도에 따라 <b>150,000~195,000원</b>으로 다릅니다(각 패키지 상세의 계산기 금액이 정본)<br>"+
+      "특수 가발·화려한 장식은 추가금이 발생할 수 있어 사전 문의해 주세요. 헤어·메이크업은 <b>세트로만</b> 신청할 수 있고(단품 신청 불가) 사전 예약제라 당일 추가는 어렵습니다.";
   }
 
   // ── 패키지 ──────────────────────────────────────────────
@@ -6417,9 +6622,10 @@ body.edit-on [contenteditable="true"]:focus{outline:2px solid #8C6D46;background
   ];
 
   function esc(s){return String(s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];});}
-  function links(extra){
+  function links(extra,html,pkgId){
     var h="<div class='nq-links'>";
     if(extra) h+=extra;
+    if(window.nxNavChips){ h+=(window.nxNavChips(html||'',pkgId)||""); }
     h+="<button type='button' class='nq-link' onclick=\"go('sched')\">실시간 스케쥴</button>";
     h+="<button type='button' class='nq-link' onclick=\"go('book')\">예약하기</button>";
     h+="<a class='nq-link k' href='"+KAKAO+"' target='_blank' rel='noopener noreferrer'>더 궁금한 점 카톡 문의 →</a></div>";
@@ -6449,19 +6655,23 @@ body.edit-on [contenteditable="true"]:focus{outline:2px solid #8C6D46;background
         if(t.indexOf(KB[i].k[j].toLowerCase())>=0) return {html:KB[i].a()};
       }
     }
+    var fq=(window.nxFAQFind?window.nxFAQFind(q):null);
+    if(fq){
+      return {html:"<b>"+esc(fq.q)+"</b><br>"+fq.a+"<br><span class='nq-sub'>사이트 FAQ "+fq.n+"번 문항의 답변입니다 — 아래 버튼으로 바로 이동할 수 있습니다.</span>", faqAll:true};
+    }
     return null;
   }
-  function push(q,html,extra,top){
+  function push(q,html,extra,top,pkgId){
     var log=document.getElementById('nqLog');
     if(q) log.insertAdjacentHTML('beforeend',"<div class='nq-q'>"+esc(q)+"</div>");
-    log.insertAdjacentHTML('beforeend',"<div class='nq-a'>"+html+links(extra)+"</div>");
+    log.insertAdjacentHTML('beforeend',"<div class='nq-a'>"+html+links(extra,html,pkgId)+"</div>");
     var b=document.querySelector('.nq-body'); b.scrollTop=top?0:b.scrollHeight;
   }
   window.nqAsk=function(f){
     var v=document.getElementById('nqInput').value.trim();
     if(!v) return false;
     var r=answer(v);
-    if(r) push(v,r.html, r.pkgId?("<button type='button' class='nq-link k2' onclick=\"window.nqPkgGo('"+r.pkgId+"')\">상세페이지 보기 →</button>"):"", r.top);
+    if(r){ var ex=r.faqAll?"<button type='button' class='nq-link k2' onclick=\"window.nqClose();go('faq')\">FAQ 전체 보기 →</button>":""; push(v,r.html, ex, r.top, r.pkgId); }
     else push(v,"<b>정확한 답을 찾지 못했습니다.</b><br>거짓 안내를 드리지 않기 위해 바로 연결해 드립니다. 아래 <b>카카오톡으로 바로 문의하기</b>를 눌러 주세요.<br><span class='nq-sub'>평균 1시간 내 답변 · 010-4637-4036</span>");
     document.getElementById('nqInput').value='';
     return false;
@@ -6478,7 +6688,12 @@ body.edit-on [contenteditable="true"]:focus{outline:2px solid #8C6D46;background
   var CHIPS=["패키지 비용 (21종)","대관비·인원 계산","후리소데·유카타 총액","헤메 비용","1인·2인 패키지 비교","주차·입실","귀멸의 칼날 의상","환불 규정","24시간·예약"];
   var cw=document.getElementById('nqChips');
   CHIPS.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='nq-chip';b.textContent=c;b.onclick=function(){nqChip(c);};cw.appendChild(b);});
+  var NAVROW=[["공간안내 · 11개 컨셉존","go('space')"],["화보 패키지 21종","goFilter('all')"],["후리소데·유카타 대여","rentGo('cloth')"],["귀멸의 칼날 의상","rentGo('kimetsu')"],["헤어 & 메이크업","go('makeup')"],["위치 & 주차","go('loc')"],["실시간 스케쥴","go('sched')"],["예약 · 환불 규정","go('book')"],["카카오톡 채널","window.open('https://pf.kakao.com/_hgBxhG','_blank')"],["010-4637-4036","location.href='tel:01046374036'"]];
+  var nr=document.createElement('div'); nr.className='nq-navrow';
+  NAVROW.forEach(function(n){var b=document.createElement('button');b.type='button';b.className='nx-nk';b.textContent=n[0]+' →';b.onclick=function(){window.nxGo(n[1]);};nr.appendChild(b);});
+  if(cw.parentNode) cw.parentNode.insertBefore(nr, cw.nextSibling);
 })();
 </script>
 
+<script src="./nx-2026.js" defer></script>
 </html>
