@@ -198,6 +198,14 @@
     if (initKakao() || n <= 0) return;
     setTimeout(function () { pollKakao(n - 1); }, 700);
   })(8);
+  window.addEventListener('load', initKakao);
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, function once() {
+      initKakao();
+      document.removeEventListener(ev, once);
+    }, { once: true, passive: true });
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) initKakao(); });
 
   function sheet(html) {
     var old = document.getElementById('nxShareSheet');
