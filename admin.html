@@ -181,7 +181,7 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
   var S = {
     tab: 'home', q: '', sec: 'all', onlyChanged: false, page: 0,
     c: null, base: null, dirty: false, gal: null,
-    token: '', repo: {}, price: {}, csv: null, log: []
+    token: '', repo: {}, price: {}, priceEdit: false, showCta: false, csv: null, log: []
   };
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -870,11 +870,13 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
         '<span class="tiny">' + (S.page + 1) + ' / ' + Math.ceil(rows.length / PER) + '</span>' +
         '<button class="btn" data-act="cpage" data-p="1" ' + ((S.page + 1) * PER >= rows.length ? 'disabled' : '') + '>다음 →</button></div>' : '') +
       '<div class="card" style="margin-top:12px"><h3>버튼·링크 주소 (고급)</h3><p>버튼이 어디로 가는지 바꿉니다. <b>비워 두면 원래 동작</b>(예: 스케쥴 열기) 그대로입니다. 주소를 넣으면 그 주소로 이동합니다.</p>' +
+      '<label class="row tiny" style="gap:4px;margin-bottom:6px"><input type="checkbox" id="showCta" ' + (S.showCta ? 'checked' : '') + '> 버튼 동작까지 모두 보기(기본은 주소 링크만)</label>' +
       '<table><thead><tr><th>버튼</th><th>현재</th><th>새 주소</th></tr></thead><tbody>' +
       linkRows() + '</tbody></table></div>';
   }
   function linkRows() {
     var keys = Object.keys(MD.links).filter(function (k) {
+      if (!S.showCta && MD.links[k].kind === 'cta') return false;
       if (S.q) { var q = S.q.toLowerCase(); return (MD.links[k].label || '').toLowerCase().indexOf(q) >= 0 || k.toLowerCase().indexOf(q) >= 0; }
       return true;
     }).slice(0, 80);
@@ -922,8 +924,9 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
     var conv = D.zones.filter(function (z) { return z.no === '편의·준비 공간'; });
     var pk = D.packages;
     return '' +
-      '<div class="lead"><b>11개 컨셉존과 21종 가격을 한눈에</b> 봅니다. 존 사진·이름은 왼쪽 카드에서, 가격은 아래 표에서 확인하세요. ' +
-      '가격 숫자를 바꾸면 오른쪽에 <b>새 계산 결과</b>가 바로 나오고, <b>prices.json 저장</b>으로 사이트 계산기에 반영할 수 있습니다.</div>' +
+      '<div class="lead"><b>11개 컨셉존과 21종 가격을 한눈에</b> 봅니다. 위 카드가 컨셉존, 아래 표가 가격 정본입니다. ' +
+      '가격을 바꾸려면 표의 <b>가격 수정하기</b>를 누르고 숫자를 고친 뒤, <b>prices.json 만들기</b>로 저장해 발행하면 사이트 계산기에 반영됩니다. ' +
+      '화면의 가격 문장(예: “풀 450,000원”)은 <b>문구 편집</b>에서 함께 맞춰 주세요.</div>' +
       '<div class="card"><h3>① 11개 컨셉존 (' + zs.length + ')</h3><div class="grid g2">' +
       zs.map(function (z) {
         return '<div class="zone-card">' +
@@ -938,18 +941,32 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
 
       '<div class="card"><h3>② 21종 가격 — 정본 표</h3>' +
       '<p>상세페이지 미니계산기의 <b>패키지 내 헤메 추가금(150,000~195,000원)</b>은 사장님 결정대로 그대로 둡니다. 아래 표는 그 값을 보여 줍니다.</p>' +
+      '<div class="row" style="margin-bottom:8px"><button class="btn' + (S.priceEdit ? ' primary' : '') + '" data-act="priceEdit">' + (S.priceEdit ? '수정 끝내기' : '가격 수정하기') + '</button>' +
+      '<span class="hint">' + (S.priceEdit ? '숫자를 고치면 바로 표시됩니다. 아래 <b>prices.json 만들기</b>로 저장하세요.' : '표를 보기만 하려면 그대로 두세요.') + '</span></div>' +
       '<div class="wrapX"><table><thead><tr><th>#</th><th>패키지</th><th>구분</th><th class="num">1인 헤메포함</th><th class="num">1인 헤메미포함</th><th class="num">2인 포함</th><th class="num">2인 미포함</th><th class="num">헤메 추가</th><th class="num">최대</th><th></th></tr></thead><tbody>' +
       pk.map(function (p) {
         var v = p.variants[0];
+        var ed = S.price[p.id] || {};
+        var ev = (ed.variants && ed.variants[0]) || {};
+        function cell(key, orig) {
+          if (!S.priceEdit) return '<td class="num">' + won(orig) + '</td>';
+          var val = ev[key] !== undefined ? ev[key] : (orig == null ? '' : orig);
+          return '<td class="num"><input type="number" step="1000" style="width:96px;text-align:right;padding:5px" data-price="' + esc(p.id) + '" data-pk="' + key + '" value="' + (val == null ? '' : val) + '" placeholder="—"></td>';
+        }
+        var hairCell = S.priceEdit
+          ? '<td class="num"><input type="number" step="1000" style="width:96px;text-align:right;padding:5px" data-price="' + esc(p.id) + '" data-pk="hair" value="' + ((ed.hair !== undefined ? ed.hair : p.hair) || '') + '" placeholder="—"></td>'
+          : '<td class="num">' + (p.hair ? won(p.hair) : '—') + '</td>';
         return '<tr><td>' + p.no + '</td><td><b>' + esc(p.name) + '</b><div class="tiny">' + esc(p.desc) + '</div></td><td class="tiny">' + esc(p.cat) + '</td>' +
-          '<td class="num">' + won(v.full) + '</td><td class="num">' + won(v.nohair) + '</td>' +
-          '<td class="num">' + won(v.p2full) + '</td><td class="num">' + won(v.p2nohair) + '</td>' +
-          '<td class="num">' + (p.hair ? won(p.hair) : '—') + '</td><td class="num">' + p.maxp + '인</td>' +
+          cell('full', v.full) + cell('nohair', v.nohair) + cell('p2full', v.p2full) + cell('p2nohair', v.p2nohair) + hairCell +
+          '<td class="num">' + p.maxp + '인</td>' +
           '<td><a class="btn sm" href="./index.html#pkg-' + esc(p.id) + '" target="_blank" rel="noopener">상세 ↗</a></td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<div class="tiny" style="margin-top:6px">변형(Type A/B 등)이 여러 개인 패키지는 첫 변형만 표시합니다. 전체 값은 <b>CSV 내려받기</b>로 확인하세요.</div>' +
+      '<div class="tiny" style="margin-top:6px">변형(Type A/B 등)이 여러 개인 패키지는 <b>첫 변형</b>만 고칠 수 있습니다(나머지는 상세 계산기 정본 유지). 전체 값은 CSV로 확인하세요.</div>' +
       '<div class="row" style="margin-top:8px"><button class="btn" data-act="csvPrices">가격표 CSV 내려받기</button>' +
-      '<button class="btn" data-act="tab" data-tab="content">가격 문구 찾아 고치기 →</button></div></div>' +
+      '<button class="btn primary" data-act="priceExport">prices.json 만들기</button>' +
+      '<button class="btn" data-act="priceClear">가격 수정 취소</button>' +
+      '<button class="btn" data-act="tab" data-tab="content">가격 문구 찾아 고치기 →</button>' +
+      '<span class="hint">변경 ' + Object.keys(S.price).length + '건</span></div></div>' +
 
       '<div class="grid g2">' +
       '<div class="card"><h3>③ 대관·대여·헤메 (정본)</h3><table><tbody>' +
@@ -1098,6 +1115,9 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
     }
     if (act === 'frPreview') { frPreview(); return; }
     if (act === 'frApply') { frApply(); return; }
+    if (act === 'priceEdit') { S.priceEdit = !S.priceEdit; render(); return; }
+    if (act === 'priceClear') { S.price = {}; render(); toast('가격 수정을 취소했습니다'); return; }
+    if (act === 'priceExport') { priceExport(); return; }
     if (act === 'csvPrices') { csvPrices(); return; }
     if (act === 'exportJson') { exportJson(); return; }
     if (act === 'saveLocal') { saveLocal(); return; }
@@ -1127,6 +1147,14 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
       if (previewReady()) applyPreview(true);
       return;
     }
+    if (t.dataset && t.dataset.price) {
+      var pid = t.dataset.price, pkKey = t.dataset.pk;
+      var o = S.price[pid] || (S.price[pid] = { variants: [{}] });
+      if (!o.variants) o.variants = [{}];
+      if (pkKey === 'hair') o.hair = t.value === '' ? null : Number(t.value);
+      else o.variants[0][pkKey] = t.value === '' ? null : Number(t.value);
+      return;
+    }
     if (t.dataset && t.dataset.link != null) { S.c.links[t.dataset.link] = t.value; markDirty(); return; }
     if (t.dataset && t.dataset.galalt != null) {
       var i = Number(t.dataset.galalt);
@@ -1145,6 +1173,7 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
     var t = e.target;
     if (t.id === 'secSel') { S.sec = t.value; S.page = 0; render(); return; }
     if (t.id === 'onlyCh') { S.onlyChanged = t.checked; S.page = 0; render(); return; }
+    if (t.id === 'showCta') { S.showCta = t.checked; render(); return; }
     if (t.id === 'galSel') { S.gal = t.value; renderGalGrid(); return; }
     if (t.id === 'galFile' && t.files) {
       Array.prototype.forEach.call(t.files, function (f) {
@@ -1290,6 +1319,27 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
     });
   }
 
+  /* ── prices.json ─────────────────────────────────────── */
+  function priceObj() {
+    var out = { version: 1, updatedAt: new Date().toISOString(), packages: {} };
+    Object.keys(S.price).forEach(function (id) {
+      var o = S.price[id], t = { variants: [] };
+      if (o.hair !== undefined) t.hair = o.hair;
+      (o.variants || []).forEach(function (v) {
+        var x = {};
+        ['full', 'nohair', 'p2full', 'p2nohair'].forEach(function (k) { if (v[k] !== undefined) x[k] = v[k]; });
+        t.variants.push(x);
+      });
+      out.packages[id] = t;
+    });
+    return out;
+  }
+  function priceExport() {
+    if (!Object.keys(S.price).length) { toast('고친 가격이 없습니다 — 먼저 [가격 수정하기]에서 숫자를 바꿔 주세요', true); return; }
+    dl('prices-' + ymd() + '.json', JSON.stringify(priceObj()), 'application/json');
+    toast('prices.json 을 내려받았습니다 — 발행하면 사이트 계산기에 반영됩니다');
+  }
+
   /* ── 저장 ────────────────────────────────────────────── */
   function exportObj() {
     return { version: 1, updatedAt: new Date().toISOString(), meta: S.c.meta, text: S.c.text, links: S.c.links, galleries: S.c.galleries };
@@ -1348,21 +1398,32 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
   }
   function ghPublish() {
     if (!S.token) { toast('먼저 GitHub 토큰을 넣고 설정 저장을 눌러 주세요', true); setTab('publish'); return; }
-    var dc = dirtyCount();
-    if (!dc) { toast('바뀐 내용이 없습니다'); return; }
-    if (!confirm('지금 ' + dc + '건을 사이트에 발행합니다. 1~2분 뒤 반영됩니다. 계속할까요?')) return;
-    var msg = 'admin: 나츠리스튜디오 문구·사진 수정 (' + dc + '건) — ' + new Date().toISOString().slice(0, 16).replace('T', ' ');
-    log('발행 시작 — ' + dc + '건');
+    var dc = dirtyCount(), pc = Object.keys(S.price).length;
+    if (!dc && !pc) { toast('바뀐 내용이 없습니다'); return; }
+    if (!confirm('지금 ' + dc + '건' + (pc ? ' + 가격 ' + pc + '건' : '') + '을 사이트에 발행합니다. 1~2분 뒤 반영됩니다. 계속할까요?')) return;
+    var msg = 'admin: 나츠리스튜디오 문구·사진 수정 (' + dc + '건' + (pc ? ' · 가격 ' + pc + '건' : '') + ') — ' + new Date().toISOString().slice(0, 16).replace('T', ' ');
+    log('발행 시작 — 문구 ' + dc + '건' + (pc ? ' · 가격 ' + pc + '건' : ''));
     ghPut('content.json', JSON.stringify(exportObj()), msg).then(function (o) {
       if (!o.ok) { log('실패 ' + (o.j && o.j.message || '')); toast('발행 실패 — ' + (o.j && o.j.message || ''), true); return; }
       log('content.json 저장 완료 · ' + (o.j.commit && o.j.commit.sha ? o.j.commit.sha.slice(0, 7) : ''));
+      if (Object.keys(S.price).length) {
+        return ghPut('prices.json', JSON.stringify(priceObj()), msg + ' / prices').then(function (o2) {
+          log(o2.ok ? 'prices.json 저장 완료' : 'prices.json 실패 — ' + (o2.j && o2.j.message || ''));
+          finish(o2.ok);
+        });
+      }
+      finish(true);
+    }).catch(function (e) { log('오류 ' + e); toast('발행 오류: ' + e, true); });
+    function finish(ok) {
+      if (!ok) { toast('일부 파일 발행에 실패했습니다 — 발행 기록을 보세요', true); render(); return; }
       var doneMsg = '발행 완료 · 1~2분 뒤 사이트를 새로고침하세요';
       S.base = JSON.parse(JSON.stringify(S.c));
+      S.price = {};
       markDirty();
       toast(doneMsg);
       log(doneMsg);
       render();
-    }).catch(function (e) { log('오류 ' + e); toast('발행 오류: ' + e, true); });
+    }
   }
   function log(s) {
     S.log.push('[' + new Date().toLocaleTimeString('ko-KR') + '] ' + s);
