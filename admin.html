@@ -669,7 +669,7 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
 
       '<div class="grid g2">' +
       '<div class="card"><h3>⑤ AI 검색용 파일</h3><table><thead><tr><th>파일</th><th class="num">크기</th><th>역할</th></tr></thead><tbody>' +
-      s.files.map(function (f) { return '<tr><td class="code">' + esc(f[0]) + '</td><td class="num">' + (f[1] / 1024).toFixed(0) + 'KB</td><td class="tiny">' + esc(f[2]) + '</td></tr>'; }).join('') +
+      s.files.map(function (f) { var sz = f[1] < 1024 ? f[1] + 'B' : (f[1] / 1024).toFixed(0) + 'KB'; return '<tr><td class="code">' + esc(f[0]) + '</td><td class="num">' + sz + '</td><td class="tiny">' + esc(f[2]) + '</td></tr>'; }).join('') +
       '</tbody></table><p class="tiny" style="margin-top:6px">llms.txt는 요금·환불·11존·예약 채널을 한 문서로 정리한 것 — ChatGPT·Claude가 인용할 때 씁니다.</p></div>' +
       '<div class="card"><h3>⑥ 사이트맵 URL (' + s.sitemap.length + ')</h3><div class="wrapX" style="max-height:240px"><table><tbody>' +
       s.sitemap.map(function (u) { return '<tr><td class="tiny"><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a></td></tr>'; }).join('') +
@@ -680,7 +680,7 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
       '<p>검색에 빨리 반영되게 하는 마지막 단계입니다. <b>IndexNow</b>는 마이크로소프트·빙·네이버 계열이 함께 쓰는 즉시 알림 방식입니다. ' +
       '키 파일이 이미 사이트에 올라가 있어, 아래 버튼 한 번으로 오늘 바뀐 페이지를 알릴 수 있습니다.</p>' +
       '<table><thead><tr><th>엔진</th><th>지금 상태</th><th>할 일</th><th></th></tr></thead><tbody>' +
-      '<tr><td><b>Google</b></td><td><span class="tag ok">소유확인·사이트맵</span> 색인 ' + s.indexed + '/' + (s.indexed + s.notIndexed) + '</td>' +
+      '<tr><td><b>Google</b></td><td><span class="tag ok">소유확인·사이트맵</span> 색인 ' + s.gsc.indexed + '/' + (s.gsc.indexed + s.gsc.notIndexed) + '</td>' +
       '<td class="tiny">서치콘솔 → URL 검사 → 색인 요청(하루 10~20건)</td>' +
       '<td class="num"><a class="btn sm" href="https://search.google.com/search-console" target="_blank" rel="noopener">열기 ↗</a></td></tr>' +
       '<tr><td><b>Naver</b></td><td><span class="tag ok">소유확인</span> 수집 요청 가능</td>' +
@@ -1277,8 +1277,16 @@ summary{cursor:pointer;font-weight:700;font-size:12.5px}
       if (out) out.textContent = msg + '\n' + JSON.stringify(body);
       toast(r.status === 200 || r.status === 202 ? 'IndexNow에 알렸습니다 (' + r.status + ')' : 'IndexNow 응답 ' + r.status, !(r.status === 200 || r.status === 202));
     }).catch(function (e) {
-      if (out) out.textContent = '핑 실패 — ' + e + ' (브라우저가 막았을 수 있습니다. 아래 keyLocation을 직접 열어 확인하세요)';
-      toast('IndexNow 핑 실패 — 네트워크/차단', true);
+      /* 브라우저 CORS로 응답을 못 읽는 경우 — GET 방식(no-cors)으로 한 번 더 보낸다 */
+      var g = 'https://api.indexnow.org/indexnow?url=' + encodeURIComponent(urls[1]) + '&key=' + encodeURIComponent(ix.key) + '&keyLocation=' + encodeURIComponent(ix.base + ix.key + '.txt');
+      try {
+        var img = new Image(); img.src = g;
+        if (out) out.textContent = 'GET 방식으로 다시 보냈습니다 — 응답 상태는 브라우저에서 확인할 수 없지만, IndexNow는 접수하면 200/202를 돌려줍니다.\n' + g;
+        toast('IndexNow에 알림을 보냈습니다(응답 확인 불가)');
+      } catch (e2) {
+        if (out) out.textContent = '핑 실패 — ' + e + '\n브라우저가 막았습니다. 아래 주소를 새 창에서 열어 확인하세요.\n' + g;
+        toast('IndexNow 핑 실패 — 브라우저 차단', true);
+      }
     });
   }
 
