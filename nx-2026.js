@@ -310,8 +310,9 @@
         mapState.map = map; mapState.engine = 'naver';
         setMapNote('네이버 지도');
         setTimeout(function () {
-          if (!box.querySelector('canvas') && !box.querySelector('img') && !box.querySelector('svg')) next();
-        }, 1600);
+          var txt = (box.innerText || box.textContent || '');
+          if (/인증|Unauthorized|authentication|API 키/i.test(txt)) next();
+        }, 1500);
         return true;
       } catch (e) { return false; }
     }
