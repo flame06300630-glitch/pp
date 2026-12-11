@@ -457,10 +457,18 @@
     FAQ = [];
     var rows = document.querySelectorAll('#v-faq .faq-row, .faq-row');
     for (var i = 0; i < rows.length; i++) {
-      var txt = rows[i].textContent || '';
-      var m = txt.match(/^\s*Q\s*(\d+)[.)]\s*([\s\S]*?)[▾▼]([\s\S]*)$/);
-      if (!m) continue;
-      FAQ.push({ n: parseInt(m[1], 10) || (i + 1), q: stripQ('Q' + m[1] + '. ' + m[2]), rawQ: stripQ('Q' + m[1] + '. ' + m[2]), a: (m[3] || '').replace(/\s+/g, ' ').trim() });
+      var row = rows[i];
+      var qEl = row.querySelector('button, summary, .faq-q') || row;
+      var aEl = row.querySelector('.faq-a, .faq-answer, .acc-body');
+      var qTxt = stripQ(qEl.textContent || '');
+      var noMatch = (qEl.textContent || '').match(/Q\s*(\d+)/);
+      var aTxt = aEl ? (aEl.textContent || '') : '';
+      if (!qTxt) continue;
+      /* 질문 버튼 안에 답이 붙어 있는 구조면 ▾ 뒤를 답으로 자른다 */
+      var m2 = qTxt.match(/^([\s\S]*?)\s*[▾▼]\s*([\s\S]*)$/);
+      if (!aTxt && m2) { qTxt = m2[1].trim(); aTxt = m2[2]; }
+      aTxt = String(aTxt).replace(/[▾▼]/g, ' ').replace(/\s+/g, ' ').trim();
+      FAQ.push({ n: noMatch ? parseInt(noMatch[1], 10) : (i + 1), q: qTxt, rawQ: qTxt, a: aTxt });
     }
     return FAQ;
   }
