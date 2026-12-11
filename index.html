@@ -6659,6 +6659,13 @@ body.edit-on [contenteditable="true"]:focus{outline:2px solid #8C6D46;background
     // 2) 패키지 이름
     var hit=pkgsByName(t);
     if(hit.length){ return {html:pkgLine(hit[0])+(hit.length>1?"<br><span class='nq-sub'>비슷한 상품: "+hit.slice(1,4).map(function(p){return p.name;}).join(' · ')+"</span>":""), pkgId:hit[0].id}; }
+    // 2-b) 질문 형태면 사이트 FAQ 28문항을 먼저 찾는다
+    if(/[?？]|나요|인가요|되나요|있나요|가능/.test(q)){
+      var fqx=(window.nxFAQFind?window.nxFAQFind(q):null);
+      if(fqx && fqx.score>=4){
+        return {html:"<b>"+esc(fqx.q)+"</b><br>"+fqx.a+"<br><span class='nq-sub'>사이트 FAQ "+fqx.n+"번 문항의 답변입니다 — 아래 버튼으로 바로 이동할 수 있습니다.</span>", faqAll:true};
+      }
+    }
     // 3) 지식 베이스 — 흔한 말(가격·비용)보다 구체적인 말(헤메·귀멸·주차)을 우선
     var GEN={'가격':1,'비용':1,'얼마':1,'요금':1,'시간당':1,'공간':1,'예약':1,'스튜디오 이용':1,'얼마나':1};
     var bi=-1,bs=0;
