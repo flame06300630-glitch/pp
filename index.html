@@ -9,6 +9,9 @@
 <meta property="og:description" content="108장의 고죠 사토루, 당신의 취향은? 108강부터 16강까지 골라서 시작!">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#EAF6FF">
+<meta name="robots" content="noai, noimageai">
+<meta name="tdm-reservation" content="1">
+<link rel="tdm-policy" href="/ai.txt">
 
 <!-- 홈 화면 설치(PWA) -->
 <link rel="manifest" href="./manifest.webmanifest">
@@ -596,6 +599,26 @@
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
+  }
+  /* ================= 복제 방지 (TDM-GUARD-V1, 2026-12-13) ================= */
+  img, canvas{
+    -webkit-user-drag:none; user-drag:none;
+    -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-user-modify:read-only;
+  }
+  body{ -webkit-user-select:none; user-select:none; }
+  input, textarea, select, [contenteditable="true"]{
+    -webkit-user-select:text; user-select:text;
+  }
+  /* 내 결과 카드(#imgPreview)는 저장·공유용이라 길게 눌러 저장 허용 */
+  #imgPreview{
+    -webkit-touch-callout:default !important;
+    -webkit-user-select:auto !important; user-select:auto !important;
+  }
+  /* 인쇄·PDF 저장으로 통째로 뜨는 것 방지 */
+  @media print{
+    html, body{ display:none !important; background:#fff !important; }
   }
 </style>
 </head>
@@ -1792,6 +1815,76 @@ try {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
   }
+})();
+</script>
+
+<script>
+/* =========================================================
+   복제 방지 가드 (TDM-GUARD-V1, 2026-12-13)
+   · 토너먼트 대결 클릭 · 닉네임 입력 · 결과 카드 저장/공유는 그대로 동작
+   · 우클릭 · 드래그 · 선택 · 복사 · 소스보기/저장/인쇄 단축키만 차단
+   ========================================================= */
+(function initGuard(){
+  "use strict";
+  try{
+    var EDITABLE = "input, textarea, select, [contenteditable=''], [contenteditable='true']";
+    function isEditable(el){
+      try{
+        if(el && el.closest && el.closest(EDITABLE)) return true;
+        var ae = document.activeElement;
+        if(ae && ae.matches && ae.matches(EDITABLE)) return true;
+      }catch(e){}
+      return false;
+    }
+    /* 내 결과 카드(#imgPreview)는 내가 저장하는 용도라 길게 누르기/우클릭 허용 */
+    function isOwnResult(el){
+      try{ return !!(el && el.closest && el.closest("#imgPreview")); }catch(e){ return false; }
+    }
+
+    /* 1) 우클릭 · 모바일 길게 누르기 메뉴 */
+    document.addEventListener("contextmenu", function(e){
+      if(isEditable(e.target) || isOwnResult(e.target)) return;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+
+    /* 2) 이미지 · 링크 드래그 */
+    document.addEventListener("dragstart", function(e){
+      if(isEditable(e.target)) return;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+
+    /* 3) 텍스트 · 이미지 선택 */
+    document.addEventListener("selectstart", function(e){
+      if(isEditable(e.target)) return;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+
+    /* 4) 복사 · 잘라내기 (입력칸 예외, 결과 텍스트 복사 버튼은 클립보드 API라 영향 없음) */
+    ["copy", "cut"].forEach(function(type){
+      document.addEventListener(type, function(e){
+        if(isEditable(e.target)) return;
+        e.preventDefault(); e.stopPropagation();
+      }, true);
+    });
+
+    /* 5) 개발자도구 · 소스보기 · 저장 · 인쇄 단축키 */
+    document.addEventListener("keydown", function(e){
+      var k = (e.key || "").toLowerCase();
+      var mod = e.ctrlKey || e.metaKey;
+      if(e.key === "F12"){ e.preventDefault(); e.stopPropagation(); return; }
+      if(mod && e.shiftKey && (k === "i" || k === "j" || k === "c" || k === "k")){
+        e.preventDefault(); e.stopPropagation(); return;
+      }
+      if(mod && !e.shiftKey && !e.altKey && (k === "u" || k === "s" || k === "p")){
+        e.preventDefault(); e.stopPropagation(); return;
+      }
+    }, true);
+
+    /* 6) 인쇄(Print) · PDF 저장 시 내용 숨김 */
+    window.addEventListener("beforeprint", function(){
+      document.documentElement.setAttribute("data-printing", "1");
+    });
+  }catch(err){}
 })();
 </script>
 </body>

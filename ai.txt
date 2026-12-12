@@ -1,0 +1,53 @@
+# ai.txt — AI 학습·수집 정책
+# 고죠 사토루 이상형 월드컵 — https://gojo-worldcup-pi.vercel.app/
+#
+# 이 사이트의 글, 사진, 이미지, 결과 카드, 소스 코드는
+# AI 학습(training), 텍스트·데이터 마이닝(TDM), 재생성·복제·재배포에
+# 사용할 수 없습니다.
+#
+# All text, photos, images, result cards, and source code on this site
+# may NOT be used for AI training, text and data mining (TDM),
+# regeneration, reproduction, or redistribution.
+#
+# TDM 예약(권리 유보) 안내: /.well-known/tdmrep.json
+# 문의: https://x.com/gojosatoruparty
+
+User-Agent: *
+Disallow: /
+
+TDM-Reservation: 1
+TDM-Policy: https://gojo-worldcup-pi.vercel.app/.well-known/tdmrep.json
+
+User-Agent: GPTBot
+User-Agent: ChatGPT-User
+User-Agent: OAI-SearchBot
+User-Agent: ClaudeBot
+User-Agent: Claude-Web
+User-Agent: Claude-SearchBot
+User-Agent: Claude-User
+User-Agent: anthropic-ai
+User-Agent: CCBot
+User-Agent: Google-Extended
+User-Agent: Applebot-Extended
+User-Agent: Bytespider
+User-Agent: Amazonbot
+User-Agent: meta-externalagent
+User-Agent: Meta-ExternalAgent
+User-Agent: FacebookBot
+User-Agent: PerplexityBot
+User-Agent: Perplexity-User
+User-Agent: Diffbot
+User-Agent: cohere-ai
+User-Agent: AI2Bot
+User-Agent: Ai2bot-Dolma
+User-Agent: ImagesiftBot
+User-Agent: Omgilibot
+User-Agent: YouBot
+User-Agent: Timpibot
+User-Agent: AhrefsBot
+User-Agent: SemrushBot
+User-Agent: MJ12bot
+User-Agent: DataForSeoBot
+User-Agent: PetalBot
+User-Agent: Scrapy
+Disallow: /
