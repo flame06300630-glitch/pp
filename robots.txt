@@ -10,7 +10,7 @@ Disallow: /admin.html
 Disallow: /api/
 Disallow: /wp-admin
 
-# ── 검색엔진 · AI 검색 · 실시간 에이전트 (색인·인용 허용) 20종 ──
+# ── 검색엔진 · AI 검색 · 실시간 에이전트 (색인·인용 허용) 19종 ──
 User-agent: Googlebot
 Allow: /
 
@@ -56,9 +56,6 @@ Allow: /
 User-agent: Claude-User
 Allow: /
 
-User-agent: ClaudeBot
-Allow: /
-
 User-agent: Meta-ExternalFetcher
 Allow: /
 
@@ -71,7 +68,7 @@ Allow: /
 User-agent: YouBot
 Allow: /
 
-# ── AI 학습 · 무단 복제 수집 금지 13종 ──
+# ── AI 학습 · 무단 복제 수집 금지 14종 ──
 User-agent: GPTBot
 Disallow: /
 
@@ -91,6 +88,9 @@ User-agent: Applebot-Extended
 Disallow: /
 
 User-agent: anthropic-ai
+Disallow: /
+
+User-agent: ClaudeBot
 Disallow: /
 
 User-agent: cohere-ai

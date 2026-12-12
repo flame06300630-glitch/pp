@@ -546,6 +546,94 @@
     }).catch(function () { });
   })();
 
+  /* ── 12. 실방문자 집계 (1st-party 비콘) ───────────────────
+     Google 애널리틱스·서치콘솔과 별개로, 사람 방문만 세는 자체 집계.
+     익명 랜덤 ID(브라우저·세션)만 보내고 이름·전화·위치·쿠키·IP는 보내지 않는다.
+     봇·크롤러·자동화(navigator.webdriver)는 서버가 걸러 낸다. */
+  (function () {
+    try {
+      if (/^\/(_4qfvmvqtx|admin)/.test(location.pathname)) return;
+      if (navigator.doNotTrack === '1') return;
+
+      var VK = 'nx_vid_v1', SK = 'nx_sid_v1';
+      function rid(n) {
+        var a = 'abcdefghijkmnpqrstuvwxyz23456789', s = '';
+        try {
+          var b = new Uint8Array(n);
+          (window.crypto || window.msCrypto).getRandomValues(b);
+          for (var i = 0; i < n; i++) s += a[b[i] % a.length];
+        } catch (e) {
+          for (var j = 0; j < n; j++) s += a[Math.floor(Math.random() * a.length)];
+        }
+        return s;
+      }
+
+      var vid = '';
+      try { vid = localStorage.getItem(VK) || ''; } catch (e) { }
+      if (!/^[a-z0-9]{16,40}$/.test(vid)) {
+        vid = rid(22);
+        try { localStorage.setItem(VK, vid); } catch (e) { }
+      }
+
+      var sid = '';
+      try {
+        var o = JSON.parse(sessionStorage.getItem(SK) || '{}');
+        if (o && o.s && Date.now() - o.t < 30 * 60 * 1000) sid = o.s;
+      } catch (e) { }
+      if (!/^[a-z0-9]{16,40}$/.test(sid)) sid = rid(22);
+      function touch() {
+        try { sessionStorage.setItem(SK, JSON.stringify({ s: sid, t: Date.now() })); } catch (e) { }
+      }
+      touch();
+
+      function utms() {
+        var q = {};
+        try { q = new URLSearchParams(location.search); } catch (e) { }
+        return { s: q.get('utm_source') || '', m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '', t: q.get('utm_term') || '' };
+      }
+      var u = utms();
+      var ref = document.referrer || '';
+      function payload() {
+        return JSON.stringify({
+          v: vid, s: sid,
+          p: (location.pathname + (location.hash || '')).slice(0, 300),
+          r: ref.slice(0, 500),
+          u: u,
+          wd: navigator.webdriver ? 1 : 0,
+          w: (window.screen && screen.width) || 0,
+          l: location.href.slice(0, 500)
+        });
+      }
+
+      function send() {
+        touch();
+        var body = payload();
+        try {
+          if (navigator.sendBeacon) {
+            var ok = navigator.sendBeacon('/api/visit', new Blob([body], { type: 'application/json' }));
+            if (ok) return;
+          }
+        } catch (e) { }
+        try {
+          fetch('/api/visit', {
+            method: 'POST', body: body, keepalive: true, credentials: 'omit',
+            headers: { 'content-type': 'application/json' }
+          }).catch(function () { });
+        } catch (e) { }
+      }
+      window.nxVisit = send;
+
+      var fired = false;
+      function first() { if (fired) return; fired = true; send(); }
+      if (document.readyState === 'complete') setTimeout(first, 700);
+      else window.addEventListener('load', function () { setTimeout(first, 700); });
+      window.addEventListener('hashchange', function () { setTimeout(send, 60); });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') touch();
+      });
+    } catch (e) { }
+  })();
+
   window.nxGo = function (act) {
     try {
       if (window.nqClose) window.nqClose();
