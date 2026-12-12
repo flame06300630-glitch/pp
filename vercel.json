@@ -22,7 +22,7 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(self), usb=(), interest-cohort=(), browsing-topics=()" },
-        { "key": "X-Robots-Tag", "value": "noai, noimageai" },
+        { "key": "X-Robots-Tag", "value": "noimageai" },
         { "key": "tdm-reservation", "value": "1" },
         { "key": "Content-Signal", "value": "search=yes, ai-input=yes, ai-train=no" },
         { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" }
@@ -36,7 +36,7 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(self), usb=(), interest-cohort=(), browsing-topics=()" },
-        { "key": "X-Robots-Tag", "value": "noai, noimageai" },
+        { "key": "X-Robots-Tag", "value": "noimageai" },
         { "key": "tdm-reservation", "value": "1" },
         { "key": "Content-Signal", "value": "search=yes, ai-input=yes, ai-train=no" },
         { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },

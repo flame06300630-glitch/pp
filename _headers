@@ -7,7 +7,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self), usb=(), interest-cohort=(), browsing-topics=()
-  X-Robots-Tag: noai, noimageai
+  X-Robots-Tag: noimageai
   tdm-reservation: 1
   Content-Signal: search=yes, ai-input=yes, ai-train=no
   Strict-Transport-Security: max-age=31536000; includeSubDomains
