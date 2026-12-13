@@ -2609,6 +2609,120 @@ figure img,
   .pf-mosaic:has(.pf-item:nth-child(2):last-child),.ph-grid:has(.shot:nth-child(2):last-child){columns:2 !important;column-gap:6px !important;}
 }
 </style>
+<style id="cp-style">
+/* ── 방문쿠폰 — 상단 pill (직각 미니멀 · 예약하기 보조) ─────────────── */
+.site-nav .cp-pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:transparent;color:var(--v33-bronze-text,#7A5C36);
+  border:1px solid var(--v33-bronze,#8C6D46);
+  padding:8px 14px;font-family:'Pretendard','Noto Sans KR',sans-serif;
+  font-size:11.5px;font-weight:600;letter-spacing:.1px;line-height:1;
+  border-radius:0;text-decoration:none;white-space:nowrap;cursor:pointer;
+  transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.site-nav .cp-pill:hover{background:rgba(140,109,70,.10);border-color:var(--v33-bronze-deep,#735735);color:var(--v33-bronze-deep,#735735);}
+.site-nav .cp-pill:focus-visible{outline:2px solid var(--v33-bronze,#8C6D46);outline-offset:2px;}
+.v33-lang .lang-txt,.v33-lang .lang-arr{font-size:inherit;color:inherit;}
+
+/* ── 방문쿠폰 페이지 ─────────────────────────────────────────── */
+.coupon-view .cp-lead{font-size:12.5px;color:var(--v33-sub,#5E584F);line-height:1.75;margin:0 0 14px;}
+.cp-card{border:1px solid var(--v33-line,#D8CFBF);background:#FFFFFF;padding:18px 18px 16px;margin-bottom:12px;border-radius:0;}
+.cp-card h3{font-family:'Noto Serif KR',serif;font-size:15px;font-weight:700;letter-spacing:-.3px;margin:0 0 10px;color:var(--v33-ink,#201E1C);}
+.cp-form{margin:0;}
+.cp-label{display:block;font-size:10px;letter-spacing:1.4px;color:var(--v33-quiet,#726A5E);font-weight:700;margin-bottom:6px;}
+.cp-row{display:flex;gap:8px;align-items:stretch;}
+.cp-row input{
+  flex:1 1 auto;min-width:0;border:1px solid var(--v33-line,#D8CFBF);background:#FDFBF8;
+  padding:12px 13px;border-radius:0;font-family:inherit;font-size:15px;letter-spacing:.4px;
+  color:var(--v33-ink,#201E1C);
+}
+.cp-row input:focus{outline:none;border-color:var(--v33-bronze,#8C6D46);background:#fff;}
+.cp-btn{
+  flex:0 0 auto;border:1px solid var(--v33-bronze,#8C6D46);background:var(--v33-bronze,#8C6D46);
+  color:#FFFFFF;padding:12px 22px;border-radius:0;font-family:inherit;
+  font-size:13px;font-weight:700;letter-spacing:.2px;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease;
+}
+.cp-btn:hover{background:var(--v33-bronze-deep,#735735);border-color:var(--v33-bronze-deep,#735735);}
+.cp-btn[disabled]{opacity:.6;cursor:default;}
+.cp-note{margin:10px 0 0;font-size:10.5px;color:var(--v33-quiet,#726A5E);line-height:1.7;}
+.cp-note a{color:var(--v33-bronze-text,#7A5C36);text-decoration:underline;text-underline-offset:2px;}
+.cp-error{margin-top:12px;border:1px solid #E3C7C7;border-left:3px solid #9F4A4A;background:#FBF3F3;padding:10px 12px;font-size:12px;color:#7E3B3B;line-height:1.65;}
+.cp-error a{display:inline-block;margin-top:4px;color:#7E3B3B;font-weight:700;text-decoration:underline;}
+.cp-result{margin-top:14px;border-top:1px solid var(--v33-line,#D8CFBF);padding-top:14px;}
+.cp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.cp-count{font-family:'Pretendard','Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums lining-nums;font-size:32px;font-weight:800;letter-spacing:-.02em;color:var(--v33-bronze-deep,#735735);line-height:1;}
+.cp-count small{font-size:14px;font-weight:600;color:var(--v33-quiet,#726A5E);margin-left:1px;}
+.cp-meta{margin-left:auto;font-size:11px;color:var(--v33-quiet,#726A5E);text-align:right;line-height:1.55;}
+.cp-stamps{display:flex;gap:6px;margin:12px 0 4px;}
+.cp-stamp{flex:1;height:40px;border:1px dashed var(--v33-line,#D8CFBF);background:#FDFBF8;display:grid;place-items:center;font-size:15px;color:#CFC3B1;}
+.cp-stamp.on{border:1px solid var(--v33-bronze,#8C6D46);background:#F4ECDF;color:var(--v33-bronze-deep,#735735);}
+.cp-next{margin:10px 0 0;font-size:12px;color:var(--v33-ink,#201E1C);line-height:1.6;}
+.cp-next b{color:var(--v33-bronze-deep,#735735);}
+.cp-ticket{margin-top:12px;border:1px dashed var(--v33-bronze,#8C6D46);background:#FBF6EE;padding:12px 14px;}
+.cp-ticket h4{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--v33-ink,#201E1C);}
+.cp-ticket p{margin:0;font-size:11.5px;color:var(--v33-sub,#5E584F);line-height:1.65;}
+.cp-state{display:inline-block;margin-top:8px;padding:3px 9px;background:var(--v33-bronze,#8C6D46);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.2px;}
+.cp-state.wait{background:#EDE7DC;color:#6B6257;}
+.cp-hist{margin-top:12px;}
+.cp-hist h4{margin:0 0 4px;font-size:11.5px;font-weight:700;color:var(--v33-ink,#201E1C);}
+.cp-hist ul{list-style:none;margin:0;padding:0;}
+.cp-hist li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--v33-line-soft,#E7DFD1);font-size:11.5px;color:var(--v33-ink,#201E1C);}
+.cp-hist li span:last-child{color:var(--v33-quiet,#726A5E);white-space:nowrap;}
+.cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cp-grid .cp-card{margin-bottom:12px;}
+.cp-body{margin:0 0 8px;font-size:12px;color:var(--v33-sub,#5E584F);line-height:1.75;}
+.cp-body:last-child{margin-bottom:0;}
+.cp-body b{color:var(--v33-ink,#201E1C);}
+.cp-rule{list-style:none;margin:0;padding:0;}
+.cp-rule li{position:relative;padding:0 0 0 12px;margin-bottom:7px;font-size:11.5px;line-height:1.7;color:var(--v33-sub,#5E584F);}
+.cp-rule li:last-child{margin-bottom:0;}
+.cp-rule li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;background:var(--v33-bronze,#8C6D46);}
+.cp-privacy{background:#FBF9F4;border-left:3px solid var(--v33-bronze,#8C6D46);}
+.cp-privacy p{margin:0 0 7px;font-size:11.5px;line-height:1.75;color:var(--v33-sub,#5E584F);}
+.cp-privacy p:last-child{margin-bottom:0;}
+.cp-privacy b{color:var(--v33-ink,#201E1C);}
+.cp-cta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px;}
+.cp-cta-a{
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  border:1px solid var(--v33-line,#D8CFBF);background:#FFFFFF;color:var(--v33-ink,#201E1C);
+  padding:12px 8px;border-radius:0;font-family:inherit;font-size:12px;font-weight:700;
+  letter-spacing:-.2px;text-decoration:none;cursor:pointer;line-height:1.35;
+  transition:border-color .18s ease,background .18s ease,color .18s ease;
+}
+.cp-cta-a:hover{border-color:var(--v33-bronze,#8C6D46);color:var(--v33-bronze-deep,#735735);}
+.cp-cta-main{background:var(--v33-bronze,#8C6D46);border-color:var(--v33-bronze,#8C6D46);color:#FFFFFF;}
+.cp-cta-main:hover{background:var(--v33-bronze-deep,#735735);border-color:var(--v33-bronze-deep,#735735);color:#FFFFFF;}
+
+@media (max-width:760px){
+  /* 상단 헤더 — 방문쿠폰 + 예약하기가 한 줄에 들어오도록 */
+  .site-nav{padding-left:14px;padding-right:14px;}
+  .site-nav .nav-top{gap:8px;}
+  .logo-pair{min-width:0;}
+  .logo-en{font-size:18px;letter-spacing:3.4px;}
+  .logo-ko{font-size:9px;letter-spacing:.6px;}
+  .site-nav .nav-actions{gap:5px;flex:0 0 auto;}
+  .site-nav .nx-share-btn{padding:0 8px;height:30px;}
+  .site-nav .nx-share-btn span{display:none;}
+  .site-nav .nx-share-btn svg{width:15px;height:15px;}
+  .site-nav .v33-lang{padding:7px 8px;font-size:10px;gap:0;}
+  .site-nav .v33-lang .lang-txt,.site-nav .v33-lang .lang-arr{display:none;}
+  .site-nav .cp-pill{padding:7px 9px;font-size:10px;}
+  .site-nav .pine-pill{padding:7px 10px;font-size:10.5px;}
+  /* 방문쿠폰 페이지 */
+  .cp-card{padding:16px 14px 14px;}
+  .cp-grid{grid-template-columns:1fr;gap:0;}
+  .cp-cta{grid-template-columns:1fr;gap:6px;}
+  .cp-count{font-size:28px;}
+  .cp-meta{font-size:10.5px;}
+  .cp-stamp{height:36px;}
+}
+@media (max-width:360px){
+  .site-nav .cp-pill{font-size:9px;padding:6px 7px;}
+  .site-nav .pine-pill{font-size:10px;padding:6px 8px;}
+  .site-nav .nav-actions{gap:4px;}
+}
+</style>
 </head>
 <body>
 <div class="canvas">
@@ -2622,11 +2736,12 @@ figure img,
       </div>
       <div class="nav-actions">
         <button class="nx-share-btn" type="button" onclick="nxShareSite()" aria-label="이 사이트 카카오톡으로 공유하기" data-track="share_click" data-label="header"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.6 1.7 4.9 4.2 6.2l-1 3.5 4-2.4c.6.1 1.3.2 2 .2 5.1 0 9.2-3.2 9.2-7.5S17.1 3 12 3z" fill="currentColor"/></svg><span>공유</span></button>
-        <a class="v33-lang" href="https://info.natsuristudio.kr" target="_blank" rel="noopener noreferrer" data-track="global_hub" data-label="header">🌐 EN · 日本語 · 中文 <span aria-hidden="true">↗</span></a>
-        <button data-cms="common-t005" data-cms-link="common-k001" class="pine-pill" onclick="go('book')" data-track="schedule_click" data-label="header">예약하기 →</button>
+        <a class="v33-lang" href="https://info.natsuristudio.kr" target="_blank" rel="noopener noreferrer" data-track="global_hub" data-label="header">🌐 <span class="lang-txt">EN · 日本語 · 中文</span> <span aria-hidden="true" class="lang-arr">↗</span></a>
+        <a class="cp-pill" href="#coupon" onclick="go('coupon');return false;" data-track="coupon_click" data-label="header-coupon" aria-label="5회 방문 쿠폰 — 내 방문 횟수 조회">방문쿠폰</a>
+        <a data-cms="common-t005" data-cms-link="common-k001" class="pine-pill" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="header" aria-label="카카오톡 채널로 예약하기 (새 창)">예약하기 →</a>
       </div>
     </div>
-    <nav class="menu-links" aria-label="주 메뉴"><button data-cms="common-t006" data-cms-link="common-k002" class="m-link" id="m-space" onclick="go('space')">공간안내</button><button data-cms="common-t007" data-cms-link="common-k003" class="m-link" id="m-book" onclick="go('book')">예약하기</button><button data-cms="common-t008" data-cms-link="common-k004" class="m-link" id="m-sched" onclick="go('sched')">스케쥴</button><button data-cms="common-t009" data-cms-link="common-k005" class="m-link" id="m-loc" onclick="go('loc')">위치&amp;주차</button><div class="m-item has-sub" id="m-list-item">
+    <nav class="menu-links" aria-label="주 메뉴"><button data-cms="common-t006" data-cms-link="common-k002" class="m-link" id="m-space" onclick="go('space')">공간안내</button><button data-cms="common-t007" data-cms-link="common-k003" class="m-link" id="m-book" onclick="go('book')">예약하기</button><button data-cms="common-t008" data-cms-link="common-k004" class="m-link" id="m-sched" onclick="go('sched')">스케쥴</button><button data-cms="coupon-t020" data-cms-link="coupon-k001" class="m-link" id="m-coupon" onclick="go('coupon')">방문쿠폰</button><button data-cms="common-t009" data-cms-link="common-k005" class="m-link" id="m-loc" onclick="go('loc')">위치&amp;주차</button><div class="m-item has-sub" id="m-list-item">
           <button data-cms="common-t010" data-cms-link="common-k006" class="m-link" id="m-list" onclick="goFilter('all')">화보패키지</button>
           <button class="m-caret" type="button" aria-label="화보패키지 세부 메뉴 열기" aria-expanded="false" onclick="toggleSub(event,'m-list-item')"><svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="m-sub" role="menu" aria-label="화보패키지 세부 메뉴"><button data-cms="common-t011" data-cms-link="common-k007" type="button" role="menuitem" onclick="pkgGo('all')">전체 화보 패키지 (21종)</button><button data-cms="common-t012" data-cms-link="common-k008" type="button" role="menuitem" onclick="pkgGo('ko')">한국 · 한복 (2종)</button><button data-cms="common-t013" data-cms-link="common-k009" type="button" role="menuitem" onclick="pkgGo('ja')">일본 · 후리소데 / 컨셉 / 스냅 (14종)</button><button data-cms="common-t014" data-cms-link="common-k010" type="button" role="menuitem" onclick="pkgGo('zh')">중국 · 왕홍 (4종)</button><button data-cms="common-t020" data-cms-link="common-k020" type="button" role="menuitem" onclick="pkgGo('special')">스페셜 · 퍼슈트 (1종)</button><button data-cms="common-t015" data-cms-link="common-k011" type="button" role="menuitem" onclick="pkgGo('price')">텍스트 요금표 · 비교</button></div>
@@ -3598,6 +3713,57 @@ figure img,
       <div class="cta-row">
         <button data-cms="book-t119" data-cms-link="book-k004" class="so-btn-k" onclick="go('sched')">📅 실시간 스케쥴 먼저 확인 →</button>
         <button data-cms="book-t120" data-cms-link="book-k005" class="so-btn-w" onclick="go('list')">📸 화보 패키지 보러가기 →</button>
+      </div>
+    </section>
+    <section id="v-coupon" class="view sec-pad coupon-view">
+      <div data-cms="coupon-t001" class="eyebrow">VISIT STAMP · 5회 방문 쿠폰</div>
+      <h2 data-cms="coupon-t002" class="sec-serif" style="margin-bottom:8px;">5회 방문 쿠폰</h2>
+      <p data-cms="coupon-t003" class="cp-lead">예약에 쓰신 휴대폰 번호로 지금까지 쌓인 방문 횟수와 무료 이용권을 확인할 수 있습니다. 번호는 되돌릴 수 없는 암호 코드로만 대조하고 원래 번호는 저장하지 않습니다.</p>
+
+      <div class="aeo-bar"><div data-cms="coupon-t004" class="aeo-k">QUICK ANSWER</div><div data-cms="coupon-t005" class="aeo-q"><span>Q</span>5회 방문 쿠폰은 어떻게 적립되나요?</div><div class="aeo-a"><span data-cms="coupon-t006">A</span><p data-cms="coupon-t007">네이버 예약과 카카오톡 채널 직접 예약 1건당 1회씩 적립되고, 5회를 채우면 나츠리스튜디오 기본 대관 2시간 무료 이용권이 발급됩니다. 유효기간은 없습니다.</p></div><div class="aeo-nums"><span data-cms="coupon-t008"><b>5</b>회마다 무료 1회</span><span data-cms="coupon-t009"><b>2</b>시간 기본 대관</span><span data-cms="coupon-t010"><b>0</b>원 · 유효기간 없음</span></div></div>
+
+      <div class="cp-card">
+        <h3 data-cms="coupon-t011">내 방문 횟수 조회</h3>
+        <form class="cp-form" id="cpForm" autocomplete="off" novalidate>
+          <label class="cp-label" for="cpTel" data-cms="coupon-t012">예약에 쓰신 휴대폰 번호</label>
+          <div class="cp-row">
+            <input id="cpTel" name="tel" type="tel" inputmode="numeric" maxlength="20" placeholder="010-0000-0000" aria-label="예약에 쓰신 휴대폰 번호">
+            <button class="cp-btn" id="cpCheck" type="submit">조회</button>
+          </div>
+        </form>
+        <div class="cp-error" id="cpError" role="alert" hidden></div>
+        <div class="cp-result" id="cpResult" aria-live="polite" hidden></div>
+        <p class="cp-note"><span data-cms="coupon-t013">조회 화면에는 횟수만 보입니다.</span> <a href="https://natsuri-schedule.vercel.app/coupon" target="_blank" rel="noopener noreferrer">새 창에서 크게 보기 ↗</a></p>
+      </div>
+
+      <div class="cp-grid">
+        <div class="cp-card">
+          <h3 data-cms="coupon-t014">무료 1회 이용권</h3>
+          <p data-cms="coupon-t015" class="cp-body">5회마다 나츠리스튜디오 기본 대관 2시간 무료 이용권이 발급됩니다. (11개 콘셉트존 · 의상/촬영/헤메 별도)</p>
+          <p data-cms="coupon-t016" class="cp-body"><b>유효기간 없음</b> — 5회·10회·15회… 계속 발급됩니다.</p>
+        </div>
+        <div class="cp-card">
+          <h3 data-cms="coupon-t017">적립 기준</h3>
+          <ul class="cp-rule">
+            <li data-cms="coupon-t018">네이버 예약 · 카카오톡 채널 직접 예약 — 1회씩 적립</li>
+            <li data-cms="coupon-t019">스페이스클라우드 · 카카오톡 예약하기 · 아워플레이스 · 전화·문자 예약 — 적립 제외</li>
+            <li data-cms="coupon-t021">무료 쿠폰으로 이용한 방문은 다음 5회 적립에 다시 세지 않습니다.</li>
+            <li data-cms="coupon-t022">2026년 12월 13일 이후 새로 등록된 예약부터 적립됩니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cp-card cp-privacy">
+        <h3 data-cms="coupon-t023">개인정보 · 보안 안내</h3>
+        <p data-cms="coupon-t024">입력하신 전화번호는 암호화 처리되어 기록되며, <b>스튜디오 관리자도 고객님의 개인정보나 전화번호를 직접 열람·확인할 수 없습니다.</b></p>
+        <p data-cms="coupon-t025">오직 본인 번호를 직접 입력했을 때만 방문 횟수와 쿠폰 보유 여부를 확인할 수 있습니다.</p>
+        <p data-cms="coupon-t026">본인의 정보를 저장하고 싶지 않으신 경우 스튜디오(카카오톡 채널 또는 010-4637-4036)로 문의 부탁드립니다.</p>
+      </div>
+
+      <div class="cp-cta">
+        <a class="cp-cta-a cp-cta-main" href="https://pf.kakao.com/_hgBxhG" target="_blank" rel="noopener noreferrer" data-track="kakao_click" data-label="coupon">💬 카카오톡 채널 문의</a>
+        <a class="cp-cta-a" href="tel:01046374036" data-track="call_click" data-label="coupon">☎ 010-4637-4036</a>
+        <button class="cp-cta-a" type="button" onclick="go('book')">예약 안내 · 환불규정</button>
       </div>
     </section>
     <section id="v-sched" class="view sec-pad">
@@ -5666,8 +5832,8 @@ figure img,
 </div>
 <script>(function () {
 'use strict';
-var VIEWS = ['home', 'space', 'book', 'sched', 'loc', 'list', 'detail', 'rent', 'agency', 'makeup', 'faq', 'story'];
-var MENU_OF = { home: null, space: 'space', book: 'book', sched: 'sched', loc: 'loc', list: 'list', detail: 'list', rent: 'rent', agency: 'agency', makeup: 'makeup', faq: 'faq', story: 'story' };
+var VIEWS = ['home', 'space', 'book', 'sched', 'loc', 'list', 'detail', 'rent', 'agency', 'makeup', 'faq', 'story', 'coupon'];
+var MENU_OF = { home: null, space: 'space', book: 'book', sched: 'sched', loc: 'loc', list: 'list', detail: 'list', rent: 'rent', agency: 'agency', makeup: 'makeup', faq: 'faq', story: 'story', coupon: 'coupon' };
 var current = 'home';
 
 /* ══════════════ 화면·글자·사진 무단 복제 방지 (2026-12-02 대표님 지시) ══════════════
@@ -7802,6 +7968,123 @@ img,svg{vertical-align:top;}
   document.addEventListener('load',function(e){
     var im=e.target; if(im&&im.tagName==='IMG'){ var box=im.closest('.m-rows,.g-duo,.g-duo2'); if(box) layout(box); }
   },true);
+})();
+</script>
+<script>
+/* 5회 방문 쿠폰 조회 — 홈 안에서 바로 (같은 도메인 프록시 /api/coupon → natsuri-schedule) */
+(function () {
+  'use strict';
+  var form = document.getElementById('cpForm');
+  if (!form) return;
+  var input = document.getElementById('cpTel');
+  var button = document.getElementById('cpCheck');
+  var box = document.getElementById('cpResult');
+  var errBox = document.getElementById('cpError');
+  var EXT = 'https://natsuri-schedule.vercel.app/coupon';
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function stamps(n) {
+    var out = '';
+    for (var i = 0; i < 5; i += 1) out += '<span class="cp-stamp' + (i < n ? ' on' : '') + '">' + (i < n ? '●' : '○') + '</span>';
+    return out;
+  }
+  function showError(msg, link) {
+    errBox.textContent = '';
+    var p = document.createElement('p');
+    p.textContent = msg;
+    errBox.appendChild(p);
+    if (link) {
+      var a = document.createElement('a');
+      a.href = EXT; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = '새 창에서 조회하기 →';
+      errBox.appendChild(a);
+    }
+    errBox.hidden = false;
+  }
+  function render(d) {
+    errBox.hidden = true;
+    box.hidden = false;
+    if (d && d.safe) {
+      box.innerHTML = '<p class="cp-next">안심번호로는 조회할 수 없습니다. 예약할 때 쓰신 <b>휴대폰 번호</b>를 넣어 주세요.</p>';
+      return;
+    }
+    var progress = Math.max(0, Math.min(5, parseInt(d && d.progress, 10) || 0));
+    var found = !!(d && d.found);
+    var head = '<div class="cp-head"><span class="cp-count">' + progress + '<small>/5</small></span>' +
+      '<span class="cp-meta">' + (found
+        ? esc(d.totalLabel || '') + (d.roundLabel ? '<br>' + esc(d.roundLabel) + ' · 현재 회차' : '')
+        : '아직 적립 내역이 없습니다') + '</span></div>';
+    var next = progress >= 5
+      ? '5회를 채웠습니다. 무료 이용권을 확인해 주세요.'
+      : '무료 이용권까지 <b>' + (5 - progress) + '회</b> 남았습니다.';
+    var ticket = '<div class="cp-ticket"><h4>무료 1회 이용권</h4><p>나츠리스튜디오 기본 대관 2시간 (11개 콘셉트존 · 의상/촬영/헤메 별도) · <b>유효기간 없음</b></p>';
+    if (d && d.couponReady) ticket += '<span class="cp-state">발급 대기 — 예약 채널로 문의해 주세요</span>';
+    else if (d && d.earned > 0) ticket += '<span class="cp-state">' + (parseInt(d.earned, 10) || 0) + '회 발급 · 사용 ' + (parseInt(d.used, 10) || 0) + '회</span>';
+    else ticket += '<span class="cp-state wait">5회 달성 시 발급</span>';
+    ticket += '</div>';
+
+    var hist = '';
+    if (d && d.coupons && d.coupons.length) {
+      hist += '<div class="cp-hist"><h4>무료 쿠폰</h4><ul>';
+      d.coupons.slice().reverse().forEach(function (c) {
+        hist += '<li><span>' + esc(c.cycle) + '회차 쿠폰</span><span>' + (c.usedAt ? '사용 ' + esc(c.usedAt) : '발급 ' + esc(c.issuedAt || '')) + '</span></li>';
+      });
+      hist += '</ul></div>';
+    }
+    if (d && d.recent && d.recent.length) {
+      hist += '<div class="cp-hist"><h4>최근 방문</h4><ul>';
+      d.recent.forEach(function (v) {
+        hist += '<li><span>' + esc(v.date) + (v.room ? ' · ' + esc(v.room) : '') + '</span><span>' + esc(v.time || '') + '</span></li>';
+      });
+      hist += '</ul></div>';
+    }
+    box.innerHTML = head + '<div class="cp-stamps">' + stamps(progress) + '</div>' +
+      '<p class="cp-next">' + (found ? next : '예약이 확인되면 자동으로 쌓입니다. 네이버 예약·카카오톡 채널 예약만 적립됩니다.') + '</p>' +
+      ticket + hist;
+  }
+  function lookup() {
+    var raw = String(input.value || '').trim();
+    var digits = raw.replace(/[^0-9]/g, '');
+    box.hidden = true;
+    if (digits.length < 9) {
+      showError('휴대폰 번호를 정확히 넣어 주세요. (예: 010-1234-5678)', false);
+      input.focus();
+      return;
+    }
+    errBox.hidden = true;
+    var label = button.textContent;
+    button.disabled = true;
+    button.textContent = '조회 중…';
+    fetch('/api/coupon?action=lookup&tel=' + encodeURIComponent(raw), { cache: 'no-store' })
+      .then(function (res) {
+        return res.text().then(function (text) {
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+          if (!res.ok) throw new Error((data && data.message) || ('조회하지 못했습니다. (' + res.status + ')'));
+          if (!data || data.ok === false) throw new Error((data && data.message) || '조회하지 못했습니다.');
+          return data;
+        });
+      })
+      .then(function (data) {
+        render(data);
+        try { if (typeof window.gtag === 'function') window.gtag('event', 'coupon_lookup', { found: !!data.found }); } catch (e) { }
+      })
+      .catch(function (err) {
+        var msg = (err && err.message) ? String(err.message) : '';
+        var server = /휴대폰|번호|안심/.test(msg);
+        box.hidden = true;
+        showError(server ? msg : '지금은 홈페이지에서 바로 조회가 되지 않습니다. 새 창에서 조회해 주세요.', !server);
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = label;
+      });
+  }
+  form.addEventListener('submit', function (e) { e.preventDefault(); lookup(); });
 })();
 </script>
 </html>
