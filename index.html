@@ -2693,6 +2693,9 @@ figure img,
 .cp-cta-a:hover{border-color:var(--v33-bronze,#8C6D46);color:var(--v33-bronze-deep,#735735);}
 .cp-cta-main{background:var(--v33-bronze,#8C6D46);border-color:var(--v33-bronze,#8C6D46);color:#FFFFFF;}
 .cp-cta-main:hover{background:var(--v33-bronze-deep,#735735);border-color:var(--v33-bronze-deep,#735735);color:#FFFFFF;}
+/* 하단 바로가기 — 기존 5종 유지 + 방문쿠폰 1칸(6칸) */
+.sticky-bar .sticky-5{grid-template-columns:repeat(6,1fr);}
+.sticky-bar .s4-btn{font-size:10px;padding:7px 2px;}
 
 @media (max-width:760px){
   /* 상단 헤더 — 방문쿠폰 + 예약하기가 한 줄에 들어오도록 */
@@ -5815,7 +5818,7 @@ figure img,
         </div>
       </div>
       <div class="foot-bottom">© 2026 NATSURI STUDIO. All rights reserved. · <span data-cms="common-t051" class="foot-ban">무단 복제·AI 학습 수집 금지</span> · <button data-cms="common-t052" data-cms-link="common-k032" onclick="go('faq')">FAQ</button> · <button data-cms="common-t053" data-cms-link="common-k033" onclick="go('book')">이용약관 · 환불규정</button> · <a data-cms="common-t054" data-cms-href="common-l005" class="allow-copy" href="tel:01046374036" data-track="call_click" data-label="footer">010-4637-4036</a></div>
-    </footer></div><nav class="sticky-bar" aria-label="빠른 이동"><div class="sticky-5"><button data-cms="common-t055" data-cms-link="common-k034" class="s4-btn active" id="d-home" onclick="go('home')"><span>🏠</span>홈</button><button data-cms="common-t056" data-cms-link="common-k035" class="s4-btn" id="d-space" onclick="go('space')"><span>🗺️</span>공간</button><button data-cms="common-t057" data-cms-link="common-k036" class="s4-btn" id="d-list" onclick="go('list')"><span>📸</span>화보</button><button data-cms="common-t058" data-cms-link="common-k037" class="s4-btn" id="d-sched" onclick="go('sched')"><span>🗓️</span>스케쥴</button><button data-cms="common-t059" data-cms-link="common-k038" class="s4-btn" id="d-book" onclick="go('book')"><span>📅</span>예약</button></div></nav>
+    </footer></div><nav class="sticky-bar" aria-label="빠른 이동"><div class="sticky-5"><button data-cms="common-t055" data-cms-link="common-k034" class="s4-btn active" id="d-home" onclick="go('home')"><span>🏠</span>홈</button><button data-cms="common-t056" data-cms-link="common-k035" class="s4-btn" id="d-space" onclick="go('space')"><span>🗺️</span>공간</button><button data-cms="common-t057" data-cms-link="common-k036" class="s4-btn" id="d-list" onclick="go('list')"><span>📸</span>화보</button><button data-cms="common-t058" data-cms-link="common-k037" class="s4-btn" id="d-sched" onclick="go('sched')"><span>🗓️</span>스케쥴</button><button data-cms="common-t059" data-cms-link="common-k038" class="s4-btn" id="d-book" onclick="go('book')"><span>📅</span>예약</button><button data-cms="coupon-t027" data-cms-link="coupon-k002" class="s4-btn" id="d-coupon" onclick="go('coupon')"><span>🎟️</span>방문쿠폰</button></div></nav>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 확대">
   <div class="lb-top"><span id="lbCap" class="lb-title"></span><button class="lb-close" type="button" onclick="closeLB()">✕ 닫기</button></div>
   <div class="lb-mid">
