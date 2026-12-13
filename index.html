@@ -2678,8 +2678,20 @@ figure img,
 .cp-rule li{position:relative;padding:0 0 0 12px;margin-bottom:7px;font-size:11.5px;line-height:1.7;color:var(--v33-sub,#5E584F);}
 .cp-rule li:last-child{margin-bottom:0;}
 .cp-rule li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;background:var(--v33-bronze,#8C6D46);}
-.cp-privacy{background:#FBF9F4;border-left:3px solid var(--v33-bronze,#8C6D46);}
-.cp-privacy p{margin:0 0 7px;font-size:11.5px;line-height:1.75;color:var(--v33-sub,#5E584F);}
+/* 4자리 비밀번호 입력·설정 */
+.cp-pin{margin-top:12px;border:1px solid var(--v33-line,#D8CFBF);background:#FDFBF8;padding:14px 14px 12px;}
+.cp-pin h4{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--v33-ink,#201E1C);}
+.cp-pin p{margin:0 0 10px;font-size:11.5px;color:var(--v33-sub,#5E584F);line-height:1.7;}
+.cp-pin p b{color:var(--v33-bronze-deep,#735735);}
+.cp-pin-row{display:flex;gap:8px;align-items:stretch;}
+.cp-pin-row input{flex:1 1 auto;min-width:0;border:1px solid var(--v33-line,#D8CFBF);background:#fff;padding:11px 12px;font-family:inherit;font-size:19px;letter-spacing:.5em;text-align:center;color:var(--v33-ink,#201E1C);font-variant-numeric:tabular-nums;}
+.cp-pin-row input:focus{outline:none;border-color:var(--v33-bronze,#8C6D46);}
+.cp-pin-row .cp-show{flex:0 0 auto;border:1px solid var(--v33-line,#D8CFBF);background:#fff;color:var(--v33-quiet,#726A5E);padding:11px 10px;font-family:inherit;font-size:11px;cursor:pointer;}
+.cp-pin-note{margin:8px 0 0;font-size:10.5px;color:var(--v33-quiet,#726A5E);line-height:1.7;}
+.cp-steps{counter-reset:cpstep;}
+.cp-steps li{padding-left:20px;}
+.cp-steps li::before{counter-increment:cpstep;content:counter(cpstep);position:absolute;left:0;top:1px;width:14px;height:14px;background:var(--v33-bronze,#8C6D46);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;}
+.cp-privacy{background:#FBF9F4;border-left:3px solid var(--v33-bronze,#8C6D46);}.cp-privacy p{margin:0 0 7px;font-size:11.5px;line-height:1.75;color:var(--v33-sub,#5E584F);}
 .cp-privacy p:last-child{margin-bottom:0;}
 .cp-privacy b{color:var(--v33-ink,#201E1C);}
 .cp-cta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px;}
@@ -3721,22 +3733,31 @@ figure img,
     <section id="v-coupon" class="view sec-pad coupon-view">
       <div data-cms="coupon-t001" class="eyebrow">VISIT STAMP · 5회 방문 쿠폰</div>
       <h2 data-cms="coupon-t002" class="sec-serif" style="margin-bottom:8px;">5회 방문 쿠폰</h2>
-      <p data-cms="coupon-t003" class="cp-lead">예약에 쓰신 휴대폰 번호로 지금까지 쌓인 방문 횟수와 무료 이용권을 확인할 수 있습니다. 번호는 되돌릴 수 없는 암호 코드로만 대조하고 원래 번호는 저장하지 않습니다.</p>
+      <p data-cms="coupon-t003" class="cp-lead">예약하실 때 등록한 <b>성 + 이름 초성</b>(예: 송ㅂㅅ)과 <b>본인이 설정한 4자리 비밀번호</b>로 지금까지 쌓인 방문 횟수와 무료 이용권을 확인할 수 있습니다. 휴대폰 번호는 입력받지 않습니다.</p>
 
       <div class="aeo-bar"><div data-cms="coupon-t004" class="aeo-k">QUICK ANSWER</div><div data-cms="coupon-t005" class="aeo-q"><span>Q</span>5회 방문 쿠폰은 어떻게 적립되나요?</div><div class="aeo-a"><span data-cms="coupon-t006">A</span><p data-cms="coupon-t007">네이버 예약과 카카오톡 채널 직접 예약 1건당 1회씩 적립되고, 5회를 채우면 나츠리스튜디오 기본 대관 2시간 무료 이용권이 발급됩니다. 유효기간은 없습니다.</p></div><div class="aeo-nums"><span data-cms="coupon-t008"><b>5</b>회마다 무료 1회</span><span data-cms="coupon-t009"><b>2</b>시간 기본 대관</span><span data-cms="coupon-t010"><b>0</b>원 · 유효기간 없음</span></div></div>
 
       <div class="cp-card">
         <h3 data-cms="coupon-t011">내 방문 횟수 조회</h3>
         <form class="cp-form" id="cpForm" autocomplete="off" novalidate>
-          <label class="cp-label" for="cpTel" data-cms="coupon-t012">예약에 쓰신 휴대폰 번호</label>
+          <label class="cp-label" for="cpName" data-cms="coupon-t012">성 + 이름 초성 (예: 송ㅂㅅ)</label>
           <div class="cp-row">
-            <input id="cpTel" name="tel" type="tel" inputmode="numeric" maxlength="20" placeholder="010-0000-0000" aria-label="예약에 쓰신 휴대폰 번호">
+            <input id="cpName" name="name" type="text" maxlength="20" placeholder="예: 송ㅂㅅ" aria-label="성 + 이름 초성">
             <button class="cp-btn" id="cpCheck" type="submit">조회</button>
           </div>
         </form>
         <div class="cp-error" id="cpError" role="alert" hidden></div>
         <div class="cp-result" id="cpResult" aria-live="polite" hidden></div>
         <p class="cp-note"><span data-cms="coupon-t013">조회 화면에는 횟수만 보입니다.</span> <a href="https://natsuri-schedule.vercel.app/coupon" target="_blank" rel="noopener noreferrer">새 창에서 크게 보기 ↗</a></p>
+      </div>
+
+      <div class="cp-card">
+        <h3 data-cms="coupon-t028">4자리 비밀번호 이용 안내</h3>
+        <ol class="cp-rule cp-steps">
+          <li data-cms="coupon-t029"><b>처음 조회할 때</b> — 예약에 등록하신 <b>성 + 이름 초성</b>(예: 송ㅂㅅ)을 넣으면, 타인이 대신 조회하지 못하도록 <b>본인 전용 4자리 숫자 비밀번호를 최초 1회 직접 설정</b>한 뒤 바로 방문 횟수를 확인하실 수 있습니다. (적립 내역이 있는 경우)</li>
+          <li data-cms="coupon-t030"><b>다음 조회부터</b> — <b>성 + 이름 초성</b>과 설정하신 <b>4자리 비밀번호</b>를 함께 입력하시면 누적 방문 횟수와 무료 이용권을 확인하실 수 있습니다.</li>
+          <li data-cms="coupon-t031"><b>보안·분실 안내</b> — 비밀번호와 예약 정보는 암호화되어 저장되며, <b>스튜디오 관리자도 평소에는 비밀번호를 열람할 수 없습니다.</b> 비밀번호를 잊으셨거나 정보 저장을 원치 않으실 경우 본인 확인을 위해 카카오톡 채널 또는 010-4637-4036으로 문의 부탁드립니다.</li>
+        </ol>
       </div>
 
       <div class="cp-grid">
@@ -3751,6 +3772,7 @@ figure img,
             <li data-cms="coupon-t018">네이버 예약 · 카카오톡 채널 직접 예약 — 1회씩 적립</li>
             <li data-cms="coupon-t019">스페이스클라우드 · 카카오톡 예약하기 · 아워플레이스 · 전화·문자 예약 — 적립 제외</li>
             <li data-cms="coupon-t021">무료 쿠폰으로 이용한 방문은 다음 5회 적립에 다시 세지 않습니다.</li>
+            <li data-cms="coupon-t032"><b>본인의 예약 건은 타인에게 양도할 수 없으며, 예약 시 등록한 본인 정보로만 적립됩니다.</b></li>
             <li data-cms="coupon-t022">2026년 12월 13일 이후 새로 등록된 예약부터 적립됩니다.</li>
           </ul>
         </div>
@@ -3758,9 +3780,9 @@ figure img,
 
       <div class="cp-card cp-privacy">
         <h3 data-cms="coupon-t023">개인정보 · 보안 안내</h3>
-        <p data-cms="coupon-t024">입력하신 전화번호는 암호화 처리되어 기록되며, <b>스튜디오 관리자도 고객님의 개인정보나 전화번호를 직접 열람·확인할 수 없습니다.</b></p>
-        <p data-cms="coupon-t025">오직 본인 번호를 직접 입력했을 때만 방문 횟수와 쿠폰 보유 여부를 확인할 수 있습니다.</p>
-        <p data-cms="coupon-t026">본인의 정보를 저장하고 싶지 않으신 경우 스튜디오(카카오톡 채널 또는 010-4637-4036)로 문의 부탁드립니다.</p>
+        <p data-cms="coupon-t024">전화번호 입력 없이 <b>성 + 이름 초성(예: 송ㅂㅅ)</b>과 <b>본인이 설정한 4자리 비밀번호</b>로만 방문 횟수를 조회합니다.</p>
+        <p data-cms="coupon-t025">조회 화면에는 <b>횟수(스탬프)만</b> 보이며, 방문 날짜·예약 내용은 손님 화면에 표시되지 않습니다.</p>
+        <p data-cms="coupon-t026">조회용 4자리 비밀번호는 <b>암호화되어 저장</b>되며, 스튜디오 관리자도 평소에는 비밀번호를 열람할 수 없습니다. 비밀번호를 잊으셨거나 정보 저장을 원치 않으실 경우 본인 확인을 위해 카카오톡 채널 또는 010-4637-4036으로 문의 부탁드립니다.</p>
       </div>
 
       <div class="cp-cta">
@@ -7974,16 +7996,23 @@ img,svg{vertical-align:top;}
 })();
 </script>
 <script>
-/* 5회 방문 쿠폰 조회 — 홈 안에서 바로 (같은 도메인 프록시 /api/coupon → natsuri-schedule) */
+/* 5회 방문 쿠폰 조회 — 홈 안에서 바로 (같은 도메인 프록시 /api/coupon → natsuri-schedule)
+ *
+ * 2026-12-13 지시: 휴대폰 번호 대신 **성 + 이름 초성(예: 송ㅂㅅ) + 본인이 정한 4자리 비밀번호**로 조회한다.
+ *  · 최초 조회 → 4자리 비밀번호 설정 → 그 자리에서 횟수 표시
+ *  · 다음부터 → 비밀번호 입력 → 횟수 표시
+ *  · 손님 화면에는 횟수(스탬프)만 — 방문 날짜·예약 내용은 보이지 않는다.
+ */
 (function () {
   'use strict';
   var form = document.getElementById('cpForm');
   if (!form) return;
-  var input = document.getElementById('cpTel');
+  var input = document.getElementById('cpName');
   var button = document.getElementById('cpCheck');
   var box = document.getElementById('cpResult');
   var errBox = document.getElementById('cpError');
   var EXT = 'https://natsuri-schedule.vercel.app/coupon';
+  var state = { name: '', nameMasked: '' };
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -8008,61 +8037,166 @@ img,svg{vertical-align:top;}
     }
     errBox.hidden = false;
   }
-  function render(d) {
-    errBox.hidden = true;
+  function hideError() { errBox.hidden = true; errBox.textContent = ''; }
+  function q(id) { return document.getElementById(id); }
+
+  function pinHtml(kind, lead, label) {
+    return '<div class="cp-pin">' +
+      '<h4>' + (kind === 'setup' ? '4자리 비밀번호 설정' : '4자리 비밀번호 입력') + '</h4>' +
+      '<p>' + lead + '</p>' +
+      '<div class="cp-pin-row">' +
+      '<input id="cpPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="4자리 숫자 비밀번호">' +
+      '<button type="button" class="cp-show" id="cpPinShow" aria-label="비밀번호 보기">보기</button>' +
+      '<button type="button" class="cp-btn" id="cpPinSubmit">' + label + '</button>' +
+      '</div>' +
+      '<p class="cp-pin-note">' + (kind === 'setup'
+        ? '본인만 아는 숫자 4자리를 정해 주세요. 암호화되어 저장되며, 스튜디오 관리자도 평소에는 볼 수 없습니다.'
+        : '비밀번호를 잊으셨다면 카카오톡 채널 또는 010-4637-4036으로 문의해 주세요.') + '</p>' +
+      '</div>';
+  }
+
+  function renderResult(d) {
+    hideError();
     box.hidden = false;
-    if (d && d.safe) {
-      box.innerHTML = '<p class="cp-next">안심번호로는 조회할 수 없습니다. 예약할 때 쓰신 <b>휴대폰 번호</b>를 넣어 주세요.</p>';
-      return;
-    }
     var progress = Math.max(0, Math.min(5, parseInt(d && d.progress, 10) || 0));
     var found = !!(d && d.found);
+    var remain = Math.max(0, 5 - progress);
     var head = '<div class="cp-head"><span class="cp-count">' + progress + '<small>/5</small></span>' +
       '<span class="cp-meta">' + (found
         ? esc(d.totalLabel || '') + (d.roundLabel ? '<br>' + esc(d.roundLabel) + ' · 현재 회차' : '')
         : '아직 적립 내역이 없습니다') + '</span></div>';
-    var next = progress >= 5
+    var next = progress >= 5 || (d && d.couponReady)
       ? '5회를 채웠습니다. 무료 이용권을 확인해 주세요.'
-      : '무료 이용권까지 <b>' + (5 - progress) + '회</b> 남았습니다.';
-    var ticket = '<div class="cp-ticket"><h4>무료 1회 이용권</h4><p>나츠리스튜디오 기본 대관 2시간 (11개 콘셉트존 · 의상/촬영/헤메 별도) · <b>유효기간 없음</b></p>';
+      : '무료 이용권까지 <b>' + remain + '회</b> 남았습니다.';
+    var ticket = '<div class="cp-ticket"><h4>무료 1회 이용권</h4>' +
+      '<p>3인 기준 기본 대관 2시간 무료 제공이며, <b>인원 추가 또는 시간 추가분은 추가금이 발생합니다.</b> (11개 콘셉트존 · 의상/촬영/헤메 별도 · 유효기간 없음)</p>';
     if (d && d.couponReady) ticket += '<span class="cp-state">발급 대기 — 예약 채널로 문의해 주세요</span>';
-    else if (d && d.earned > 0) ticket += '<span class="cp-state">' + (parseInt(d.earned, 10) || 0) + '회 발급 · 사용 ' + (parseInt(d.used, 10) || 0) + '회</span>';
+    else if (d && (parseInt(d.freeAvailable, 10) || 0) > 0) ticket += '<span class="cp-state">사용 가능한 무료 이용권 ' + (parseInt(d.freeAvailable, 10) || 0) + '장</span>';
     else ticket += '<span class="cp-state wait">5회 달성 시 발급</span>';
     ticket += '</div>';
-
-    var hist = '';
-    if (d && d.coupons && d.coupons.length) {
-      hist += '<div class="cp-hist"><h4>무료 쿠폰</h4><ul>';
-      d.coupons.slice().reverse().forEach(function (c) {
-        hist += '<li><span>' + esc(c.cycle) + '회차 쿠폰</span><span>' + (c.usedAt ? '사용 ' + esc(c.usedAt) : '발급 ' + esc(c.issuedAt || '')) + '</span></li>';
-      });
-      hist += '</ul></div>';
-    }
-    if (d && d.recent && d.recent.length) {
-      hist += '<div class="cp-hist"><h4>최근 방문</h4><ul>';
-      d.recent.forEach(function (v) {
-        hist += '<li><span>' + esc(v.date) + (v.room ? ' · ' + esc(v.room) : '') + '</span><span>' + esc(v.time || '') + '</span></li>';
-      });
-      hist += '</ul></div>';
-    }
     box.innerHTML = head + '<div class="cp-stamps">' + stamps(progress) + '</div>' +
-      '<p class="cp-next">' + (found ? next : '예약이 확인되면 자동으로 쌓입니다. 네이버 예약·카카오톡 채널 예약만 적립됩니다.') + '</p>' +
-      ticket + hist;
+      '<p class="cp-next">' + (found ? next : '예약이 확인되면 자동으로 쌓입니다. 네이버 예약·카카오톡 채널 예약만 적립됩니다.<br>예약하실 때 등록한 <b>성 + 이름 초성</b>과 같은지 확인해 주세요.') + '</p>' +
+      ticket;
   }
+
+  function renderSetup(d) {
+    hideError();
+    box.hidden = false;
+    var masked = (d && d.nameMasked) || state.nameMasked;
+    box.innerHTML = '<div class="cp-head"><span class="cp-count">🔒</span>' +
+      '<span class="cp-meta">' + (masked ? esc(masked) + ' 님<br>처음 조회' : '처음 조회') + '</span></div>' +
+      '<p class="cp-next">처음 조회하시네요! 본인만 확인할 수 있도록 <b>4자리 숫자 비밀번호</b>를 설정해 주세요.<br>' +
+      '<span style="color:#726A5E;font-size:11px;">(암호화 저장 — 스튜디오 관리자도 평소에는 알 수 없습니다)</span></p>' +
+      pinHtml('setup', '설정하면 바로 방문 횟수를 확인하실 수 있습니다.', '설정하기');
+    bindPin('setup');
+  }
+
+  function renderLogin(d) {
+    hideError();
+    box.hidden = false;
+    var masked = (d && d.nameMasked) || state.nameMasked;
+    box.innerHTML = '<div class="cp-head"><span class="cp-count">🔒</span>' +
+      '<span class="cp-meta">' + (masked ? esc(masked) + ' 님' : '') + '<br>비밀번호 확인</span></div>' +
+      '<p class="cp-next">등록하신 <b>4자리 비밀번호</b>를 입력하시면 방문 횟수를 확인하실 수 있습니다.</p>' +
+      pinHtml('login', '성 + 이름 초성은 확인되었습니다.', '확인');
+    bindPin('login');
+  }
+
+  function bindPin(kind) {
+    var pinInput = q('cpPin');
+    var submit = q('cpPinSubmit');
+    var show = q('cpPinShow');
+    if (!pinInput || !submit) return;
+    submit.addEventListener('click', function () {
+      if (kind === 'setup') submitSetup();
+      else submitLogin();
+    });
+    pinInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (kind === 'setup') submitSetup();
+        else submitLogin();
+      }
+    });
+    if (show) show.addEventListener('click', function () {
+      var showing = pinInput.type === 'text';
+      pinInput.type = showing ? 'password' : 'text';
+      show.textContent = showing ? '보기' : '가리기';
+    });
+    try { pinInput.focus(); } catch (e) {}
+  }
+
+  function pinValue() {
+    var el = q('cpPin');
+    return String((el && el.value) || '').replace(/[^0-9]/g, '').slice(0, 4);
+  }
+
+  function post(body) {
+    return fetch('/api/coupon', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        return { status: res.status, ok: res.ok, data: data || {} };
+      });
+    });
+  }
+
+  function submitSetup() {
+    var pin = pinValue();
+    if (!/^\d{4}$/.test(pin)) { showError('4자리 숫자를 넣어 주세요. (예: 1234)'); return; }
+    var submit = q('cpPinSubmit');
+    if (submit) { submit.disabled = true; submit.textContent = '설정 중…'; }
+    post({ action: 'set-pin', name: state.name, pin: pin }).then(function (res) {
+      var d = res.data;
+      if (res.ok && d.ok) { renderResult(d); return; }
+      if (d.error === 'pin_exists') { renderLogin(d); showError('이미 비밀번호가 설정되어 있습니다. 설정하신 4자리 비밀번호를 입력해 주세요.'); return; }
+      showError(d.message || '비밀번호를 설정하지 못했습니다.');
+      if (submit) { submit.disabled = false; submit.textContent = '설정하기'; }
+    }).catch(function () {
+      showError('지금은 연결이 되지 않습니다. 잠시 뒤 다시 시도해 주세요.');
+      if (submit) { submit.disabled = false; submit.textContent = '설정하기'; }
+    });
+  }
+
+  function submitLogin() {
+    var pin = pinValue();
+    if (!/^\d{4}$/.test(pin)) { showError('4자리 비밀번호를 넣어 주세요.'); return; }
+    var submit = q('cpPinSubmit');
+    if (submit) { submit.disabled = true; submit.textContent = '확인 중…'; }
+    post({ action: 'lookup', name: state.name, pin: pin }).then(function (res) {
+      var d = res.data;
+      if (res.ok && d.ok && d.found) { renderResult(d); return; }
+      if (d.needsPinSetup) { renderSetup(d); return; }
+      showError(d.message || '비밀번호가 일치하지 않습니다. 다시 확인해 주세요.');
+      if (submit) { submit.disabled = false; submit.textContent = '확인'; }
+      var el = q('cpPin');
+      if (el) { el.value = ''; el.focus(); }
+    }).catch(function () {
+      showError('지금은 연결이 되지 않습니다. 잠시 뒤 다시 시도해 주세요.');
+      if (submit) { submit.disabled = false; submit.textContent = '확인'; }
+    });
+  }
+
   function lookup() {
     var raw = String(input.value || '').trim();
-    var digits = raw.replace(/[^0-9]/g, '');
+    state.name = raw;
+    state.nameMasked = '';
     box.hidden = true;
-    if (digits.length < 9) {
-      showError('휴대폰 번호를 정확히 넣어 주세요. (예: 010-1234-5678)', false);
+    if (!raw) {
+      showError('성 + 이름 초성(예: 송ㅂㅅ)을 넣어 주세요.', false);
       input.focus();
       return;
     }
-    errBox.hidden = true;
+    hideError();
     var label = button.textContent;
     button.disabled = true;
     button.textContent = '조회 중…';
-    fetch('/api/coupon?action=lookup&tel=' + encodeURIComponent(raw), { cache: 'no-store' })
+    fetch('/api/coupon?action=lookup&name=' + encodeURIComponent(raw), { cache: 'no-store' })
       .then(function (res) {
         return res.text().then(function (text) {
           var data = null;
@@ -8072,13 +8206,16 @@ img,svg{vertical-align:top;}
           return data;
         });
       })
-      .then(function (data) {
-        render(data);
-        try { if (typeof window.gtag === 'function') window.gtag('event', 'coupon_lookup', { found: !!data.found }); } catch (e) { }
+      .then(function (d) {
+        if (d.nameMasked) state.nameMasked = d.nameMasked;
+        if (d.needsPinSetup) return renderSetup(d);
+        if (d.needsPin) return renderLogin(d);
+        if (!d.found) return renderResult(d);
+        return renderResult(d);
       })
       .catch(function (err) {
         var msg = (err && err.message) ? String(err.message) : '';
-        var server = /휴대폰|번호|안심/.test(msg);
+        var server = /이름|초성|비밀번호|고객|잠시/.test(msg);
         box.hidden = true;
         showError(server ? msg : '지금은 홈페이지에서 바로 조회가 되지 않습니다. 새 창에서 조회해 주세요.', !server);
       })
@@ -8087,6 +8224,7 @@ img,svg{vertical-align:top;}
         button.textContent = label;
       });
   }
+
   form.addEventListener('submit', function (e) { e.preventDefault(); lookup(); });
 })();
 </script>
